@@ -80,4 +80,6 @@ For a rollback, restore the previously verified deployment in the Compasso proje
 
 Use the Geometry camera for weight, rotation, turn-axis and Bônus path studies. In a partner mix, open Study transition to inspect the release and rejoin. See the [practice guide and sprint plan](docs/practice-waves.md) and [linked technique references](docs/movement-references.md).
 
-Run `node tests/geometry.cjs` and `node tests/pathways.cjs` alongside the existing browser suite. Both use a local preview by default. To verify a public release, set `COMPASSO_URL` to the site origin without a trailing slash. Set `COMPASSO_SHOTS` to an existing directory for screenshots.
+Use **Rhythm drill** in lessons 1–3 to compare six paired landings, change the starting foot and practice as the coach fades. Shared links with `?rhythm=1`, `?rhythm=2` and `?rhythm=3` open paused.
+
+Run `node tests/foundation.cjs`, `node tests/geometry.cjs` and `node tests/pathways.cjs` alongside the existing browser suite. These use a local preview by default. To verify a public release, set `COMPASSO_URL` to the site origin without a trailing slash. Set `COMPASSO_SHOTS` to an existing directory for screenshots.

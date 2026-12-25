@@ -15,6 +15,24 @@ Progress by what you can repeat with control. These are practice suggestions for
 | Partner technique | 10 · Improvisação, Axis | Compare the stationary and traveling exits. Identify the support foot, watch the hand rise, and see when the axis disappears. The model hides it when the grip or support is unclear. Don't steer a partner toward a number. |
 | Pro study | 18 · Pião with diagonal exit | Watch the last turn in Rotation. Predict the first diagonal landing for each role. Use the second bar to check. Ask a teacher to review the lead, partner comfort and timing before practicing the turn together. |
 
+## Wave 1 · Timing and foundation
+
+### 1A · Keep the quicks when the voice fades
+
+Open [Passo básico](https://zoukdance.vercel.app/?rhythm=1), [Viradinha](https://zoukdance.vercel.app/?rhythm=2) or [Lateral](https://zoukdance.vercel.app/?rhythm=3). In Practice, choose **Rhythm drill** beside the count strip. For Lateral, choose **Two lanes**. The alternate turn route stays in normal practice.
+
+1. Choose a track and a role. Start at half speed. Press **Play drill** and listen through the eight-beat introduction. The coach names your free foot, then counts you in. Both mode calls the lead’s foot. In Portuguese mode, the counts and foot prompts are Portuguese and the two rhythm words are English.
+2. Dance two six-step repeats with every slow and quick called. For two more repeats the coach calls the slows. Keep the same six steps when only the music remains. A slow lasts as long as both quicks together. At half speed that takes 2 + 1 + 1 beats, at full speed 1 + ½ + ½.
+3. Press **Cue again** for the next slow with enough time to name the free foot. The song keeps playing. The voice returns and fades in the same sequence. **Sound** controls language and voice volume. **End drill** restores ordinary practice.
+
+### 1B · Match a landing to the 3D pair
+
+Choose **Lead L / Follow R** for the usual entry. Each of the six diagrams shows where the feet are at that contact. The solid shoe receives the step. The outline shows the other shoe. Tap a count to pause at that landing, then resume to see the weight transfer and pivot. Try Geometry → Weight to compare landing with loading.
+
+**Lead R / Follow L** restarts the count-in on the second half of the same figure. Compare the two versions over two complete repeats. The basic goes forward first, Viradinha starts side by side on its return, and Lateral crosses the other way first. Treat this as a timing exercise. The sequence preserves the original direction of the turns.
+
+**Instructor review is pending.** Before teaching the alternative entry with partners, check the initial stance, preparation, free foot and supporting foot for each role. Review counts 1 and 3 through the seam into the second repeat. Record any discrepancy by move, side, role, count and pace. The [source notes](movement-references.md) distinguish the published timing guidance from the app’s implementation.
+
 ## Wave 2 · Partner pathways
 
 ### 2A · Follow one lane out and back
@@ -33,12 +51,12 @@ The six-contact return is an authored exercise based on [Arthur Santos’s Bônu
 
 ## Sprint plan
 
-Wave 2 is implemented. The remaining sprints are proposed work. Instructor review can change their scope and order.
+Waves 1 and 2 are implemented. The alternate starting comparison awaits instructor review. Waves 3 and 4 are proposed work.
 
 | Wave | Sprint | Work | Ready when |
 | --- | --- | --- | --- |
-| 1 · Timing and foundation | 1A | Let a student hear the slow and two quicks, fade verbal cues over repeated basics, then bring cues back on demand. | The marked count, voice and foot contacts stay on the selected track’s clock at both speeds after a pause or seek. |
-| | 1B | Add contact-by-contact diagrams for the basic, Viradinha and Lateral, with an instructor-reviewed second starting convention. | Changing starting side updates the correct free foot, spoken cue and diagram for both roles across two phrases. |
+| 1 · Timing and foundation | 1A · Shipped | Repeated slow and quick calls, gradual withdrawal and on-demand coaching. | Count, voice and contacts stay on the selected song clock after a pause or seek at either speed. |
+| | 1B · Comparison available | Six paired contact diagrams and alternate timing for Passo básico, Viradinha and Lateral. | Starting side changes the free foot, spoken cue and diagram for both roles across two phrases. Teacher review remains open. |
 | 2 · Partner pathways | 2A · Shipped | Both Bônus directions, a six-contact return, mirrored review and Basic or Lateral exits. | Map and model contacts agree. Each side returns to the opening marks. A reviewer can flag a lane by contact. |
 | | 2B · Shipped | Mixed hand-release and rejoin studies, optional opening basic and a basic substitution before a change. | The new route preserves floor contact and count. Solo work draws no paired hold. |
 | 3 · Human motion validation | 3A | Collect permissioned, synchronized front and side instructor takes. Record floor scale, timing, lead and follow, grips, confidence, and rights. | Keep independent dancers aside for validation. Reject clips with unresolved identity swaps or obscured shoes. Ship only cleared material. |

@@ -26,7 +26,7 @@ const cues=[...files.keys()].filter(name=>/^cues\/[\w-]+\.(wav|mp3)$/.test(name)
 assert(cues.length>=600,'Review cue packaging');
 const allowed=[
  'studio.js','studio.html','studio.css','fitness.css','flow.js','mix.js','session.js','cast.js',
- 'stage.js','THREE-LICENSE.txt','jam.css','jam.js','jam-camera.js','jam-tracker.js','jam-game.js',
+ 'stage.js','THREE-LICENSE.txt','rhythm-drill.js','foundation.js','jam.css','jam.js','jam-camera.js','jam-tracker.js','jam-game.js',
  'jam-feedback.js','jam-study.js','motion-catalog.js','library.js','library.css',
  ...['adam','bella','g','kyra'].map(id=>'dancers/'+id+'.webp'),
  ...['vision','pose','loader','wasm'].map(id=>'model/'+id+'.bin'),

@@ -822,7 +822,8 @@ function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',
  if(target==='songFloor'){
    const center=[anchor[0]*.01,anchor[1]*.01];
    const extent=Math.max(1.29,...pts.map(([x,z])=>2*Math.hypot(x*.01-center[0],z*.01-center[1])));
-   window.lastDanceFrame={...settings.flow,characters,role,paths,pair:pose,from:a,to:b,index:n,t:ready?0:t,key,musical:true,center,extent:flow?.extent??extent};
+   const index=scene.practiceSource?DanceFlow.rigIndex(scene,n):n;
+   window.lastDanceFrame={...settings.flow,characters,role,paths,pair:pose,from:a,to:b,index,t:ready?0:t,key,musical:true,center,extent:flow?.extent??extent};
    study=window.showDancers?.(window.lastDanceFrame)
  }
  // The plan supplies footprints. In Geometry the displayed chest and hip
@@ -1811,6 +1812,7 @@ const basicBlock={key:'basic',title:'Passo básico',steps:[
 
 let sequence=[],num=2,route=0,trackIndex=0,source=0,stretch=2,spec,phaseB=0,running=false,waiting=false,lastDraw=-1,raf=0,epoch=0,musicOut,narrator,nodes=[],preparedEvents=[],pattern='',ticker=0;
 let musicDuck=null;
+let drill=null;
 let cursor=0,baseClock=0,full=0,ended=false,loaded=null,audioCache=null,imported=null,original=null,worker=null,importVersion=0,tab=0;
 const current=()=>method[num-1], tracks=()=>num===1?[basicBlock]:course[num-2].blocks;
 // Only local practice choices survive a reload. Media files, transport and focus stay transient.
@@ -1881,6 +1883,12 @@ function cancelDemo(){
 }
 function inspectBeat(step,back=!!shownLane?.back){
  if(mix.active()){mix.inspect(step);return}
+ if(drill){
+   stopIt();videoReview.stop();
+   const beat=drill.landing(beatAt(cursor),step,beatAt(full));
+   if(atBeat(beat)<full)seekTo(atBeat(beat));
+   return
+ }
  stopIt();videoReview.stop();
  const count=spec.block.steps.length;
  const j=Math.max(0,Math.min(count-1,step));
@@ -1981,10 +1989,15 @@ function setButton(){
  const tag=waiting?'Cancel':running?'Pause':ended?'Replay':cursor?'Resume':'Play';
  const button=$('mxPlay');button.title=tag;button.setAttribute('aria-label',tag);button.dataset.state=waiting?'wait':running?'run':'idle';
  
+ if(drill){
+   set('drillPlay',tag==='Play'?'Play drill':tag);
+   $('drillPlay').setAttribute('aria-pressed',String(running))
+ }
 }
 function levels(){
  if(musicOut)musicOut.gain.setTargetAtTime(+$('songLevel').value/100,ctx.currentTime,.024);
- if(narrator)narrator.gain.setTargetAtTime(+$('coachLevel').value/100,ctx.currentTime,.024)
+ if(narrator)narrator.gain.setTargetAtTime(+$('coachLevel').value/100,ctx.currentTime,.024);
+ if(drill&&!running)paintNow(true)
 }
 function clockPosition(){
  
@@ -1992,6 +2005,7 @@ function clockPosition(){
 }
 function cutNodes(){
  let old=nodes;nodes=[];
+ if(drill)drill.voices=[];
  for(let x of old){x.onended=null;try{x.stop()}catch{}x.disconnect()}
 }
 function stopIt(reset=false){
@@ -2009,6 +2023,7 @@ function cleanEnd(){
  set('musicInfo','Song complete. Check your balance and save one observation.')
 }
 async function prepareCoach(){
+ if(drill)return RhythmDrill.prepare(drillPlan(),decodeDrill);
  const cueList=calls();
  return Promise.all(cueList.map(async c=>({...c,buf:await decodeSpeech(c.id)})))
 }
@@ -2027,6 +2042,7 @@ function cueAt(index,cycle,when,speed=1){
  playPiece(p.buf,Math.max(ctx.currentTime,when),rate,narrator)
 }
 function scheduleSong(){
+ if(drill){scheduleDrill(preparedEvents,cursor);return}
  // Everything in a local session is scheduled against the same sample clock.
  for(let cycle=0;cycle*96<beatAt(full);cycle++){
    for(let i=0;i<preparedEvents.length;i++){
@@ -2055,7 +2071,7 @@ function loadTrack(item){
 async function begin(){
  cancelDemo();
  if(waiting||running){stopIt();redraw(true);return}
- if(ended){ended=false;cursor=0}
+ if(ended){ended=false;cursor=0;if(drill)resetDrill(drill.right)}
  videoReview.stop();stopClip();set('musicInfo','');
  const stage=$('studioUnit'),bounds=stage.getBoundingClientRect?.();
  if(bounds&&(bounds.top<0||bounds.bottom>window.innerHeight)&&bounds.height<=window.innerHeight)stage.scrollIntoView({block:'center'});
@@ -2109,6 +2125,140 @@ function drawWave(){
  }
  c.fillStyle=light;c.globalAlpha=1;c.fillRect(Math.min(w-2,val*w),0,2,h)
 }
+// Rhythm drills keep the selected track and its transport. Only the score
+// and the spoken events change. No animation, fade or cue uses a second timer.
+const drillAvailable=()=>['basic','vir','lat'].includes(spec.block.key);
+function resetDrill(right){
+ drill=right==null?null:{...Foundation.create(spec,right,stretch,beatAt),requests:[],voices:[]};
+ const enabled=!!drill;
+ $('music').classList.toggle('drilling',enabled);
+ $('drillBar').hidden=$('drillPlay').hidden=$('drillExit').hidden=!enabled;
+ $('drillOpen').hidden=enabled||!drillAvailable();
+ $('demoMove').hidden=$('continuous').hidden=enabled;
+ for(const button of $('drillBar').querySelectorAll('[data-start-foot]')){
+   button.setAttribute('aria-pressed',String((button.dataset.startFoot==='R')===!!right))
+ }
+ if(enabled)setButton()
+}
+function drillPlan(){
+ const size=beatAt(full);
+ if(!drill.plan||drill.plan.role!==cast.role||drill.plan.voice!==nn()||drill.plan.until!==size){
+   drill.plan=RhythmDrill.plan({scene:drill.score.scene,pace:stretch,voice:nn(),role:cast.role,
+     countIn:drill.first,until:size,recall:drill.requests})
+ }
+ return drill.plan
+}
+// prepAudio has already started loading the two rhythm words. Share the
+// same decoded buffers, including during a cold first play.
+const decodeDrill=id=>id==='slow'||id==='quick'?loads.then(()=>voices[id]):decodeSpeech(id);
+function scheduleDrill(events,from){
+ const gain=musicDuck.gain;
+ const cut=baseClock+from;
+ // Keep the song node and any word already in progress. A recall only
+ // replaces cues from the announcing foot onward.
+ for(const item of drill.voices)if(item.when>=cut-.001){
+   item.node.stop();item.node.disconnect()
+ }
+ drill.voices=drill.voices.filter(v=>v.when<cut-.001);
+ gain.cancelScheduledValues(cut);
+ gain.setTargetAtTime(1,cut,.025);
+ events.forEach((e,i)=>{
+   const sec=atBeat(e.at),when=baseClock+sec;
+   if(sec<from-.001||sec>=full||when<ctx.currentTime-.015)return;
+   const fit=RhythmDrill.fit(e,events[i+1]?.at??Infinity,atBeat,full);
+   if(!fit)return;
+   const {rate,offset,duration}=fit;
+   const node=playPiece(e.buf,when,rate,narrator,offset,duration);
+   drill.voices.push({node,when});
+   if(+$('coachLevel').value){
+     gain.setTargetAtTime(.55,Math.max(cut,when-.025),.012);
+     gain.setTargetAtTime(1,when+duration/rate,.095)
+   }
+ })
+}
+$('drillRecall').onclick=async()=>{
+ if(!drill||waiting||nn()==='none')return;
+ const active=drill,token=epoch,beat=beatAt(clockPosition());
+ const old=drillPlan();
+ const requests=active.requests.filter(t=>t<beat);
+ const next=RhythmDrill.plan({scene:active.score.scene,pace:stretch,role:cast.role,
+   voice:nn(),countIn:active.first,until:old.until,recall:[...requests,beat]});
+ const cue=next.recalls.at(-1);
+ if(cue?.requested!==beat){set('musicInfo','The track is almost over. Restart for the full count-in.');return}
+ if(running){
+   const events=await RhythmDrill.prepare(next,decodeDrill);
+   if(token!==epoch||active!==drill||!running)return;
+   scheduleDrill(events,atBeat(cue.at))
+ }
+ active.requests=[...requests,beat];active.plan=next;
+ redraw(true)
+};
+function chooseDrill(right){
+ const resume=running||waiting;
+ stopIt(true);videoReview.stop();set('musicInfo','');
+ resetDrill(right);redraw(true);
+ if(resume)begin()
+}
+$('drillOpen').onclick=()=>{
+ chooseDrill(false);
+ $('drillPlay').focus({preventScroll:true});
+ $('music').querySelector('.stepPlayback').scrollIntoView({block:'nearest'})
+};
+$('drillExit').onclick=()=>{
+ stopIt(true);resetDrill(null);redraw(true);
+ $('drillOpen').focus({preventScroll:true})
+};
+$('drillPlay').onclick=()=>begin();
+$('startHelp').onclick=()=>{
+ if(running||waiting){stopIt();redraw(true)}
+ $('startGuide').showModal()
+};
+for(const button of $('drillBar').querySelectorAll('[data-start-foot]')){
+ button.onclick=()=>{
+   const right=button.dataset.startFoot==='R';
+   if(drill&&drill.right!==right)chooseDrill(right)
+ }
+}
+function paintDrill(){
+ const plan=drillPlan(),beat=beatAt(cursor)+1e-8,pose=drill.at(cursor);
+ const {score,step}=pose,{scene,block}=score;
+ const intro=beat<plan.first,j=step??0,follow=cast.role==='follow',both=cast.role==='both';
+ const row=block.steps[j],cue=RhythmDrill.status(plan,beat);
+ const next=Math.max(0,Math.ceil(cue.next-beat));
+ const number=Math.floor((beat-plan.first)/plan.bar)+1;
+ const muted=nn()==='none'||!+$('coachLevel').value;
+ const counting=intro&&next<=4;
+ const first=plan.intro.foot;
+ const name=both?current().pt:row[follow?2:1];
+ const side=drill.right?'Timing comparison':'Rhythm drill';
+ const count=j%3===2?counts[j-1]+' &':counts[j];
+ set('songSection',intro?side:labels[j]+' · Count '+count+' · '+(both?'Both':follow?'Follow':'Lead'));
+ set('musicRound',ended?'Finished':intro?(running||cursor?'Start in '+next+(next===1?' beat':' beats'):'8-beat count-in'):'Repeat '+number);
+ set('songTitle',ended?'Drill complete':counting?'Count in · '+(5-next):intro?'Slow · quick · quick':name);
+ $('songTitle').classList.toggle('longTitle',!intro&&name.length>18);
+ const ready=drill.right?(block.key==='vir'?'Start side by side for the return. ':'Start on the second half. '):'';
+ const firstStep=both?'Lead '+row[1].toLowerCase()+' · Follow '+row[2].toLowerCase():
+   'Free your '+first+' foot. '+name+' on 1.';
+ const instruction=both?'Lead · '+row[1]+'   /   Follow · '+row[2]:follow?followInstruction(scene,j):row[3];
+ set('songCue',ended?'Try the other starting foot or repeat without the voice.':intro?ready+firstStep:instruction);
+ set('songNext',intro?'Tap a count to pause at its landing. Solid shoes take the step.':
+   both?'Next · '+block.steps[(j+1)%6].slice(1,3).join(' / '):follow?'Lead · '+row[1]:'Follow · '+row[2]);
+ set('drillStatus',muted?'Voice off · see Sound':intro?'Coach fades over four repeats':
+   cue.phase==='recall'?'Next slow · '+(both?'lead ':'')+cue.foot+' foot':cue.label);
+ if($('drillBar').dataset.phase!==cue.phase)$('drillBar').dataset.phase=cue.phase;
+ const disable=muted||intro||waiting||ended||cue.phase==='recall';
+ if($('drillRecall').disabled!==disable)$('drillRecall').disabled=disable;
+ pulse('feet',!intro&&!ended,j,score);
+ const reduced=stillSteps();
+ if(!reduced&&pose.stride)$('mpulse').style.setProperty('--elapsed',pose.stride[0].swing.u.toFixed(3));
+ const flow={drill:true};
+ if(!reduced){
+   flow.motion={time:cursor,track:drill.track};
+   flow.stride=pose.stride
+ }
+ drawPair(scene,block,reduced?(intro?0:j+1):pose.idx,reduced?1:pose.f,running,flow)
+}
+
 function newSetting(change){
  const again=running||waiting;
  stopIt();change();refresh();;if(again)begin()
@@ -2134,7 +2284,9 @@ function refresh(){
  $('soundToggle').setAttribute('aria-label',nn()==='none'?'Sound, voice off':'Sound');
  set('challengeTitle',challenge.pt+' · '+challenge.en);set('challengeBody',challenge.drill+' '+challenge.check);
  $('previewVoice').disabled=nn()==='none';$('coachLevel').disabled=nn()==='none';
- set('musicInfo','');videoReview.update();updateDeck();redraw(true)
+ set('musicInfo','');videoReview.update();updateDeck();
+ resetDrill(drillAvailable()?drill?.right:null);
+ redraw(true)
 }
 
 
@@ -2210,7 +2362,9 @@ let visibleBar=0,lastPulse='';
 $('moreBeats').onclick=()=>inspectBeat(((visibleBar+1)*6)%spec.block.steps.length);
 function pulse(which,loud,n,score=spec,pace=stretch){
  const countIn=which==='count', size=score.block.steps.length;
- const state=[cast.role,which,loud,n,score.scene.offset,size,pace].join('/');
+ const cards=!!drill&&score===drill.score;
+ const mode=cards?[score.block.key,drill.right,document.documentElement.dataset.theme].join('-'):'';
+ const state=[cast.role,which,loud,n,score.scene.offset,size,pace,mode].join('/');
  if(state===lastPulse)return;
  lastPulse=state;
  visibleBar=Math.max(0,Math.floor(n/6));
@@ -2219,21 +2373,27 @@ function pulse(which,loud,n,score=spec,pace=stretch){
  if(bars>1)set('moreBeats','Bar '+(visibleBar+1)+' / '+bars+' ›');
  set('rhythmMath',countIn?'Count in':short?(2*pace)+' beats · 3 steps':pace===2?'8 beats · 6 steps':'4 beats · 6 steps');
  set('rhythmFormula',countIn?'':short?(pace===2?'2 + 1 + 1':'1 + ½ + ½'):pace===2?'(2 + 1 + 1) × 2':'(1 + ½ + ½) × 2');
- let flow=[cast.role,which,score.scene.offset,size,visibleBar,pace].join('-');
+ let flow=[cast.role,which,score.scene.offset,size,visibleBar,pace,mode].join('-');
  if(pattern!==flow){
   pattern=flow;$('mpulse').replaceChildren();$('mpulse').classList.toggle('counting',countIn);
+  $('mpulse').classList.toggle('contactCards',cards);
   $('mpulse').classList.toggle('halfBar',short);
   for(let i=0;i<(countIn?4:short?3:6);i++){
     const j=(i+score.scene.offset)%6, k=visibleBar*6+i;
     const label=countIn?1+(i+(score.scene.offset?2:0))%4:counts[j],box=el(countIn?'span':'button',countIn?String(label):'');
     if(!countIn){
-      const left=j%2===0;
+      const left=cards?score.scene.frames[k+1][0].support===0:j%2===0;
       const lead=el('small',left?'L':'R','me'),follow=el('small',left?'R':'L','them');
       box.append(el('b',String(label),'beatNumber'),...(cast.role==='follow'?[follow,lead]:[lead,follow]));
       const len=lengthAt(k)*pace;
       const feet=cast.role==='follow'?'follow '+(left?'right':'left')+', lead '+(left?'left':'right'):
         'lead '+(left?'left':'right')+', '+(cast.role==='both'?'follow ':'partner ')+(left?'right':'left');
-      const desc='Count '+label+', '+feet+', '+len+(len===1?' beat':' beats');
+      const desc='Count '+label+', '+feet+', '+len+(len===1?' beat':' beats')+
+        (cards?'. '+score.block.steps[k].slice(1,3).join(' / '):'');
+      if(cards){
+        box.querySelector('b').after(drill.diagram(k));
+        box.dataset.contact=String(k+1)
+      }
       box.setAttribute('aria-label',desc);box.title=desc;
       box.onclick=()=>inspectBeat(k);
     }else box.append(el('small','Beat'));
@@ -2252,7 +2412,7 @@ function previewStep(contact){
  // Pausing opens the transfer inspector. Its slider can be showing
  // the approach to the next landing while the previous shoe is loaded.
  if(preview.manual!=null)return preview.manual;
- if(contact)return contact.step;
+ if(contact)return contact.practiceStep??contact.step;
  let j=0;
  while(j+1<spec.block.steps.length&&timeAt(j+1)<=preview.beat)j++;
  return j
@@ -2261,6 +2421,7 @@ function paintNow(force=false){
  if(page!=='music'||!spec)return;
  if(jam.active())return;
  if(mix.active()){mix.draw();return}
+ if(drill){paintDrill();return}
  const {block,scene}=spec,t=phaseB,round=Math.max(0,sequence.findLastIndex(a=>t>=a.start-(a.intro?8:0))),b=t-sequence[round].start+8,
  idle=!running&&cursor===0,complete=t>=96,down=(b-8)/stretch,spanB=timeAt(block.steps.length);
  let marking=false,idx=0,f=1,section='',title='',cue='',next='',s=scene.offset;
@@ -2576,6 +2737,7 @@ $('songlesson').onchange=()=>{
 window.redrawStudy=()=>paintNow(true);
 window.studyCount=(number,j,fraction,back=false)=>{
  if(page!=='music'||mix.active()||jam.active())return;
+ if(drill){stopIt(true);resetDrill(null)}
  $('songlesson').value=number;
  $('songlesson').onchange();
  inspectBeat(j,back);
@@ -2620,7 +2782,7 @@ document.addEventListener('keydown',e=>{
  if(jam.active()||page!=='music'||e.code!=='Space'||e.target!==document.body||document.querySelector('dialog[open]'))return;
  e.preventDefault();
  if(mix.active()){mix.toggle();return}
- const demo=preview||(inFocus()&&!running&&!waiting&&!cursor);
+ const demo=!drill&&(preview||(inFocus()&&!running&&!waiting&&!cursor));
  $(demo?'demoMove':'mxPlay').click()
 });
 new ResizeObserver(()=>{previousWave='';drawWave();paintNow(true)}).observe($('songFloor'));
@@ -4713,6 +4875,9 @@ function lastLesson(){
  return returning?book.lesson:1
 }
 const returning=(()=>{try{return !!localStorage.getItem(profileKey+logsKey)}catch{return false}})();
-const firstLesson=lastLesson();
+// Shared drills open paused, using this dancer's own role and sound settings.
+const sharedDrill=/^[123]$/.exec(new URLSearchParams(location.search).get('rhythm'));
+const firstLesson=sharedDrill?Number(sharedDrill[0]):lastLesson();
 loadUnit(firstLesson===1?book.lesson:firstLesson);
 openMusic(firstLesson);
+if(sharedDrill)$('drillOpen').click();

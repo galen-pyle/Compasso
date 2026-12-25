@@ -104,6 +104,7 @@ export function studio(js) {
   one('else if(source===1&&ytReady)stopIt()', '');
   one('video:source===1,voice:nn()', 'video:false,voice:nn()');
   one('available:source!==1,at:atBeat', 'available:true,at:atBeat');
+  one('const drillAvailable=()=>source!==1&&','const drillAvailable=()=>');
   one("stop:()=>{stopIt(true);if(source===1&&page==='music')redraw(true)}", 'stop:()=>stopIt(true)');
 
   // Merge notes and checked drills without lowering the current level.

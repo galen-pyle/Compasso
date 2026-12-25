@@ -635,6 +635,8 @@
     <span id="handsFreeLabel">Hands-free</span>
    </button>
    <div class="stepPlayback">
+    <button id="drillPlay" class="primary" hidden>Play drill</button>
+    <button id="drillExit" hidden>End drill</button>
     <button id="demoMove" aria-pressed="false" title="Watch one phrase without sound">
      <span id="demoLabel">Watch steps</span>
     </button>
@@ -857,9 +859,37 @@
     <div id="mpulse" class="num" role="group" aria-label="Pause at a count. Lead foot appears first."></div>
     <div class="between small">
      <span id="songNext"></span>
+     <button id="drillOpen" aria-controls="drillBar" hidden>
+      <svg width="17" height="16" viewBox="0 0 17 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 6v4m4-8v12m4-9v6m4-7v8m3-6v4"/></svg>
+      Rhythm drill
+     </button>
      <button class="txtlink" id="moreBeats" hidden></button>
     </div>
    </div>
+   <section id="drillBar" aria-label="Rhythm drill" hidden>
+    <div class="firstFoot">
+     <button id="startHelp" aria-haspopup="dialog" aria-controls="startGuide" aria-label="How to choose the foot on count 1">On 1 <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5.5v2"/></svg></button>
+     <div class="segment" role="group" aria-label="First landing on count 1">
+      <button data-start-foot="L" aria-pressed="true"><span class="me">Lead L</span><span class="them">Follow R</span></button>
+      <button data-start-foot="R" aria-pressed="false"><span class="me">Lead R</span><span class="them">Follow L</span></button>
+     </div>
+    </div>
+    <div class="drillCoach">
+     <span id="drillStatus" role="status"></span>
+     <button id="drillRecall" title="Bring the spoken cues back on the beat">Cue again</button>
+    </div>
+   </section>
+   <dialog id="startGuide" aria-labelledby="startGuideTitle">
+    <div class="between"><h2 id="startGuideTitle">Which foot on 1?</h2><form method="dialog"><button>Close</button></form></div>
+    <p>Pick the foot that lands. The other foot carries your weight before the step. Mint shows the lead and amber shows the follow.</p>
+    <p><b>Lead left · Follow right</b> starts the usual sequence. In Passo básico, the lead steps back and the follow steps forward.</p>
+    <p><b>Lead right · Follow left</b> plays the second half first. Viradinha starts side by side, already preparing to return. Lateral travels the other way first. Check this timing comparison with your teacher.</p>
+    <p>The coach names your free foot. In Both, listen for the lead’s foot. Count two equal pulses for a slow, then one each for the quicks. Portuguese mode keeps the rhythm words in English.</p>
+    <div class="studyLinks">
+     <a href="https://bathzouk.co.uk/library/fundamentals/concepts/rhythm/" target="_blank" rel="noopener noreferrer">Bath Zouk · Rhythm</a>
+     <a href="https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=33" target="_blank" rel="noopener noreferrer">Santos · Timing</a>
+    </div>
+   </dialog>
     <div class="inspectMove" id="demoInspect" hidden>
      <label for="demoSeek">Slow motion</label>
      <input type="range" id="demoSeek" min="0" max="100" step="1" value="100" aria-label="Inspect this weight transfer">
@@ -1967,6 +1997,6 @@ For files under tasks/cc/text/language_detector/custom_ops/utils/utf/
  */
 </div></details>
 </footer>
-<script src="flow.js"></script><script src="cast.js"></script><script src="mix.js"></script><script src="session.js"></script><script src="jam-game.js"></script><script src="jam-camera.js"></script><script src="jam-tracker.js"></script><script src="jam-feedback.js"></script><script src="jam-study.js"></script><script src="jam.js"></script><script src="motion-catalog.js"></script><script src="library.js"></script><script src="studio.js"></script><script defer src="stage.js"></script>
+<script src="flow.js"></script><script src="rhythm-drill.js"></script><script src="foundation.js"></script><script src="cast.js"></script><script src="mix.js"></script><script src="session.js"></script><script src="jam-game.js"></script><script src="jam-camera.js"></script><script src="jam-tracker.js"></script><script src="jam-feedback.js"></script><script src="jam-study.js"></script><script src="jam.js"></script><script src="motion-catalog.js"></script><script src="library.js"></script><script src="studio.js"></script><script defer src="stage.js"></script>
 </body>
 </html>

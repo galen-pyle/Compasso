@@ -226,6 +226,23 @@ const DanceFlow=(()=>{
      return [i?'Transfer':'!Open the path',lead,follow,lead+'. '+offer,follow+'. '+response]
    })
  }
+ // Compare the two entries to the same closed phrase. Count 1 stays
+ // count 1; the alternate entry starts just after the third landing.
+ // Read the original six contacts for the measured travel axis and
+ // hand timing. Reflecting positions would reverse the taught pivots.
+ function startSide(score,right){
+   const base=score.scene.practiceSource||score;
+   const {scene,block}=base;
+   if(!right||!['basic','vir','lat'].includes(block.key)||block.steps.length!==6)return base;
+   const {frames}=scene;
+   const entry=frames[3].map(p=>({...p,practiceStart:block.key}));
+   return {...base,
+     scene:{...scene,practiceSource:{scene,block},offset:0,frames:[entry,...frames.slice(4),...frames.slice(1,4)]},
+     block:{...block,steps:[...block.steps.slice(3),...block.steps.slice(0,3)]}}
+ }
+ function rigIndex(scene,idx){
+   return scene.practiceSource?(idx?1+(idx+2)%6:4):idx
+ }
  function join(prev,next){
    const from=prev.scene.frames.at(-1),first=next.scene.frames[0];
    const count=from[0].support===first[0].support?6:3;
@@ -647,20 +664,23 @@ const DanceFlow=(()=>{
  }
  function stride(score,idx,next,u,continuation=1){
    const {frames}=score.scene,entry=frames[idx-1],strike=frames[idx];
+   const sourceFrames=score.scene.practiceSource?.scene.frames||frames;
+   const index=rigIndex(score.scene,idx)-1;
    return strike.map((a,i)=>{
      const p=entry[i],b=next[i];
      let plan=swings.get(a);
      const steps=globalThis.CompassoLibrary?.lessons[score.block.key]?.steps;
-     const take=sourceStep(score.block.key,idx-1,i,steps?.[idx-1]);
-     if(!plan||plan.p!==p||plan.b!==b||plan.take!==take||plan.steps!==steps||plan.index!==idx-1||plan.key!==score.block.key){
-       plan=planSwing(p,a,b,take,steps,idx-1,i,frames,score.block.key);
+     const take=sourceStep(score.block.key,index,i,steps?.[index]);
+     if(!plan||plan.p!==p||plan.b!==b||plan.take!==take||plan.steps!==steps||plan.index!==index||plan.key!==score.block.key){
+       plan=planSwing(p,a,b,take,steps,index,i,sourceFrames,score.block.key);
        swings.set(a,plan)
      }
      const body=plan.sample(u,continuation);
      // The free shoe can be approaching the next figure. Its supporting
      // leg still owns the current weight transfer until the next landing.
      body.swing.figure=score.block.key;
-     body.swing.step=idx-1;
+     body.swing.step=index;
+     if(score.scene.practiceSource)body.swing.practiceStep=idx-1;
      return body
    })
  }
@@ -678,7 +698,12 @@ const DanceFlow=(()=>{
    const duration=b.at-a.at;
    const u=clamp((at-a.at)/duration);
    const f=dancePhase(a.score.scene.frames[a.idx],u,duration);
-   return {...(f<.5?b:a),f,stride:stride(a.score,a.idx,b.score.scene.frames[b.idx],u)}
+   // An alternate start cuts into the middle of a measured take. Ease
+   // its offsets in and out when entering or leaving the marking steps.
+   const continuation=!a.score.scene.practiceSource?1:
+     a.idx===1&&notes[i-1]?.score.block.key==='mark'?ease(u/.33):
+     b.score.block.key==='mark'?ease((1-u)/.33):1;
+   return {...(f<.5?b:a),f,stride:stride(a.score,a.idx,b.score.scene.frames[b.idx],u,continuation)}
  }
 
  // Evaluate the same choreography on either side of the current instant.
@@ -706,7 +731,8 @@ const DanceFlow=(()=>{
    // One-shot playback finishes with both shoes on the last marks.
    // Ease the recorded body offsets into the final two-foot hold. A
    // loop, mix or song always has another stride and keeps its motion.
-   const continuation=!loop&&j===n-2?ease((1-u)/.67):1;
+   const pickupFromRest=spec.scene.practiceSource&&(!loop||fresh)&&!j&&beat<pickup+width;
+   const continuation=pickupFromRest?ease(u/.33):!loop&&j===n-2?ease((1-u)/.67):1;
    return {score:f<.5?next:score,idx:f<.5?idx:j+1,f,
      stride:stride(score,j+1,next.scene.frames[idx],u,continuation)}
  }
@@ -729,7 +755,7 @@ const DanceFlow=(()=>{
    const {frames}=score.scene;
    const to=frames[idx],from=frames[Math.max(0,idx-1)];
    const pair=flow?.stride??(idx?to.map((p,j)=>between(from[j],p,f,true,true)):to);
-   return {...flow,key:score.block.key,pair,from,to,index:idx,t:idx?f:0,musical:true}
+   return {...flow,key:score.block.key,pair,from,to,index:rigIndex(score.scene,idx),t:idx?f:0,musical:true}
  }
  function track(spec,at){
    const key=spec.block.key;
@@ -738,5 +764,5 @@ const DanceFlow=(()=>{
      return probe(score,idx,f,score.block.key==='mark'?{linkFrom:key,linkTo:key,stride}:{stride})
    }
  }
- return {join,bonusReturn,repeat,recovery,stride,schedule,songPose,previewPose,previewBeat,probe,track}
+ return {join,startSide,rigIndex,bonusReturn,repeat,recovery,stride,schedule,songPose,previewPose,previewBeat,probe,track}
 })();
