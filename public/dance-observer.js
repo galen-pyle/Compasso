@@ -18,16 +18,28 @@ const DanceObserver=(()=>{
    const x=l[11].x-l[12].x,z=(l[12].z??0)-(l[11].z??0);
    const yaw=Math.hypot(x,z)>(world?.13:.025)?Math.atan2(z,x)/rad:null;
    const info={index,center,torso,yaw,world};
-   if(![27,28,29,30,31,32].every(i=>visible(p[i],i<29?.5:.4)))
+   // During a pass the far edge of a shoe can disappear behind the
+   // partner. Keep the ankle and one clear shoe endpoint, or require
+   // both endpoints if confidence in the ankle dips slightly.
+   const usable=[0,1].every(j=>{
+     const a=p[27+j],h=p[29+j],b=p[31+j];
+     return visible(a)&&(visible(h,.4)||visible(b,.4))||
+       visible(a,.42)&&visible(h)&&visible(b)
+   });
+   if(!usable)
      return {...info,issue:'Step back so both shoes are visible.'};
    const height=(p[27].y+p[28].y)/2-shoulder.y;
    if(height<.23)return {...info,issue:'Come closer with both shoes in view.'};
    // Separate image scales accommodate landscape and portrait cameras.
    const width=clamp(Math.hypot(p[11].x-p[12].x,(p[12].z??0)-(p[11].z??0)),.14*height,.72*height);
    const feet=[0,1].map(j=>[27,29,31].map(i=>({
-     x:p[i+j].x,y:p[i+j].y,z:Number.isFinite(l[i+j].z)?l[i+j].z:null
+     x:p[i+j]?.x,y:p[i+j]?.y,z:Number.isFinite(l[i+j]?.z)?l[i+j].z:null,
+     seen:visible(p[i+j],.4)
    })));
-   const quality=Math.min(...[11,12,23,24,27,28,29,30,31,32].map(i=>p[i].visibility??1));
+   // A partially visible sole can support timing but not a confident
+   // direction. Keep those contacts below the direction-scoring cutoff.
+   const partial=feet.some(shoe=>shoe.some(point=>!point.seen));
+   const quality=Math.min(partial ? .25 : 1,...[11,12,23,24,27,28,29,30,31,32].map(i=>p[i]?.visibility??1));
    return {...info,height,width,feet,quality}
  }
 
@@ -69,11 +81,23 @@ const DanceObserver=(()=>{
  // Ankles, heels and toes vote independently. Depth is relative to
  // the supporting shoe because the model's world origin is the hips.
  function displacement(a,b,foot){
-   const travel=(axis,j=foot)=>median(...a.feet[j].map((p,i)=>b.feet[j][i][axis]-p[axis]));
+   const travel=(axis,j=foot)=>{
+     const values=[];
+     for(let i=0;i<3;i++){
+       const p=a.feet[j][i],q=b.feet[j][i];
+       if(p.seen&&q.seen&&p[axis]!=null&&q[axis]!=null)values.push(q[axis]-p[axis])
+     }
+     // Compare only like landmarks visible on both frames. With just
+     // two anchors take the smaller agreeing motion. One never votes.
+     return values.length===3?median(...values):median(values[0]||0,values[1]||0,0)
+   };
    const x=travel('x')/a.width,y=travel('y')/a.height;
    const z=(travel('z')-travel('z',1-foot))/(a.world?.4:a.width);
    const depth=Math.abs(z)>.13&&Math.abs(y)>.012&&y*z<0;
-   return {x,y,z,depth,size:Math.max(Math.abs(x)/.16,Math.abs(y)/.031,depth?Math.abs(z)/.3:0)}
+   // Relative z changes with both feet. Limit its vote by the motion
+   // of this shoe so it cannot by itself pick the stationary partner leg.
+   const approach=depth?Math.min(Math.abs(z)/.3,Math.abs(y)/.02):0;
+   return {x,y,z,depth,size:Math.max(Math.abs(x)/.16,Math.abs(y)/.031,approach)}
  }
  function orient(x,z,angle){
    const c=Math.cos(angle*rad),s=Math.sin(angle*rad);
@@ -96,7 +120,7 @@ const DanceObserver=(()=>{
  function observe(track,frame,beat){
    const prev=track.prev;
    track.prev=frame;
-   if(!prev||frame.t-prev.t>.27||frame.world!==prev.world||
+   if(!prev||frame.t-prev.t>(track.seen ? .27 : .2)||frame.world!==prev.world||
       Math.abs(frame.height/prev.height-1)>.21){
      track.anchor=frame;track.swing=null;track.pending=[];
      frame.heading=frame.yaw??0;
@@ -118,7 +142,7 @@ const DanceObserver=(()=>{
      track.swing={foot,start:prev.t,lift:0,heading:anchor.heading}
    }
    const s=track.swing,{foot}=s,p=d[foot],v=displacement(prev,frame,foot);
-   if(frame.t-s.start>1.18||Math.abs(p.x)>2.35||Math.abs(p.y)>.34){
+   if(frame.t-s.start>1.18||Math.abs(p.x)>4.5||Math.abs(p.y)>.34){
      track.swing=null;track.anchor=frame;return
    }
    // The vertical image trace pauses at the top of a backward step.
@@ -126,10 +150,19 @@ const DanceObserver=(()=>{
    const qx=clamp(dt*.73,.022,.08),qy=clamp(dt*.20,.007,.019);
    const toe=frame.feet[foot][2],before=prev.feet[foot][2];
    // During a pivot the heel and ankle move around a planted forefoot.
-   const pivot=Math.abs(frame.heading-s.heading)>24&&Math.abs(toe.x-before.x)<qx*prev.width&&
+   const pivot=toe.seen&&before.seen&&Math.abs(frame.heading-s.heading)>24&&Math.abs(toe.x-before.x)<qx*prev.width&&
      Math.abs(toe.y-before.y)<qy*prev.height;
-   const quiet=pivot||Math.abs(v.x)<qx&&Math.abs(v.y)<qy&&
-     (!p.depth||Math.abs(v.z)<clamp(dt*1.25,.035,.105));
+   // In profile, shoulders foreshorten and relative z can keep moving
+   // after the advancing foot stops. For a clear sweep past the other
+   // shoe, judge that stop on the image plane using body height.
+   const sweep=Math.abs(p.x)*anchor.width>.10*anchor.height&&Math.abs(d[1-foot].x)<.75*Math.abs(p.x);
+   const speed=Math.abs(v.x)*prev.width/(prev.height*dt);
+   s.peak=Math.max(s.peak||0,speed);
+   const quiet=sweep?speed<Math.min(.32,s.peak*.43)&&Math.abs(v.y)<Math.min(.029,.46*dt):
+     pivot||Math.abs(v.x)<qx&&Math.abs(v.y)<qy&&(!p.depth||Math.abs(v.z)<clamp(dt*1.25,.035,.105));
+   // One missed detection can continue a visible swing, but never
+   // award a landing in the gap. Require two fresh observations.
+   if(!track.seen){s.still=null;return}
    if(!quiet)s.still=null;
    if(quiet&&prev.t-s.start>=.06){
      s.still??=prev;
@@ -239,12 +272,15 @@ const DanceObserver=(()=>{
          message=slow?'Tracking paused. Check the light and keep the camera steady.':
            p?.issue||(partner?'Keep both dancers visible. Start with the lead on the left.':
            poses.length>1?'One dancer at a time.':'Keep shoulders, hips and shoes in view.');
-         track.prev=track.swing=null;track.pending=[];track.seen=false;
+         if(!track.swing||!track.seen||t-track.prev.t>.10){
+           track.prev=track.swing=null;track.pending=[]
+         }
+         track.seen=false;
          continue
        }
        if(track.seen)track.time+=dt;
-       track.seen=true;
        const event=observe(track,{...p,t},beat);
+       track.seen=true;
        if(event){
          steps.push(event);
          const move=record(track,event,pace);

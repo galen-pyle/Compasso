@@ -67,7 +67,7 @@ function installFixture(){
    }
    postMessage(message){
      const beat=Number(document.querySelector('#matchHUD')?.dataset.beat)||0;
-     const data=this.ready?{landmarks:landmarks(beat),worldLandmarks:[]}:true;
+     const data=this.ready?{landmarks:landmarks(probe.still?0:beat),worldLandmarks:[]}:true;
      if(this.ready)probe.frames++;
      this.ready=true;message.close?.();
      queueMicrotask(()=>{if(this.ready)this.onmessage({data})})
@@ -205,7 +205,7 @@ async function run(p,origin,mode){
  }
  await shot('report');
  if(mode==='pair'){
-   await p.click('#matchReport button');
+   await p.click('#matchPractice');
    await p.waitForSelector('#songlesson');
    assert.equal(await p.inputValue('#songlesson'),'1')
  }else await click('matchExit');
@@ -214,7 +214,8 @@ async function run(p,origin,mode){
  console.log(mode+' · '+(free?'permission denial, recovery, measured foot contacts, silent coach, cleanup':'tap controls, pause, resume, song')+' and report passed')
 }
 
-(async()=>{
+module.exports={installFixture};
+if(require.main===module)(async()=>{
  const {preview}=await import('../tools/preview.mjs');
  const server=process.env.COMPASSO_URL?null:preview();
  if(server)await new Promise(ok=>server.once('listening',ok));

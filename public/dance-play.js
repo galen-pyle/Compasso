@@ -7,11 +7,29 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
  const chosen=()=>pool.filter((_,i)=>boxes[i].checked);
  const name=r=>r==='lead'?'Lead':'Follow';
  const icons={left:'←',right:'→',forward:'↑',back:'↓',place:'◎',turn:'↻'};
- const labels={basic:'Passo básico',lat:'Lateral',vir:'Viradinha',turn:'Turning steps',spot:'Básico no lugar'};
+ const labels={turn:'Turning steps',spot:'Básico no lugar',open:'Abertura com giro',
+   choice:'Improvisação · Giro simples',move:'Improvisação · Giro com deslocamento',
+   bonus:'Bônus à direita'};
+ const label=key=>labels[key]??method[DanceRecognition.number(key)-1]?.pt??'Unclassified';
  const ideas={
    basic:'Return to a forward and back basic for one phrase.',
    vir:'From a basic, open a small lane to the lead’s right. Let the follow turn and return on their own axis.',
    lat:'Try a lateral after a basic. Open the lane before the first quick.',
+   alt:'Try one Soltinho. Wait until the lead finishes turning before the follow begins.',
+   wave:'Mark in place and let the chest start the wave. Keep the range comfortable.',
+   orbit:'Try a quarter turn together. Keep a steady distance as you travel around the center.',
+   travel:'Set the travel line before inviting the turn. Finish facing each other.',
+   yo:'Walk the wrap slowly, leave the elbows soft and unwind along the same lane.',
+   bonus:'Rehearse the right lane solo and mark the return before adding speed.',
+   choice:'Start with the same opening and choose the exit after the first three transfers.',
+   elastic:'Use small traveling steps to open and close the space. Keep the arms soft.',
+   balanco:'Shift side to side for six transfers. Keep the upper body easy.',
+   viralat:'Try the first half of Viradinha, then take the return half of Lateral.',
+   leaderturn:'Have the lead turn while the follow marks the pulse in place.',
+   pairturn:'Alternate turns with three short steps around the shared center.',
+   bonusleft:'Walk the left lane solo. Check the starting foot before the return.',
+   piao:'Mark a small shared rotation while keeping your own balance.',
+   transition:'Practice the exit from Pião on a diagonal, then settle into the basic.',
    spot:'Try one phrase in place. Keep the transfers clear as you shorten the steps.'
  };
  const clock=()=>performance.now()/1000;
@@ -26,7 +44,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    for(const k of ['Setup','Check','Results'])$('match'+k).hidden=next!==k.toLowerCase();
    for(const k of ['Stats','Pause','Finish','HUD'])$('match'+k).hidden=!live;
    $('matchMirror').hidden=next!=='check'&&(!live||round.tap);
-   set('matchTitle',live?(free?'Freestyle':'Called mix'):'Rhythm game');
+   set('matchTitle',live?(free?'Freestyle':'Dance Mix'):'Rhythm game');
    if(next)window.scrollTo(0,0)
  }
  function options(){
@@ -42,7 +60,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    free=mode==='freestyle';root.dataset.game=mode;
    press('pickMix',!free);press('pickFree',free);
    set('matchHeading',free?'You lead the dance':'Catch the next call');
-   set('matchHow',free?'Music only. Dance your own mix and score on timing. See likely steps and a practice idea after the song.':
+   set('matchHow',free?'Dance your own mix to music only. Get timing feedback for each dancer and likely matches across 18 lessons.':
      'Follow the pair. Hear the next move a few seconds early. Land six in a row for 50 bonus points.');
    $('matchRepertoire').hidden=$('matchCoach').hidden=free;
    back()
@@ -152,7 +170,10 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
      stable=obs.ok?stable+1:0;
      $('matchStart').disabled=stable<4||!!round;
      set('matchReady',stable>=4?'Ready to dance':'Find your frame')
-   }else round.game.update(t,obs)
+   }else{
+     if(round.recognition)obs.moves.push(...round.recognition.update(t,result,obs.dancers));
+     round.game.update(t,obs)
+   }
  }
  $('matchStart').onclick=()=>start(false);
  $('matchTap').onclick=()=>start(true);
@@ -181,7 +202,9 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
        back('This song is too short for the set. Try a longer track or full time.');return
      }
      r.end=free?at(to):r.plan.end;
-     r.game=DanceScore.create({...common,mode:free?'freestyle':'mix',tap,rounds:r.plan?.rounds,from:8,to,moves:['basic','lat','vir','spot']});
+     const repertoire=DanceRecognition.keys.filter((_,i)=>i<3||book.checks[i]);
+     r.game=DanceScore.create({...common,mode:free?'freestyle':'mix',tap,rounds:r.plan?.rounds,from:8,to,moves:[...repertoire,'spot']});
+     if(free)r.recognition=DanceRecognition.create({at,pace,role:r.role});
      if(!tap)tracker=observe(beat);
      root.dataset.pad=String(tap);screen('play');
      set('leadTag','Lead');set('followTag','Follow');
@@ -234,7 +257,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
  }
  function pause(){
    if(!round?.playing)return;
-   round.playing=false;stopAudio();camera.pause();tracker?.gap();
+   round.playing=false;stopAudio();camera.pause();tracker?.gap();round.recognition?.gap();
    cancelAnimationFrame(raf);set('matchPause','Resume');draw()
  }
  $('matchPause').onclick=async()=>{
@@ -363,43 +386,65 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    if(!free&&r.t-r.lastRecall>6&&r.game.needsCue(r.t))recall(true);
    draw();raf=requestAnimationFrame(tick)
  }
+ function practice(key){
+   exit();openMusic(DanceRecognition.number(key)||1,key==='move'||key==='open'?1:0);
+   if(key==='spot')$('drillOpen').click()
+ }
+ function timingLine(p){
+   if(p.timing==='unknown')return p.coverage<70?'Keep both shoes visible for a timing estimate.':'Try a full phrase of distinct landings for a timing estimate.';
+   if(p.timing==='steady')return 'Steady pulse. Keep this spacing as you turn.';
+   if(p.timing==='mixed')return 'Timing varies. Let each slow last two quicks.';
+   return Math.abs(p.biasMs)+' ms '+p.timing+' on the median step. '+
+     (p.timing==='early'?'Give the slow a little more time.':'Begin the transfer a little sooner.')
+ }
+ function partnerReport(report,p,moves){
+   const section=el('section',undefined,'roleReview');
+   section.dataset.dancer=p.role;
+   const score=el('b',name(p.role)+' · '+p.points+' pts');
+   const stats=el('small',p.hits+' / '+p.total+' hits · '+(p.coverage??0)+'% visible'+(p.ms==null?'':' · '+p.ms+' ms median error'));
+   section.append(score,stats,el('p',timingLine(p)));
+   const seen=moves.filter(m=>m.role===p.role);
+   if(seen.length){
+     const list=el('div',undefined,'reviewMoves');
+     for(const m of seen){
+       const title=label(m.key)+' × '+m.count;
+       if(!m.lesson){list.append(el('span',title));continue}
+       const item=el('button',title);
+       item.title='Practice lesson '+m.lesson;
+       item.setAttribute('aria-label',title+' · Practice lesson '+m.lesson);
+       item.onclick=()=>practice(m.key);list.append(item)
+     }
+     section.append(list)
+   }else section.append(el('small','No complete pattern clear enough to name.'));
+   report.append(section)
+ }
  function finish(){
    const r=round;
    if(!r||state!=='play')return;
+   if(r.recognition)r.game.update(r.t,{moves:r.recognition.finish(r.t)});
    const s=r.game.finish(r.t);r.playing=false;
    clear();screen('results');
-   set('matchKind',(free?'Freestyle':r.tap?'Called mix · Taps':'Called mix')+' · '+fmt(r.t));
+   set('matchKind',(free?'Freestyle':r.tap?'Dance Mix · Taps':'Dance Mix')+' · '+fmt(r.t));
    set('matchRank',s.total?s.points+' points':'No steps scored');
    const report=$('matchReport');report.replaceChildren();
    const add=(tag,txt)=>report.append(el(tag,txt));
    if(s.total){
      add('b',s.hits+' / '+s.total+' hits · '+s.best+(s.players.length>1?' best together':' best streak')+(s.bonus?' · +'+s.bonus+' bonus':''));
-     if(s.players.length>1)for(const p of s.players){
-       add('p',name(p.role)+'  ·  '+p.points+' pts  ·  '+p.hits+' / '+p.total+' hits'+(p.ms==null?'':'  ·  '+p.ms+' ms'))
-     }
-     if(s.ms!=null)add('p',s.ms+' ms median distance from the beat'+(s.coverage!=null?' · '+s.coverage+'% visible':''));
-     if(s.best>=6)add('p','You held a full six-step phrase. Keep that pulse through the next change.');
-     else if(s.contacts)add('p','Aim for one connected six-step phrase. Let the slow step last twice as long as each quick.')
+     if(r.tap&&s.ms!=null)add('p',s.ms+' ms median distance from the beat');
+     if(r.tap&&s.contacts)add('p',s.best>=6?'You held a full six-step phrase. Keep that pulse through the next change.':'Aim for one connected six-step phrase. Let the slow step last twice as long as each quick.')
    }
-   if(!s.contacts)add('p',r.tap?'Tap the direction when it reaches the ring.':'No clear contacts yet. Try brighter light and keep both shoes in view through the count-in.');
+   if(!s.contacts)add('p',r.tap?'Tap the direction when it reaches the ring.':s.moves.length?
+     'I could see a movement pattern but no clear foot contacts to score.':'No clear contacts yet. Try brighter light and keep both shoes in view through the count-in.');
    if(!r.tap&&s.total){
-     add('b','Likely moves · Camera estimates');
-     if(s.moves.length)for(const p of s.players){
-       const seen=s.moves.filter(m=>m.role===p.role);
-       if(seen.length)add('p',name(p.role)+' · '+seen.map(m=>labels[m.key]+' × '+m.count).join(', '))
-     }
-     else add('p','No complete pattern was clear enough to name.');
-     add('small','Estimates use visible steps and turns. Overlapping bodies can hide a move. A missed pattern can still earn timing points.');
-     const lessons={basic:1,vir:2,lat:3};
-     const idea=s.suggest.find(k=>book.checks[lessons[k]-1])??s.suggest[0];
+     add('small','Likely moves · Choose a match to practice it.');
+     for(const p of s.players)partnerReport(report,p,s.moves);
+     add('small','Camera estimates can miss overlapping dancers. A move name never adds points.');
+     const idea=s.suggest.find(k=>book.checks[DanceRecognition.number(k)-1])??s.suggest[0];
      if(idea){
-       add('b','Try next · '+labels[idea]);
+       add('b','Try next · '+label(idea));
        add('p','I didn’t spot this one clearly. '+ideas[idea]);
-       const button=el('button',idea==='spot'?'Practice the pulse':'Practice '+labels[idea]);
-       button.onclick=()=>{
-         exit();openMusic(lessons[idea]??1);
-         if(idea==='spot')$('drillOpen').click()
-       };
+       const button=el('button',idea==='spot'?'Practice the pulse':'Practice '+label(idea));
+       button.id='matchPractice';button.onclick=()=>practice(idea);
        report.append(button)
      }else if(free&&s.contacts&&(!s.moves.length||s.coverage<75||s.players.some(p=>p.contacts<12))){
        add('small','Dance two full phrases in view so the coach can look for a move to add.')

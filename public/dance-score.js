@@ -4,7 +4,12 @@ const DanceScore=(()=>{
  const counts=['1','2','&','3','4','&'];
  const offset=i=>2*Math.floor(i/3)+[0,1,1.5][i%3];
  const directions=['left','right','forward','back','place','turn'];
- const patterns=['basic','lat','vir','turn','spot'];
+ const lessons=[null,'basic','vir','lat','alt','wave','orbit','travel','yo','bonus',
+   'choice','elastic','balanco','viralat','leaderturn','pairturn','bonusleft','piao','transition'];
+ const lesson=key=>key==='open'?3:key==='move'?10:Math.max(0,lessons.indexOf(key))||null;
+ const normalize=key=>key==='mark'?'spot':key;
+ const composites=['choice','move','viralat','transition'];
+ const advanced=['travel','yo','bonus','choice','move','pairturn','bonusleft','piao','transition'];
  const percent=(n,total)=>total?Math.round(100*n/total):null;
 
  // The two people face different directions, and a join can rotate both
@@ -55,19 +60,107 @@ const DanceScore=(()=>{
  }
  function player(role){
    return {role,points:0,hits:0,total:0,streak:0,best:0,perfect:0,bonus:0,blind:0,
-     contacts:0,errors:[],recent:[],taps:-Infinity,seen:new Set(),pending:new Map(),patterns:new Map()}
+     contacts:0,errors:[],signed:[],recent:[],taps:-Infinity,seen:new Set(),pending:new Map(),
+     patterns:new Map(),recognized:[]}
  }
  function median(values){
    if(!values.length)return null;
    const a=values.slice().sort((x,y)=>x-y),i=Math.floor(a.length/2);
    return Math.round((a[i]+a[(a.length-1)-i])/2)
  }
+
+ // Directional feedback uses the dancer's own reliable contacts. A
+ // median resists isolated bad estimates. A wide or alternating spread
+ // should never turn into a confident instruction to hurry or slow down.
+ function timing(p){
+   const samples=p.signed.length;
+   if(samples<6||samples<p.total*.5||p.total<.7*(p.total+p.blind))
+     return {samples,timing:'unknown',biasMs:null,spreadMs:null};
+   const biasMs=median(p.signed);
+   const spreadMs=median(p.signed.map(d=>Math.abs(d-biasMs)));
+   const consistent=p.signed.filter(d=>Math.sign(biasMs)*d>=25).length>=samples*2/3;
+   let timing='mixed';
+   if(Math.abs(biasMs)<=45&&spreadMs<=40)timing='steady';
+   else if(Math.abs(biasMs)>45&&spreadMs<=60&&consistent)timing=biasMs<0?'early':'late';
+   return {samples,timing,biasMs,spreadMs}
+ }
+
+ // A late composite can cover two earlier detections. Resolve each
+ // dancer's windows by specificity, then confidence, regardless of arrival
+ // order. Touching windows can follow one another without sharing a span.
+ const priority=(a,b)=>b.rank-a.rank||b.confidence-a.confidence||
+   (b.end-b.start)-(a.end-a.start)||a.start-b.start||b.components.length-a.components.length||
+   a.key.localeCompare(b.key);
+ function recognize(p,move){
+   const {start,end,confidence}=move,key=normalize(move.key),number=lesson(key);
+   if(!number&&key!=='spot'&&key!=='turn')return false;
+   if(move.lesson!=null&&move.lesson!==(number??0))return false;
+   const components=Array.isArray(move.components)?
+     move.components.filter(k=>typeof k==='string').map(normalize):[];
+   const rank=!number?0:composites.includes(key)||components.length>1?3:
+     key==='basic'||key==='lat'?1:2;
+   const token=start+'/'+end;
+   const prior=p.patterns.get(token);
+   const marker={key,lesson:number,start,end,confidence,rank,components};
+   if(prior&&priority(prior,marker)<=0)return false;
+   p.patterns.set(token,marker);
+   p.recognized=null;
+   return true
+ }
+ function patterns(p){
+   if(p.recognized)return p.recognized;
+   const candidates=Array.from(p.patterns.values()).sort(priority);
+   const kept=[];
+   for(const m of candidates){
+     if(!kept.some(other=>m.start<other.end&&m.end>other.start))kept.push(m)
+   }
+   const counts=new Map();
+   for(const m of kept.sort((a,b)=>a.start-b.start)){
+     const {key,lesson,components,confidence}=m,prev=counts.get(key);
+     if(!prev)counts.set(key,{key,role:p.role,count:1,lesson,confidence,components});
+     else{
+       prev.count++;
+       prev.confidence=Math.min(confidence,prev.confidence);
+       prev.components=Array.from(new Set([...prev.components,...components]))
+     }
+   }
+   p.recognized=Array.from(counts.values());
+   return p.recognized
+ }
+
+ function suggestions(chosen,players,observed){
+   if(!observed.length||players.some(p=>p.signed.length<Math.max(12,p.total*.5)||
+     p.total<.75*(p.total+p.blind)))return [];
+   const seen=new Set(),named=new Set();
+   for(const m of observed){
+     if(m.lesson)named.add(m.lesson);
+     for(const key of [m.key,...m.components]){
+       const normalized=key==='latSecond'?'lat':key==='virFirst'?'vir':key;
+       seen.add(lesson(normalized)??normalized)
+     }
+   }
+   const suggestions=[];
+   // Selection is a ceiling, not a proficiency rating. A first session
+   // with every lesson checked should still receive a foundations prompt.
+   const depth=Math.min(...players.map(p=>p.signed.length));
+   const varied=depth>=24&&named.size>=2;
+   const experienced=depth>=36&&named.size>=3&&observed.some(m=>advanced.includes(m.key));
+   for(const key of ['basic','lat','vir','spot',...chosen]){
+     const n=lesson(key);
+     if(!chosen.includes(key)||seen.has(n??key)||!n&&key!=='spot')continue;
+     if((key==='lat'||key==='open')&&players[0].role==='follow')continue;
+     if((key==='vir'||key==='viralat')&&players.length<2)continue;
+     if(n>3&&!varied||advanced.includes(key)&&!experienced)continue;
+     suggestions.push(key);seen.add(n??key)
+   }
+   return suggestions
+ }
  function create(options){
    const {mode,role='lead',tap=false,moves}=options,free=mode==='freestyle';
    const pad=tap&&!free,roles=role==='both'?['lead','follow']:[role];
    const players=roles.map(player),byRole=new Map(players.map(p=>[p.role,p]));
-   const chosen=(moves??['basic','lat']).map(m=>typeof m==='string'?m:
-     m.block?.key??m.key??({1:'basic',3:'lat'})[m.n]);
+   const chosen=(moves??['basic','lat']).map(m=>normalize(typeof m==='string'?m:
+     m.block?.key??m.key??lessons[m.n]));
    let notes=chart(options.rounds,options,roles),i=0,last=null,streak=0,best=0,done=false,cached;
    // The display, delayed detections and taps all search the same clock.
    function first(t){
@@ -92,21 +185,19 @@ const DanceScore=(()=>{
      for(const step of data.steps||[]){
        const p=byRole.get(step.role);
        if(!p||!Number.isFinite(step.t)||step.t>t+.001||![0,1].includes(step.foot)||
+         data.dancers?.some(d=>d.role===p.role&&!d.ok)||
          !Number.isFinite(step.confidence)||step.confidence<.5||step.confidence>1||
          !(directions.includes(step.dir)||step.dir==='unknown'))continue;
        const k=slot(step.t);
        if(k>=0&&!p.pending.has(k))p.pending.set(k,step)
      }
      for(const move of data.moves||[]){
-       const p=byRole.get(move.role),{key,start,end,confidence}=move;
-       if(!p||!patterns.includes(key)||!Number.isFinite(confidence)||confidence<.7||confidence>1||
+       const p=byRole.get(move.role),{start,end,confidence,coverage}=move;
+       if(!p||!Number.isFinite(confidence)||confidence<.7||confidence>1||move.visible===false||
+         coverage!=null&&!(coverage>=.7&&coverage<=1)||
+         !Number.isFinite(start)||!Number.isFinite(end)||
          !(start>=notes[0]?.t-.32&&end>start&&end<=t+.001))continue;
-       // The second partner may finish a fraction later, resolving an
-       // ambiguous first reading. Replace that phrase, never count both.
-       if(start<(p.end??-Infinity)-.1&&!p.patterns.has(start))continue;
-       p.patterns.set(start,key);
-       p.end=Math.max(end,p.end??-Infinity);
-       cached=null
+       if(recognize(p,move))cached=null
      }
    }
    function judge(p,n,t){
@@ -136,6 +227,7 @@ const DanceScore=(()=>{
      if(!points)p.streak=0;
      if(step&&!step.burst){
        p.contacts++;p.errors.push(Math.abs(ms));
+       if(!pad&&step.confidence>=.7)p.signed.push(ms);
        p.recent.push({t:n.t,miss:!points});
        if(p.recent.length>5)p.recent.shift()
      }
@@ -165,22 +257,11 @@ const DanceScore=(()=>{
      const view=p=>({role:p.role,points:p.points,streak:p.streak,best:p.best,bonus:p.bonus,
        hits:p.hits,total:p.total,perfect:p.perfect,contacts:p.contacts,blind:p.blind,
        accuracy:percent(p.hits,p.total),coverage:pad?null:percent(p.total,p.total+p.blind),ms:median(p.errors)});
-     const observed=players.flatMap(p=>{
-       const counts=new Map();
-       for(const key of p.patterns.values())counts.set(key,(counts.get(key)||0)+1);
-       return Array.from(counts,([key,count])=>({key,role:p.role,count}))
-     });
-     const suggest=[];
-     if(free&&observed.length&&players.every(p=>p.contacts>=12&&p.total>=.75*i)){
-       for(const key of ['basic','lat','vir','spot']){
-         if(key==='lat'&&!byRole.has('lead'))continue;
-         if(key==='vir'&&role!=='both')continue;
-         if(chosen.includes(key)&&!observed.some(m=>m.key===key))suggest.push(key)
-       }
-     }
+     const observed=players.flatMap(patterns);
+     const suggest=free?suggestions(chosen,players,observed):[];
      cached={...view({role,streak,best,points:sum('points'),hits:sum('hits'),total:sum('total'),
        bonus:sum('bonus'),perfect:sum('perfect'),contacts:sum('contacts'),blind:sum('blind'),
-       errors:players.flatMap(p=>p.errors)}),players:players.map(view),moves:observed,suggest,last};
+       errors:players.flatMap(p=>p.errors)}),players:players.map(p=>({...view(p),...timing(p)})),moves:observed,suggest,last};
      return cached
    }
    function update(t,observation){

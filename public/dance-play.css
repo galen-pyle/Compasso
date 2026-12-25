@@ -64,6 +64,14 @@
 #matchReport { display:grid; gap:10px; }
 #matchReport p { font-size:16px; }
 #matchReport b:not(:first-child) { border-top:1px solid var(--rule); padding-top:14px; margin-top:6px; }
+#matchReport .roleReview { display:grid; gap:5px; padding-top:11px; border-top:1px solid var(--rule); }
+.roleReview[data-dancer=lead] b { color:var(--me); }
+.roleReview[data-dancer=follow] b { color:var(--them); }
+#matchReport .roleReview p { color:var(--ink); font-size:15px; }
+.reviewMoves { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:4px; }
+.reviewMoves :is(button,span) { font:550 14px var(--body); text-align:left; }
+.reviewMoves button { min-height:42px; padding:6px 10px; }
+.reviewMoves button::after { content:'  ›'; color:var(--soft); }
 @media(max-width:830px){
  #scoreMix { grid-column:auto; }
  #music[data-match]:not([data-match=play]) #studioUnit .musicstage { grid-template-columns:1fr; --view-height:clamp(155px,25svh,268px); }
