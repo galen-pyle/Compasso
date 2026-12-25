@@ -90,9 +90,56 @@ const DanceFlow=(()=>{
    return {frames,cost}
  }
 
+ // Carry the last travelling step through the change. The final two
+ // footprints must stay exactly where the next figure expects them.
+ // Approach those footprints *along* its first stride instead of
+ // finishing an unrelated rock and then reversing on the downbeat.
+ function approach(frames,outgoing,entry){
+   const count=frames.length-1;
+   const start=frames[0],end=frames[count];
+   // Each adjustable landing continues some outgoing travel and then
+   // draws back from the opening marks to set up the next stride.
+   const curve=count===3?[[.12,.16]]:[[.6,0],[.4,.12],[.12,.4],[0,.4]];
+   const cap=(v,len)=>mul(v,Math.min(1,len/Math.max(.01,mag(v))));
+   const course=start.map((p,i)=>{
+     const q=end[i],foot=1-q.support;
+     const arrival=cap(vsub(entry[i].feet[foot],q.feet[foot]),48);
+     const leave=cap(vsub(middle(p),middle(outgoing[i])),21);
+     return {arrival,leave}
+   });
+   // Reduce the bend for a tight crossing or a long recovery. Reuse the
+   // same amount for the pair so neither partner independently teleports.
+   for(const strength of [1,.65,.35]){
+     const result=[start];
+     for(let j=1;j<=count;j++){
+       const row=frames[j].map((target,i)=>{
+         const old=result[j-1][i],foot=target.support,feet=old.feet.slice();
+         feet[foot]=target.feet[foot];
+         if(j<count-1){
+           const {arrival,leave}=course[i];
+           const [carry,reach]=curve[j-1];
+           const offset=vsub(mul(leave,carry),mul(arrival,reach));
+           feet[foot]=clearLane(vadd(feet[foot],mul(offset,strength)),feet[1-foot],target.angle,foot?1:-1);
+           if(j===count-2)
+             feet[foot]=clearLane(feet[foot],end[i].feet[1-foot],frames[j+1][i].angle,foot?1:-1)
+         }
+         return {...target,feet}
+       });
+       const gap=distance(middle(row[0]),middle(row[1]));
+       const clear=row.every((p,i)=>{
+         const span=rot(vsub(p.feet[1],p.feet[0]),-p.angle);
+         return span[0]>9&&mag(span)<51&&distance(p.feet[p.support],result[j-1][i].feet[p.support])<65
+       });
+       if(gap<60||gap>120||!clear)break;
+       result.push(row)
+     }
+     if(result.length===frames.length)return result
+   }
+   return frames
+ }
  // Choose a shared rotation and translation, never an independent path
  // for each partner. Prefer short steps, open lanes, and room to travel.
- function connect(from,next,count){
+ function connect(from,next,count,outgoing){
    const first=next.scene.frames[0],last=next.scene.frames.at(-1);
    const origin=center(from),delta=vsub(center(last),center(first));
    // A three-step bridge has just one adjustable landing. Search finer
@@ -117,6 +164,7 @@ const DanceFlow=(()=>{
        if(!best||score<best.score)best={transform,frames,score}
      }
    }
+   best.frames=approach(best.frames,outgoing,best.transform(next.scene.frames[1]));
    return best
  }
  function instruction(before,row,i){
@@ -149,7 +197,7 @@ const DanceFlow=(()=>{
    const count=from[0].support===first[0].support?6:3;
    const match=count===6&&direct(from,next);
    if(match)return match;
-   const {frames,transform}=connect(from,next,count);
+   const {frames,transform}=connect(from,next,count,prev.scene.frames.at(-3));
    const move=placed(next,transform);
    move.scene.frames[0]=frames.at(-1);
    return {move,link:{
@@ -272,7 +320,16 @@ const DanceFlow=(()=>{
  // Index by the supporting contact, including both halves of lesson
  // ten. At other figure boundaries the destination still comes from
  // the new score. Never transfer a source clip's absolute floor origin.
- function sourceStep(key,index,role){
+ function sourceStep(key,index,role,binding){
+   // Reuse the shoe study at its original phase even when only part of
+   // it appears in a combination (e.g. Viradinha into Lateral).
+   if(binding){
+     const [id,j]=binding;
+     if(id==='basic'||id==='lat')return measuredSteps[id][j];
+     if(id==='vir')return (role?measuredSteps.response:measuredSteps.vir)[j];
+     if(id==='turn')return (role?measuredSteps.turn:measuredSteps.opening)[j];
+     return null
+   }
    if(key==='basic'||(index>=6&&(key==='choice'||key==='move')))
      return measuredSteps.basic[index%6];
    if(key==='lat')return measuredSteps.lat[index];
@@ -292,14 +349,49 @@ const DanceFlow=(()=>{
      210*samples[2]*a*b*b+252*samples[3]*(u*v)**3+210*samples[4]*a*a*b+
      120*samples[5]*a*a*u*v+45*samples[6]*a**3)+end*a**4*(10*u*v+a))
  }
+ // Reconstruct the reliable camera axis in the *placed* lesson.
+ // The two far contacts encode both scale and orientation even after
+ // a mixed move has rotated the entire phrase. A partial take or the
+ // turning Lateral partner only uses local body-frame measurements.
+ function travelAxis(frames,steps,index,role){
+   const binding=steps?.[index];
+   if(!binding)return null;
+   const [id,j]=binding,first=index-j;
+   const lateral=id==='lat',vir=id==='vir';
+   if(!(lateral?!role:vir||id==='basic')||
+     steps[first]?.[0]!==id||steps[first+5]?.[0]!==id)return null;
+   const contact=i=>{
+     const p=frames[first+i][role];
+     return p.feet[p.support]
+   };
+   const a=contact(lateral?4:2),b=contact(lateral?1:5);
+   // Isolate travel from the changing width of the standing legs.
+   const axis=rot(lateral?[1,0]:[0,1],frames[first+1][0].angle);
+   const span=rot(vsub(a,b),-frames[first+1][0].angle)[lateral?0:1];
+   if(span<24)return null;
+   return {axis,center:lerp2(a,b,.5),radius:span*(lateral?.485:vir?.44:.414),lateral,vir}
+ }
  // Keep both tracks on the same clock. A solo study mirrors the
  // asymmetric channels to the other role. Paired takes use each
  // dancer's own motion. Ease out at an edit, never at every count.
- function recording(steps,index,role){
+ function recording(steps,index,role,frames){
    if(!steps?.[index])return null;
    const [id,j,weight]=steps[index];
    const data=globalThis.CompassoLibrary.data[id];
    const clip=(data.study||data[role?'follow':'lead'])[j];
+   const root=travelAxis(frames,steps,index,role);
+   // Anatomical left and right are opposite in partner practice.
+   const loads=globalThis.CompassoLibrary.data.spot?.[role?'follow':'lead'];
+   const side=frames[index+1][role].support;
+   const load=loads?.[(index-index%2+side)%loads.length]?.values.load;
+   // Denoise inside a transfer without shifting its peak or smearing a
+   // landing. The endpoint slopes match the shared double-support pace.
+   const curve=load?.map((v,i)=>i===0||i===8?0:.01*(.68*v+.16*(load[i-1]+load[i+1])));
+   const slope=curve?.map((v,i)=>{
+     if(i===0||i===8)return (i?-1:1)*Math.PI/8;
+     const a=v-curve[i-1],b=curve[i+1]-v;
+     return a*b>0?2*a*b/(a+b):0
+   });
    const mirror=data.study&&role?-1:1;
    const strength=weight*(id==='leader'&&role?.15:1);
    const connects=d=>steps[index+d]?.[0]===id&&steps[index+d][1]===j+d;
@@ -312,15 +404,23 @@ const DanceFlow=(()=>{
        const v=clip.values[key];
        return v?scale*blend(v[k],v[k+1],phase-k):0
      };
-     return {id,lean:read('lean'),side:mirror*read('side'),twist:mirror*read('twist'),
+     // Loading is independent of the edit fade. In a transition it
+     // still starts and ends at the two shared-weight contacts.
+     const t=phase-k,v=1-t;
+     const pressure=curve?clamp(blend(curve[k],curve[k+1],ease(t))+
+       t*v*(v*slope[k]-t*slope[k+1])):undefined;
+     return {id,sourceIndex:j,mirror,strength:strength*fade,load:pressure,drive:read('drive'),
+       root:clip.values.travel?root:null,travel:read('travel'),
+       sway:mirror*read('sway'),settle:read('settle'),
+       lean:read('lean'),side:mirror*read('side'),twist:mirror*read('twist'),
        tilt:mirror*read('tilt'),roll:mirror*read('roll'),bend:read('bend'),
        heel:read('heel'),hand:read('hand'),gap:read('gap'),
        lift:strength*channel(clip.lift,u)}
    }
-   return {sample,path:clip.path,strength}
+   return {sample,path:clip.path,curve:clip.curve,strength}
  }
- function planSwing(p,a,b,take,steps,index,role){
-   const source=recording(steps,index,role);
+ function planSwing(p,a,b,take,steps,index,role,frames){
+   const source=recording(steps,index,role,frames);
    const foot=b.support,base=a.feet[a.support];
    const start=a.angle-a.pivot,turn=a.pivot+b.pre;
    const from=rot(vsub(p.feet[foot],base),-start);
@@ -331,23 +431,47 @@ const DanceFlow=(()=>{
    // exceed 180 degrees, so never fold that into a shorter spin.
    const wrap=360*Math.round((a.angle+b.pre+b.pivot-b.angle)/360);
    const chest0=atContact(p.chest,a),chest1=atContact(a.chest-wrap,b)+wrap;
-   // Broaden the velocity peak in fast turns. The position and first
-   // derivative remain identical at either end, including a tempo change.
-   function sweep(u){
-     const planned=ease(u)+1.55*arc*(u*(1-u))**2*(1-2*u);
-     const path=take?.[0]??source?.path;
-     if(!path)return planned;
-     // Taper to the pivot solver for a full rotation. Keep the measured
-     // path in walking intervals while softening delayed takeoffs.
-     const measured=channel(path,u,100);
-     const amount=take?.[0]?.length?1:.78*source.strength;
-     return blend(planned,measured,amount*(.72-.47*arc))
+   const image=take?.[0],world=source?.path;
+   // A profile or rear view has a reliable screen-space travel axis.
+   // Fuse it with the relative ankle projection when both were visible.
+   const path=image&&world?image.map((x,i)=>(x+world[i])/2):image??world;
+   // Use the contact-to-contact timing from the clear camera axis. A
+   // large single-frame displacement means an occluded shoe or a turn.
+   // Reduce its influence to avoid snapping into the last few samples.
+   let fidelity=0;
+   if(path){
+     let peak=100-path[6];
+     for(let k=0;k<7;k++)peak=Math.max(peak,path[k]-(path[k-1]||0));
+     fidelity=(source?.strength??1)*(.97-.70*arc)*(1-.30*ease((peak-31)/37))
    }
+   function sweep(u){
+     const planned=ease(u)+1.4*arc*(u*(1-u))**2*(1-2*u);
+     return path?blend(planned,channel(path,u,100),fidelity):planned
+   }
+   // The ankle curves out of the straight line between contacts. Work
+   // perpendicular to that line in the rotating support frame, limiting
+   // depth inferred from a single camera and retiring it during pivots.
+   const delta=vsub(to,from),span=mag(delta);
+   const across=span>0?[-delta[1]/span,delta[0]/span]:[0,0];
+   const bend=source?.curve?fidelity*(1-arc):0;
+   const width=Math.min(11,side*from[0],side*to[0]);
+   const gather=travel*(.10+.23*across[0]**2)*(1-.87*bend);
    function location(u,x){
-     const reach=lerp2(from,to,x),pass=Math.sin(Math.PI*u)**2;
-     const tuck=pass*(.13*travel+.54*arc);
-     reach[0]-=side*Math.max(0,side*reach[0]-13)*tuck;
+     const reach=lerp2(from,to,x),pass=4*x*(1-x);
+     const tuck=pass*(gather+.52*arc);
+     // Ease the gathering foot through the last 6 cm of clearance,
+     // avoiding an abrupt change of speed as the ankles pass.
+     const room=Math.max(0,side*reach[0]-10);
+     reach[0]-=side*(room<6?room*room/12:room-3)*tuck;
      reach[1]*=1-arc*.53*pass;
+     if(bend){
+       const lateral=6*bend*Math.tanh(channel(source.curve,u)*span/6);
+       // Near the planted shoe, reserve one clear lane. Taper an inward
+       // curve smoothly rather than clipping the ankle at the boundary.
+       const space=Math.max(0,side*reach[0]-width),dx=side*across[0]*lateral;
+       reach[0]+=side*(dx<0?-space*Math.tanh(-dx/Math.max(.001,space)):dx);
+       reach[1]+=across[1]*lateral
+     }
      return vadd(base,rot(reach,start+turn*x))
    }
    // Only build the trail if the top-down view actually requests one.
@@ -368,9 +492,12 @@ const DanceFlow=(()=>{
      feet[foot]=location(u,x);
      bearings[a.support]=start+a.pivot*x;
      bearings[foot]=p.angle+(a.pre+turn)*x;
+     // Lift as the shoe actually passes the other leg. Keep part of
+     // the timed release for the heel even on a delayed push-off.
+     const y=ease(u),air=4*blend(y*(1-y),x*(1-x),.38);
      return {feet,support:a.support,angle:start+turn*x,
        chest:blend(chest0,chest1,x),bearings,swing:{u,travel,pivot:a.pivot,trail,
-         capture:source?.sample(u),
+         air,capture:source?.sample(u),
          knee:channel(take?.[1],u),heel:channel(take?.[2],u),carry:channel(take?.[3],u)}}
    }
    return {p,b,take,steps,index,sample}
@@ -380,10 +507,10 @@ const DanceFlow=(()=>{
    return strike.map((a,i)=>{
      const p=entry[i],b=next[i];
      let plan=swings.get(a);
-     const take=sourceStep(score.block.key,idx-1,i);
      const steps=globalThis.CompassoLibrary?.lessons[score.block.key]?.steps;
+     const take=sourceStep(score.block.key,idx-1,i,steps?.[idx-1]);
      if(!plan||plan.p!==p||plan.b!==b||plan.take!==take||plan.steps!==steps||plan.index!==idx-1){
-       plan=planSwing(p,a,b,take,steps,idx-1,i);
+       plan=planSwing(p,a,b,take,steps,idx-1,i,frames);
        swings.set(a,plan)
      }
      const body=plan.sample(u);

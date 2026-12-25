@@ -551,13 +551,17 @@ function mapSteps(key){
   a.feet=[steps[4][0],steps[5][0]];b.feet=[steps[5][1],steps[4][1]];
  }else if(key==='vir'){
   const {retreat,entry}=measuredFloor;
-  a=stand(0,37,0,1);b=stand(5,-43,180,0);
+  // The paired recording returns to its opening support. Match the
+  // exit stance so the next Viradinha starts on the very next contact.
+  a=stand(0,37,0,1,9);b=stand(5,-43,180,0,190);
   add([-39,61,0,0,30],[-1,-43+entry,0,0,18]);
   add([-21,32+retreat,0,0,36],[14,entry-8,0,180,-32]);
   add([-40,62,0,0,32],[35,entry-5,0,0,-30]);
   add([6,32,0,0,19],[5,-8,-23,0,-14]);
   add([-20,24,0,0,11],[14,-43,-16,-141,-8]);
   add([10,37,0,0,9],[30,-43,0,0,10]);
+  a.feet=[steps[4][0].slice(0,2),steps[5][0].slice(0,2)];
+  b.feet=[steps[5][1].slice(0,2),steps[4][1].slice(0,2)];
  }else if(key==='lat'){
   const half=measuredFloor.width/2,inside=half-measuredFloor.collect;
   const edge=half+17;

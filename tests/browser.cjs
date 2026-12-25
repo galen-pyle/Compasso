@@ -28,6 +28,9 @@ const shots=process.env.COMPASSO_SHOTS;
      assert.equal(await p.locator('#siteNav,#online,#ytArea,iframe').count(),0);
      return p;
    }
+   const rehearsal=await open();
+   await require('./motion.cjs')(rehearsal);
+   await rehearsal.close();
    const p=await open();
    const go=async(page,key)=>page.click('[data-section="'+key+'"]');
    const log=async page=>{await go(page,'plan');await page.click('[data-nav="log"]')};

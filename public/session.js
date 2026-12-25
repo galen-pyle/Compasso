@@ -406,7 +406,8 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
  }
  function draw(){
    const s=session,beat=s.beat(s.time)+1e-7;
-   const state=DanceMix.position(s.rounds,s.parts,beat,stillSteps()&&!s.study);
+   const reduced=stillSteps()&&!s.study;
+   const state=DanceMix.position(s.rounds,s.parts,beat,reduced);
    const {part,round,pose,j,idx,f,first,done,frame}=state;
    const {index,isLink,score:current}=part,{move}=round;
    s.index=index;s.part=part;
@@ -451,7 +452,8 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    set('mixTime',fmt(s.time)+' / '+fmt(s.duration));
    const fraction=Math.round(s.time/s.duration*1000)/1000;
    if($('mixMeter').value!==fraction)$('mixMeter').value=fraction;
-   if(!stillSteps()&&!s.study)frame.motion={track:s.track,time:s.time};
+   // Scrub the same weighted pose as playback, including the lead-in.
+   if(!reduced)frame.motion={track:s.track,time:s.time};
    drawPair(pose.scene,pose.block,idx,f,s.playing,frame)
  }
  return {active:()=>!!session,draw,inspect,toggle,exitView}
