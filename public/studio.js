@@ -780,13 +780,17 @@ function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',
  let cx=w*.5,cy=h*.5,anchor=[(x0+x1)/2,(y0+y1)/2];if(flow?.center){
    anchor=flow.center;x0=y0=0;x1=flow.width;y1=flow.height
  }else if(key==='wave'){cx=w*.30;anchor=[0,0]}
+ let study;
  if(target==='songFloor'){
    const center=[anchor[0]*.01,anchor[1]*.01];
    const extent=Math.max(1.29,...pts.map(([x,z])=>2*Math.hypot(x*.01-center[0],z*.01-center[1])));
    window.lastDanceFrame={...settings.flow,characters,role,paths,pair:pose,from:a,to:b,index:n,t:ready?0:t,key,musical:true,center,extent:flow?.extent??extent};
-   window.showDancers?.(window.lastDanceFrame)
+   study=window.showDancers?.(window.lastDanceFrame)
  }
- if(hiddenMap)return pose;
+ // The plan supplies footprints. In Geometry the displayed chest and hip
+ // bearings come back from the actual solved rig, including anticipation.
+ const display=study?pose.map((p,i)=>({...p,chest:study.bodies[i].chest})):pose;
+ if(hiddenMap)return display;
  let z=Math.min((w-(isMini?18:85))/(x1-x0+66),(h-6)/(y1-y0+60),3.35);
  let proj=p=>[cx+(p[0]-anchor[0])*z,cy+(p[1]-anchor[1])*z];
  let R=Math.min(54,Math.max(24,23*z)),r=Math.max(12.8,Math.min(34,12.5*z));
@@ -836,7 +840,7 @@ function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',
    if(len>2*R)trace(c,[vadd(both[0],mul(unit,R*.67)),vadd(both[1],mul(unit,-R*.67))],intent?tones[0]:muted,1.65,.72,[5,6])
  }
  for(let i of [1,0]){
-   const p=pose[i],tone=tones[i],center=proj(middle(p));
+   const p=display[i],tone=tones[i],center=proj(middle(p));
    const start=ready?p:a[i],end=ready?frames[1][i]:b[i];
    let change=end.chest-start.chest;
    if(view!=='floor'&&key!=='wave'&&(intent||isBody||Math.abs(change)>65)&&Math.abs(change)>6)
@@ -851,7 +855,17 @@ function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',
           marker(c,point,r*1.1,tone,1.35,.66,[3,3])
      }
    }
+   if(study?.mode==='rotation'){
+     const {hips,twist}=study.bodies[i];
+     const tip=polar(center,hips,R*1.37);
+     trace(c,[center,tip],ink,2,.95,[4,4]);head(c,tip,hips,ink,4.2);
+     curved(c,center,R*.93,hips,twist,tone,.94)
+   }
    if(isBody||showBoth)shoulders(c,center,p.chest,tone,R,isBody);
+   if(study?.mode==='weight'){
+     const body=study.bodies[i],pos=proj(body.center);
+     marker(c,pos,6,tone,2,1);dot(c,...pos,3,ink)
+   }
    if(isBody){
      const pFeet=polar(center,p.angle,R*.65);
      line(c,...center,...pFeet,ink,1.4,.84,[3,4]);head(c,pFeet,p.angle,ink,4.3);
@@ -877,10 +891,10 @@ function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',
    const who=key==='alt'&&idx<4?0:1;
    const deg=Math.round(pose[who].angle-frames[start][who].angle);
    const tip=deg>0?' ↻ ':deg<0?' ↺ ':' ';
-   if(deg)text(c,(role?(who?'Follow':'Lead'):(who?'Partner':'You'))+tip+Math.abs(deg)+'°',w-6,14,tones[who],isMini?11:13,'right')
+   if(deg&&!(study&&isMini))text(c,(role?(who?'Follow':'Lead'):(who?'Partner':'You'))+tip+Math.abs(deg)+'°',w-6,14,tones[who],isMini?11:13,'right')
  }
 
- return pose
+ return display
 }
 
 // Each link selects a particular moment in the corresponding phrase.
@@ -2441,6 +2455,20 @@ $('songlesson').onchange=()=>{
  const n=+$('songlesson').value;
  if(n!==1)loadUnit(n);
  open(n,0)
+};
+// Jump through the normal lesson and count controls. Resume and the
+// slow-motion slider therefore share one clock with the chosen example.
+window.redrawStudy=()=>paintNow(true);
+window.studyCount=(number,j,fraction)=>{
+ if(page!=='music'||mix.active()||jam.active())return;
+ $('songlesson').value=number;
+ $('songlesson').onchange();
+ inspectBeat(j);
+ const seek=$('demoSeek');
+ seek.value=fraction;
+ seek.oninput();
+ seek.focus({preventScroll:true});
+ seek.scrollIntoView({block:'nearest'})
 };
 function study(){
  const focus=preview?.manual;

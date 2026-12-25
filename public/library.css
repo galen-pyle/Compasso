@@ -39,3 +39,97 @@
 #motionReference {color:var(--me);font-weight:650;text-underline-offset:3px;}
 #theoryShelf {margin:0;padding:0;border:0;border-top:1px solid var(--rule);}
 #theoryShelf summary {color:var(--me);}
+
+/* Geometry uses the studio’s existing camera, beat strip and slider. */
+#studyOverlay {
+ position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+}
+#music #quickGeometry {
+ position:absolute; bottom:12px; left:12px; min-height:34px; padding:4px 12px;
+ color:var(--ink); background:var(--mat); border:1px solid var(--rule); font-size:14px;
+}
+#music #quickGeometry:is(:hover,:focus-visible) { color:var(--me); border-color:currentColor; }
+#music[data-jam] #quickGeometry,#music[data-jam] #studyOverlay,
+#music .failed #quickGeometry,#pairStage:has(#studyOverlay:not([hidden])) #quickGeometry,
+#music.mixing #chooseStudy { display:none; }
+#geometryStudy {
+ display:grid; grid-template-columns:auto minmax(300px, .85fr) minmax(235px,1fr) auto;
+ grid-template-areas:"modes metrics cue studies"; align-items:center; gap:16px;
+ color:var(--ink); background:var(--mat); border-top:1px solid var(--rule);
+ padding:8px 16px; min-height:72px;
+}
+#studyModes { grid-area:modes; flex-wrap:nowrap; }
+#studyModes button,#chooseStudy { font-size:14px; min-height:40px; padding:6px 10px; }
+#chooseStudy { grid-area:studies; justify-self:end; }
+#studyMetrics {
+ grid-area:metrics; display:grid; grid-template-columns:auto 1fr 1fr;
+ align-items:baseline; gap:10px; white-space:nowrap; font-size:14px;
+}
+#studyMetrics>span { display:flex; gap:6px; align-items:baseline; }
+#studyMetrics>span:nth-child(2) { color:var(--me); }
+#studyMetrics>span:nth-child(3) { color:var(--them); }
+#studyMetrics b { font-size:16px; font-variant-numeric:tabular-nums; }
+#studyHint,#studyDetail { color:var(--soft); }
+#studyCaption { grid-area:cue; font-size:14px; line-height:1.4; }
+#studyPhase { margin-right:5px; }
+#studyRhythm {
+ position:relative; display:grid; grid-template-columns:2fr 1fr 1fr; gap:4px;
+ height:4px; margin:6px 4px 2px; overflow:clip; overflow-clip-margin:6px;
+}
+#studyRhythm span { background:var(--soft); border-radius:3px; }
+#studyCursor { position:absolute; inset:0; }
+#studyCursor::before {
+ content:""; position:absolute; width:8px; height:8px; top:-3px; left:-5px;
+ background:var(--me); border:1px solid var(--mat); border-radius:50%;
+}
+#studyList[open] {
+ width:min(600px,94vw); max-height:86svh; overflow-y:auto; overscroll-behavior:contain;
+ padding:20px; border:1px solid var(--rule); background:var(--deck); color:var(--ink); border-radius:18px;
+}
+#studyList::backdrop { background:color-mix(in srgb,var(--bg) 55%,transparent); }
+#studyList h2 {font-size:24px; margin:0;}
+#studyList p { margin:10px 0; padding:0; line-height:1.4; }
+#studyExamples { display:grid; gap:6px; }
+#studyExamples button {
+ display:grid; justify-content:start; height:auto; align-items:center; gap:3px;
+ text-align:left; padding:10px 14px; background:var(--mat); color:var(--ink);
+ white-space:normal; line-height:1.4; font-size:16px;
+}
+#studyExamples span { font-size:14px; font-weight:400; color:var(--soft); }
+#studyExamples button:is(:hover,:focus-visible) { border-color:var(--me); color:var(--me); }
+#studyList .studyLinks { display:flex; gap:6px 16px; flex-wrap:wrap; }
+#studyList a { color:var(--me); font-size:14px; margin:0; }
+#music :is(#studyList,#geometryStudy) :focus-visible { outline:2px solid var(--me); outline-offset:2px; }
+@media(min-width:1051px) {
+ #music:not([data-jam]) #studioUnit:has(#geometryStudy:not([hidden])) .musicstage {
+   --view-height:clamp(275px,calc(100svh - 412px - var(--routes) - var(--scrubber)),740px);
+ }
+}
+@media(max-width:1050px){
+ #geometryStudy {
+  grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"modes metrics studies" "cue cue cue";
+  padding:8px 12px; gap:6px 12px;
+ }
+ #studyMetrics { max-width:392px; }
+ #studyCaption { min-height:21px; }
+}
+@media(max-width:760px){
+ #studyOverlay { top:46px; height:calc(100% - 46px); }
+ #music #quickGeometry { display:none; }
+ #geometryStudy {
+  grid-template-columns:1fr auto; grid-template-areas:"modes studies" "metrics metrics" "cue cue";
+  padding:4px 10px 8px; gap:4px;
+ }
+ #studyModes button,#chooseStudy { padding:6px 9px; min-height:44px; }
+ #studyMetrics,#studyCaption,#studyModes button,#chooseStudy { font-size:13px; }
+ #studyMetrics { gap:6px; grid-template-columns:1fr 1fr 1fr; }
+ #studyMetrics>span { gap:4px; }
+ #studyMetrics b { font-size:14px; }
+ #studyCaption { min-height:49px; }
+ #studyList[open] { padding:14px; }
+}
+@media(max-width:360px){
+ #studyModes button,#chooseStudy { padding-inline:6px; }
+ #studyMetrics { font-size:12px; }
+}

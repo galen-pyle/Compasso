@@ -699,6 +699,7 @@
      <button id="showMap" aria-pressed="false">Feet</button>
      <select aria-label="3D viewing angle" id="viewAngle">
       <option value="pair">Diagonal</option>
+      <option value="geometry">Geometry</option>
       <option value="studio">Studio cam</option>
       <option value="hands">Hand view</option>
       <option value="hips">Hip view</option>
@@ -714,7 +715,9 @@
      </button>
     </div>
     <canvas id="dance3d" tabindex="0" role="img" aria-label="Partner demonstration. Drag or use arrow keys to rotate. Home resets the view. The hands show an example frame."></canvas>
+    <canvas id="studyOverlay" aria-hidden="true" hidden></canvas>
     <div class="stageNote">Drag to rotate</div>
+    <button id="quickGeometry" aria-label="Study geometry" title="See weight, rotation and the turning axis">Geometry</button>
     <button id="smoothDance" aria-pressed="false" title="Allow continuous dance motion with reduced motion enabled">Smooth steps</button>
     <button id="jamZoom" aria-pressed="false" hidden>Foot view</button>
     <div id="jamLegend" hidden><span>○ Target</span><span>◇ Your foot</span></div>
@@ -766,6 +769,42 @@
     </div>
    </section>
   </div>
+  <section id="geometryStudy" aria-label="Geometry of the 3D models" hidden>
+   <div id="studyModes" class="segment" role="group" aria-label="What to study">
+    <button data-measure="weight" aria-pressed="true">Weight</button>
+    <button data-measure="rotation" aria-pressed="false">Rotation</button>
+    <button data-measure="axis" aria-pressed="false">Axis</button>
+   </div>
+   <div id="studyMetrics" class="num">
+    <span id="studyHint"></span>
+    <span><span id="studyNameA"></span> <b id="studyValueA"></b></span>
+    <span><span id="studyNameB"></span> <b id="studyValueB"></b></span>
+   </div>
+   <div id="studyCaption"><b id="studyPhase"></b> <span id="studyDetail"></span>
+    <div id="studyRhythm" role="img" aria-label="One slow, two quicks. The marker follows the movement between contacts.">
+     <span></span><span></span><span></span><i id="studyCursor" hidden></i>
+    </div>
+   </div>
+   <button id="chooseStudy" aria-haspopup="dialog" aria-controls="studyList">Studies</button>
+  </section>
+  <dialog id="studyList" aria-labelledby="studyTitle">
+   <div class="between"><h2 id="studyTitle">Guided studies</h2><form method="dialog"><button>Close</button></form></div>
+   <p>Open a paused example. Move the slow-motion slider, then try the rhythm on your own.</p>
+   <div id="studyExamples">
+    <button data-example="1" data-at="0" data-fraction="86" data-mode="weight"><b>Beginner · Passo básico</b><span>Follow the change of support. Give the slow as much time as both quicks together.</span></button>
+    <button data-example="2" data-at="1" data-fraction="74" data-mode="rotation"><b>Foundation · Viradinha</b><span>Watch the lead open the chest. Find the foot the follow pivots on.</span></button>
+    <button data-example="3" data-at="1" data-fraction="66" data-mode="rotation"><b>Intermediate · Lateral</b><span>Compare the follow’s hip and chest arrows while the feet change direction.</span></button>
+    <button data-example="9" data-at="3" data-fraction="87" data-mode="weight"><b>Advanced · Bônus</b><span>Imagine half a figure eight around an open lane. Trace the lead’s first four contacts, then watch the follow return.</span></button>
+    <button data-example="10" data-at="3" data-fraction="80" data-mode="axis"><b>Turn analysis · Raised hand</b><span>Drag to see the lead’s wrist from two sides. Watch the line disappear at a change of support.</span></button>
+    <button data-example="18" data-at="5" data-fraction="90" data-mode="rotation"><b>Pro study · Pião</b><span>Find the last pivot and predict the diagonal exit. Replay without the arrows to check your prediction.</span></button>
+   </div>
+   <p class="small">These numbers describe the animation. Weight is simulated. Tilt compares the wrist-to-foot line with vertical during a raised hold. X and Z follow the room. There’s no target angle. Study advanced turns with a teacher.</p>
+   <div class="studyLinks">
+    <a href="https://bathzouk.co.uk/library/fundamentals/concepts/stepping/" target="_blank" rel="noopener noreferrer">Bath Zouk · Steps</a>
+    <a href="https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=36" target="_blank" rel="noopener noreferrer">Santos · Bônus</a>
+    <a href="https://www.peb.ufrj.br/images/Tese0353_2021_11_30.pdf#page=47" target="_blank" rel="noopener noreferrer">Navarro · Turn axis</a>
+   </div>
+  </dialog>
   <div id="jamCheck" hidden>
    <div><span id="jamWarmLabel">Camera check</span><b id="jamReadiness" role="status"></b><p id="jamDirections">Start, then step back so your shoes and shoulders fit.</p></div>
    <button id="jamCancel">Back</button><button id="jamBypass" hidden>Skip warm-up</button><button class="primary" id="jamStart" disabled>Start round</button>
@@ -1050,6 +1089,22 @@
   <details id="theoryShelf">
    <summary>Books and technique guides</summary>
    <ul>
+    <li><a href="https://bathzouk.co.uk/library/fundamentals/concepts/compass-step/" target="_blank" rel="noopener noreferrer">
+     <strong>Bath Zouk · Compass step</strong><span>Interactive ↗</span>
+     <small>Move the angle slider. See how the next step changes around the ball of the planted foot.</small>
+    </a></li>
+    <li><a href="https://www.peb.ufrj.br/images/Tese0353_2021_11_30.pdf#page=47" target="_blank" rel="noopener noreferrer">
+     <strong>Ana Carolina Navarro · Giro no eixo</strong><span>PDF ↗</span>
+     <small>Page 47 explains the axes. Pages 167–168 compare wrist and foot timing. Four couples performed a competitive turn. Our social turns illustrate the measurement with modeled joints.</small>
+    </a></li>
+    <li><a href="https://bdm.ufpa.br/server/api/core/bitstreams/59ef9bcc-08e1-454c-b2c7-81375e4c3354/content#page=31" target="_blank" rel="noopener noreferrer">
+     <strong>Evandro Costa · Cia Zouk Belém</strong><span>PDF ↗</span>
+     <small>Try the impulse, control and transfer drill on page 32. Then alternate with a partner.</small>
+    </a></li>
+    <li><a href="https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=33" target="_blank" rel="noopener noreferrer">
+     <strong>Santos · Counting the phrase</strong><span>PDF ↗</span>
+     <small>Compasso uses a left-back basic for the lead. Compare Santos’s right-foot start. Our two quicks each last half a slow.</small>
+    </a></li>
     <li><a href="https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=6" target="_blank" rel="noopener noreferrer">
      <strong>Arthur Santos · Brazilian Zouk tips</strong><span>PDF ↗</span>
      <small>Pages 6–7 cover collection and pivots. Page 22 follows the lead from the legs through the arms.</small>

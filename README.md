@@ -75,3 +75,7 @@ git status --short
 4. Keep `main` for approved releases. Once connected, merging into the configured production branch can publish immediately. For manual timing, use a [staged release and promotion](https://vercel.com/docs/deployments/promoting-a-deployment). Record the approved Compasso commit, source commit and production URL.
 
 For a rollback, restore the previously verified deployment in the Compasso project and reconcile its production branch before the next release. No Code Fitness deployment is needed. A rollback changes the site files. It does not restore a user's local log.
+
+## Studying movement
+
+Use the Geometry camera for weight, rotation and turn-axis studies. See the [progression and sprint plan](docs/practice-waves.md) and [linked technique references](docs/movement-references.md). Run `node tests/geometry.cjs` alongside the existing browser suite. It uses the local preview by default. To verify a public release, set `COMPASSO_URL` to the site origin without a trailing slash. Set `COMPASSO_SHOTS` to an existing directory for screenshots.

@@ -31,8 +31,11 @@ module.exports=async function hands(p,shot){
   await p.waitForFunction(()=>document.querySelector('#motionReference').textContent.includes('Kadu'));
   assert.match(await p.innerText('#motionReference'),/Kadu & Larissa/);
   await p.click('#theoryShelf summary');
-  assert.equal(await p.locator('#theoryShelf a').count(),4);
-  assert.equal(await p.locator('#theoryShelf a[href*=".pdf"]').count(),2);
+  assert.equal(await p.locator('#theoryShelf a').count(),8);
+  // UFPA serves the PDF from a repository endpoint ending in /content.
+  assert.equal(await p.locator('#theoryShelf a[href*=".pdf"],#theoryShelf a[href*="bdm.ufpa.br"][href*="/content"]').count(),5);
+  for(const site of ['www.peb.ufrj.br','bathzouk.co.uk','bdm.ufpa.br'])
+    assert.equal(await p.locator('#theoryShelf a[href*="'+site+'"]').count(),1);
   assert(await lib.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'overflow in motion library');
   if(shot)await shot('library',lib);
   await lib.locator(':scope > summary').click();

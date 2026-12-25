@@ -462,9 +462,9 @@ const DanceFlow=(()=>{
    const connects=d=>steps[index+d]?.[0]===id&&steps[index+d][1]===j+d;
    const start=!connects(-1),end=!connects(1);
    const hands=mirror<0?['R','L']:['L','R'];
-   function sample(u){
+   function sample(u,continuation){
      const phase=8*clamp(u),k=Math.min(7,Math.floor(phase));
-     const fade=(start?ease(u/.33):1)*(end?ease((1-u)/.33):1);
+     const fade=continuation*(start?ease(u/.33):1)*(end?ease((1-u)/.33):1);
      const scale=.01*strength*fade;
      const read=key=>{
        const v=clip.values[key];
@@ -578,8 +578,8 @@ const DanceFlow=(()=>{
      }
      return paths
    }
-   function sample(u){
-     const x=sweep(u),feet=[],bearings=[],capture=source?.sample(u);
+   function sample(u,continuation){
+     const x=sweep(u),feet=[],bearings=[],capture=source?.sample(u,continuation);
      feet[a.support]=base;
      feet[foot]=location(u,x);
      bearings[a.support]=start+a.pivot*x;
@@ -595,12 +595,12 @@ const DanceFlow=(()=>{
      const y=ease(u),air=4*blend(y*(1-y),x*(1-x),.38);
      return {feet,support:a.support,angle:start+turn*x,
        chest:blend(chest0,chest1,x),bearings,swing:{u,travel,pivot:a.pivot,trail,
-         air,capture,
+         air,capture,continuation,
          knee:channel(take?.[1],u),heel:channel(take?.[2],u),carry:channel(take?.[3],u)}}
    }
    return {p,b,take,steps,index,sample}
  }
- function stride(score,idx,next,u){
+ function stride(score,idx,next,u,continuation=1){
    const {frames}=score.scene,entry=frames[idx-1],strike=frames[idx];
    return strike.map((a,i)=>{
      const p=entry[i],b=next[i];
@@ -611,7 +611,7 @@ const DanceFlow=(()=>{
        plan=planSwing(p,a,b,take,steps,idx-1,i,frames);
        swings.set(a,plan)
      }
-     const body=plan.sample(u);
+     const body=plan.sample(u,continuation);
      // The free shoe can be approaching the next figure. Its supporting
      // leg still owns the current weight transfer until the next landing.
      body.swing.figure=score.block.key;
@@ -658,8 +658,12 @@ const DanceFlow=(()=>{
    const next=last?(back||spec.home.closed?spec:spec.home):score;
    const idx=last?1:j+2,u=since/width;
    const f=dancePhase(score.scene.frames[j+1],u,width);
+   // One-shot playback finishes with both shoes on the last marks.
+   // Ease the recorded body offsets into the final two-foot hold. A
+   // loop, mix or song always has another stride and keeps its motion.
+   const continuation=!loop&&j===n-2?ease((1-u)/.67):1;
    return {score:f<.5?next:score,idx:f<.5?idx:j+1,f,
-     stride:stride(score,j+1,next.scene.frames[idx],u)}
+     stride:stride(score,j+1,next.scene.frames[idx],u,continuation)}
  }
  // The study slider is linear within one transfer. On resuming, find
  // that same foot position on the musical timeline, including the pickup.
