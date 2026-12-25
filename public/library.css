@@ -133,3 +133,55 @@
  #studyModes button,#chooseStudy { padding-inline:6px; }
  #studyMetrics { font-size:12px; }
 }
+
+/* The Bônus guide and transition inspector use the existing stage and clock. */
+#bonusStudy,#handStudy,.flowButtons,.laneControls,.exitOptions,.basicStart {
+ display:flex; align-items:center; gap:8px;
+}
+#bonusStudy,#handStudy {
+ grid-column:1/-1; flex-wrap:wrap; border-top:1px solid var(--rule); padding-top:8px;
+ color:var(--soft); line-height:1.4; font-size:14px;
+}
+#bonusStudy { justify-content:space-between; }
+#lanePhase,#handState { color:var(--ink); margin-right:5px; font-variant-numeric:tabular-nums; }
+.laneControls { flex-wrap:wrap; }
+.exitOptions { margin-left:8px; }
+#bonusStudy button,#handJump,#basicInstead {
+ padding:6px 11px; min-height:42px; font-size:14px; white-space:nowrap;
+}
+#flagLane[aria-pressed=true] { color:var(--them); border-color:currentColor; }
+#music :is(#basicInstead,#handJump,[data-exit]) { color:var(--me); background:var(--wash); }
+#basicStatus { grid-column:1/-1; color:var(--me); }
+#basicStatus:empty { display:none; }
+#handStudy { margin-top:4px; }
+#handAdvice { flex:1 1 180px; }
+#mixSetup .basicStart {
+ width:fit-content; margin:8px 0; min-height:40px; font-size:15px; cursor:pointer;
+}
+#basicFirst { width:19px; height:19px; accent-color:var(--me); }
+@media(min-width:1051px) {
+ #music:not([data-jam]) #studioUnit:has(#geometryStudy:not([hidden]) #bonusStudy:not([hidden])) .musicstage {
+   --view-height:clamp(270px,calc(100svh - 476px - var(--routes) - var(--scrubber)),740px);
+ }
+}
+@media(max-width:940px){
+ .flowButtons { flex-wrap:wrap; justify-content:end; }
+ #bonusStudy { gap:4px; }
+ #bonusStudy button,#basicInstead,#handJump { font-size:13px; padding-inline:9px; }
+}
+@media(max-width:760px) {
+ .flowButtons { grid-column:1/-1; justify-content:start; }
+ .flowButtons button { flex:1; }
+ #handStudy { display:grid; grid-template-columns:1fr auto; gap:5px; }
+ #handAdvice { grid-column:1/-1; }
+ #handJump { grid-area:1/2; }
+ #bonusStudy,#handStudy { font-size:13px; }
+ .laneControls { width:100%; gap:5px; }
+ .exitOptions { margin:0 0 0 auto; }
+}
+@media(max-width:510px){
+ .laneControls>button,.exitOptions button { flex:1; }
+ .exitOptions { width:100%; }
+ .laneIntro { min-height:37px; }
+ #studyLink,#basicInstead { padding-inline:6px; font-size:13px; }
+}

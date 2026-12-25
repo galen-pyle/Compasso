@@ -786,6 +786,17 @@
     </div>
    </div>
    <button id="chooseStudy" aria-haspopup="dialog" aria-controls="studyList">Studies</button>
+   <div id="bonusStudy" hidden>
+    <div class="laneIntro"><b id="lanePhase"></b> <span id="laneCue"></span></div>
+    <div class="laneControls">
+     <button id="switchLane">Mirror</button>
+     <button id="flagLane" aria-pressed="false" title="Mark this contact for review on this device">Flag lane</button>
+     <span class="exitOptions">Play return
+      <button data-exit="1" aria-label="Play Bônus, return and exit to Basic">→ Basic</button>
+      <button data-exit="3" aria-label="Play Bônus, return and exit to Lateral">→ Lateral</button>
+     </span>
+    </div>
+   </div>
   </section>
   <dialog id="studyList" aria-labelledby="studyTitle">
    <div class="between"><h2 id="studyTitle">Guided studies</h2><form method="dialog"><button>Close</button></form></div>
@@ -794,7 +805,8 @@
     <button data-example="1" data-at="0" data-fraction="86" data-mode="weight"><b>Beginner · Passo básico</b><span>Follow the change of support. Give the slow as much time as both quicks together.</span></button>
     <button data-example="2" data-at="1" data-fraction="74" data-mode="rotation"><b>Foundation · Viradinha</b><span>Watch the lead open the chest. Find the foot the follow pivots on.</span></button>
     <button data-example="3" data-at="1" data-fraction="66" data-mode="rotation"><b>Intermediate · Lateral</b><span>Compare the follow’s hip and chest arrows while the feet change direction.</span></button>
-    <button data-example="9" data-at="3" data-fraction="87" data-mode="weight"><b>Advanced · Bônus</b><span>Imagine half a figure eight around an open lane. Trace the lead’s first four contacts, then watch the follow return.</span></button>
+    <button data-example="9" data-at="3" data-fraction="87" data-mode="weight"><b>Advanced · Bônus à direita</b><span>Trace the first four lead contacts around an open lane. Think of half a figure eight.</span></button>
+    <button data-example="16" data-at="3" data-fraction="87" data-mode="weight"><b>Advanced · Bônus à esquerda</b><span>Mirror the curve. Play a return and follow the same lane back into Basic or Lateral.</span></button>
     <button data-example="10" data-at="3" data-fraction="80" data-mode="axis"><b>Turn analysis · Raised hand</b><span>Drag to see the lead’s wrist from two sides. Watch the line disappear at a change of support.</span></button>
     <button data-example="18" data-at="5" data-fraction="90" data-mode="rotation"><b>Pro study · Pião</b><span>Find the last pivot and predict the diagonal exit. Replay without the arrows to check your prediction.</span></button>
    </div>
@@ -857,12 +869,21 @@
   <div id="flowCue" hidden>
     <div class="flowLabel"><span id="flowStatus"></span><b id="flowName" lang="pt-BR"></b></div>
     <span id="flowAction"></span>
-    <button id="studyLink" aria-pressed="false" title="Pause and scrub across this transition">Study transition</button>
+    <div class="flowButtons">
+     <button id="basicInstead" hidden>Basic instead</button>
+     <button id="studyLink" aria-pressed="false" title="Pause and scrub across this transition">Study transition</button>
+    </div>
+    <span id="basicStatus" role="status"></span>
    </div>
    <div id="linkStudy" hidden>
     <span id="linkFrom"></span>
     <input type="range" id="linkSeek" min="0" max="1000" step="1" aria-label="Scrub the transition">
     <span id="linkTo"></span>
+    <div id="handStudy" hidden>
+     <b id="handState"></b>
+     <span id="handAdvice"></span>
+     <button id="handJump" hidden>Next change</button>
+    </div>
    </div>
   <div id="mixTimeline" hidden>
    <span id="mixTrack"></span>
@@ -1214,6 +1235,7 @@
       <option value="quiet">Visual only</option>
     </select>
   </div>
+  <label class="basicStart"><input type="checkbox" id="basicFirst"> Start with a basic</label>
   <div class="between mixSub">
     <div class="mixSummary"><b id="mixListTitle">My repertoire</b><span class="me num" id="mixCount" role="status"></span></div>
     <div class="mixActions">

@@ -4,12 +4,28 @@ const DanceMix=(()=>{
  const soloStudies=new Set([5,9,11,14,15,16,17,18]);
  const eligible=(n,partner)=>!partner||!soloStudies.has(n);
  const duration=(move,pace)=>move.block.steps.length/3*2*pace;
- function plan({moves,partner,pace,limit=Infinity,random=Math.random,notice=()=>2}){
+ function append(result,raw,{pace,partner,path=false,limit=Infinity,notice=()=>2},placed=false){
+   const previous=result.at(-1),beat=previous?.end??0;
+   const {move,link}=previous&&!placed?DanceFlow.join(previous.move,raw):{move:raw,link:null};
+   const start=previous?beat+(link?duration(link,pace):0):(path?0:8);
+   const end=start+duration(move,pace);
+   if(end>limit+.0001)return false;
+   // Announce the change during the outgoing figure. Leave additional space
+   // for long Portuguese names and fast, uneven beat maps.
+   const call=previous?Math.max(previous.start,beat-Math.max(2*pace,notice(move,beat))):0;
+   result.push({move,link,beat,start,end,call,pace,handsFree:partner===false,pathStudy:path});
+   return true
+ }
+ function plan(options){
+   const {moves,partner,basic,startBasic,limit=Infinity,random=Math.random}=options;
    const pool=moves.filter(m=>eligible(m.n,partner));
    if(pool.length<2)return [];
    const result=[];
-   let bag=[],beat=0;
-   while(Number.isFinite(limit)||result.length<Math.max(8,pool.length)){
+   // An optional opening basic uses its own slot only if it isn't in the bag.
+   const extra=!!startBasic&&!pool.some(m=>m.n===1);
+   if(extra&&!append(result,basic,options))return [];
+   let bag=[];
+   while(Number.isFinite(limit)||result.length<Math.max(8,pool.length+Number(extra))){
      const previous=result.at(-1);
      if(!bag.length){
        bag=pool.slice();
@@ -17,20 +33,42 @@ const DanceMix=(()=>{
          const j=Math.floor(random()*(i+1));
          [bag[i],bag[j]]=[bag[j],bag[i]]
        }
-       if(bag.at(-1).n===previous?.move.n){
+       if(!previous&&startBasic){
+         const k=bag.findIndex(m=>m.n===1);
+         [bag[k],bag[bag.length-1]]=[bag.at(-1),bag[k]]
+       }else if(bag.at(-1).n===previous?.move.n){
          [bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]]
        }
      }
-     const raw=bag.pop();
-     const {move,link}=previous?DanceFlow.join(previous.move,raw):{move:raw,link:null};
-     const start=previous?beat+(link?duration(link,pace):0):8;
-     const end=start+duration(move,pace);
-     if(end>limit+.0001)break;
-     // Announce the change during the outgoing figure. Leave additional space
-     // for long Portuguese names and fast, uneven beat maps.
-     const call=previous?Math.max(previous.start,beat-Math.max(2*pace,notice(move,beat))):0;
-     result.push({move,link,beat,start,end,call,pace});
-     beat=end
+     if(!append(result,bag.pop(),options))break
+   }
+   return result
+ }
+ // The return already starts on the last two Bônus supports. Only the exit
+ // lesson needs a new placement, or an additional walking transition.
+ function bonusPath(outward,exit,pace){
+   const result=[],options={pace,partner:false,path:true};
+   append(result,outward,options);
+   const back={...DanceFlow.bonusReturn(outward.scene),pt:'Retorno · B → A',en:'Return to A'};
+   append(result,back,options,true);
+   append(result,exit,options);
+   return result
+ }
+ // Lock the exit before the final quick launches the next free foot. Rejoin
+ // every later figure from the actual new stance, never a translated copy
+ // of the old path. A finite song may lose a trailing, incomplete call.
+ function canReplace(rounds,index,beat){
+   const next=rounds[index];
+   return !!next&&index>0&&next.move.n!==1&&beat<next.beat-.75*next.pace
+ }
+ function basicInstead(options,rounds,index,beat){
+   if(!canReplace(rounds,index,beat))return null;
+   const result=rounds.slice(0,index);
+   if(!append(result,options.basic,options))return null;
+   for(let i=index+1;i<rounds.length;i++){
+     const n=rounds[i].move.n;
+     const raw=n===1?options.basic:options.moves.find(m=>m.n===n);
+     if(!append(result,raw,options))break
    }
    return result
  }
@@ -110,7 +148,7 @@ const DanceMix=(()=>{
        }
      }
    }
-   const frame={...camera(parts,i,beat),link:!!incoming,stride};
+   const frame={...camera(parts,i,beat),link:!!incoming,stride,handsFree:round.handsFree,pathStudy:round.pathStudy};
    if(first&&!idx&&!reduce)frame.prepare=ease((beat-.6)/.5)*ease((from-.5*pace-beat)/.75)*Math.sin(beat*Math.PI*.5)**2;
    const boundary=isLink?index:next&&beat>=to-.5*pace?index+1:
      index>0&&beat<from+pace?index:0;
@@ -129,5 +167,5 @@ const DanceMix=(()=>{
      return DanceFlow.probe(pose,idx,f,frame)
    }
  }
- return {eligible,plan,calls,segments,position,track}
+ return {eligible,plan,bonusPath,canReplace,basicInstead,calls,segments,position,track}
 })();

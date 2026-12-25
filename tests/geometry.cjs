@@ -40,7 +40,7 @@ async function check(p,width,full){
  await p.waitForFunction(()=>document.querySelector('#studyPhase').textContent.includes('Redirect'));
  await p.waitForFunction(()=>document.querySelector('#studyPhase').textContent.includes('Settle'));
  await p.click('#demoMove');
- for(const n of [2,3,9,18,10]){
+ for(const n of [2,3,9,16,18,10]){
    await activate(n);
    await metrics();await shot(n);
    if(n===3)assert.match(await read(),/Chest vs. hips/);
@@ -74,7 +74,7 @@ async function check(p,width,full){
  await p.locator('#dance3d').press('Home');
  assert.equal(await p.inputValue('#viewAngle'),'pair');
  assert(!await p.isVisible('#studyOverlay'));
- console.log(width+'px · six studies, phase changes, orbit, immersion, seek, camera reset OK');
+ console.log(width+'px · seven studies, phase changes, orbit, immersion, seek, camera reset OK');
 }
 (async()=>{
  const {preview}=await import('../tools/preview.mjs');

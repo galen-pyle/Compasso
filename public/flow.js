@@ -240,6 +240,39 @@ const DanceFlow=(()=>{
    }}
  }
 
+ // A Bônus study needs a travelling B → A, not the generic recovery
+ // orbit. These are authored practice marks, in cm from each dancer's
+ // last stance. The follow retraces the lane as the lead arcs around it.
+ // Mirror the steps and chest openings, then rotate the pair together
+ // so a placed Bônus in a mix has exactly the same geometry.
+ function bonusReturn(scene){
+   const last=scene.frames.at(-1),frames=[last];
+   const side=last[0].support?1:-1,yaw=last[0].angle-side*180;
+   const origins=last.map(middle);
+   // x, z, change of heading, chest opening for lead and follow.
+   const marks=[
+     [[  6,11,-24,-5],[ 15, -36,-15, -8]],
+     [[-27,46,-30,-8],[-19, -55,-25,-10]],
+     [[-10,32,-33,-6],[-11, -87,-70,-10]],
+     [[ 22,71,-51,-4],[ 13, -88,-35,  4]],
+     [[  2,78,-28, 2],[-21,-126,-25, 12]],
+     [[ 26,78,-14, 9],[  3,-126,-10, 18]]
+   ];
+   for(const pair of marks){
+     const row=pair.map(([x,z,turn,open],i)=>{
+       const target=vadd(origins[i],rot([side*x,z],yaw));
+       return landing(frames.at(-1)[i],[...target,side*turn,0,side*open])
+     });
+     frames.push(row)
+   }
+   const steps=stepsFor(frames);
+   steps[0][0]='!Return to A';
+   steps[0][3]=steps[0][1]+'. Open the lane with your legs and let the hands follow.';
+   steps[0][4]=steps[0][2]+'. Travel back along the same line.';
+   return {block:{key:'bonusreturn',steps},scene:{frames,offset:scene.offset,scope:scene.scope||scene.frames},
+     closed:false,beats:4}
+ }
+
  // A repeat must return to the actual opening marks, unlike a mix where
  // the next figure can be placed anywhere. Walk short distances directly.
  // After a change of sides, orbit the shared center to keep separate lanes.
@@ -496,7 +529,7 @@ const DanceFlow=(()=>{
    }
    return {sample,path:clip.path,curve:clip.curve,strength}
  }
- function planSwing(p,a,b,take,steps,index,role,frames){
+ function planSwing(p,a,b,take,steps,index,role,frames,key){
    const source=recording(steps,index,role,frames);
    const foot=b.support,base=a.feet[a.support];
    const start=a.angle-a.pivot,turn=a.pivot+b.pre;
@@ -548,6 +581,11 @@ const DanceFlow=(()=>{
    // Pass closer when travelling along the lane. Keep the full
    // sideways stride for Lateral and space for the heel on a pivot.
    const gather=travel*(.065+.50*across[0]**2)*(1-.55*bend)*(1-.72*arc);
+   // In Bônus the follow turns through the lane. Collect the outside of
+   // the long pivot in lane coordinates, not screen x, then let the heel
+   // clear the other shoe on release. Both corrections vanish at contact.
+   const bonusFollow=role===1&&(key==='bonus'||key==='bonusleft');
+   const outside=bonusFollow&&index===1?rot([side,0],frames[0][0].angle):null;
    function location(u,x){
      const reach=lerp2(from,to,x),pass=4*x*(1-x);
      const tuck=pass*(gather+.52*arc);
@@ -564,7 +602,14 @@ const DanceFlow=(()=>{
        reach[0]+=side*(dx<0?-space*Math.tanh(-dx/Math.max(.001,space)):dx);
        reach[1]+=across[1]*lateral
      }
-     return vadd(base,rot(reach,start+turn*x))
+     if(bonusFollow&&index===2)reach[0]+=side*4*pass;
+     const relative=rot(reach,start+turn*x);
+     if(outside){
+       const spanAcross=relative[0]*outside[0]+relative[1]*outside[1];
+       const collect=.2*pass*spanAcross*ease(spanAcross/16);
+       return vadd(base,vsub(relative,mul(outside,collect)))
+     }
+     return vadd(base,relative)
    }
    // Only build the trail if the top-down view actually requests one.
    let paths;
@@ -598,7 +643,7 @@ const DanceFlow=(()=>{
          air,capture,continuation,
          knee:channel(take?.[1],u),heel:channel(take?.[2],u),carry:channel(take?.[3],u)}}
    }
-   return {p,b,take,steps,index,sample}
+   return {p,b,take,steps,index,key,sample}
  }
  function stride(score,idx,next,u,continuation=1){
    const {frames}=score.scene,entry=frames[idx-1],strike=frames[idx];
@@ -607,8 +652,8 @@ const DanceFlow=(()=>{
      let plan=swings.get(a);
      const steps=globalThis.CompassoLibrary?.lessons[score.block.key]?.steps;
      const take=sourceStep(score.block.key,idx-1,i,steps?.[idx-1]);
-     if(!plan||plan.p!==p||plan.b!==b||plan.take!==take||plan.steps!==steps||plan.index!==idx-1){
-       plan=planSwing(p,a,b,take,steps,idx-1,i,frames);
+     if(!plan||plan.p!==p||plan.b!==b||plan.take!==take||plan.steps!==steps||plan.index!==idx-1||plan.key!==score.block.key){
+       plan=planSwing(p,a,b,take,steps,idx-1,i,frames,score.block.key);
        swings.set(a,plan)
      }
      const body=plan.sample(u,continuation);
@@ -667,12 +712,16 @@ const DanceFlow=(()=>{
  }
  // The study slider is linear within one transfer. On resuming, find
  // that same foot position on the musical timeline, including the pickup.
- function previewBeat(spec,j,f){
-   let lo=0,hi=timeAt(spec.block.steps.length);
+ function previewBeat(spec,j,f,back=false){
+   const end=timeAt(spec.block.steps.length);
+   let lo=back?end:0,hi=back?end+spec.home.beats:end;
    for(let k=0;k<32;k++){
      const mid=(lo+hi)/2;
-     const pose=previewPose(spec,mid,false);
-     if(pose.idx-1+pose.f<j+f)lo=mid;else hi=mid
+     const pose=previewPose(spec,mid,back);
+     // Just before a loop boundary the free foot can already belong to
+     // the next pass. Keep the search monotonic across that pickup.
+     const progress=back&&pose.score===spec?(mid<end+spec.home.beats/2?0:spec.home.block.steps.length):pose.idx-1+pose.f;
+     if(progress<j+f)lo=mid;else hi=mid
    }
    return hi
  }
@@ -689,5 +738,5 @@ const DanceFlow=(()=>{
      return probe(score,idx,f,score.block.key==='mark'?{linkFrom:key,linkTo:key,stride}:{stride})
    }
  }
- return {join,repeat,recovery,stride,schedule,songPose,previewPose,previewBeat,probe,track}
+ return {join,bonusReturn,repeat,recovery,stride,schedule,songPose,previewPose,previewBeat,probe,track}
 })();

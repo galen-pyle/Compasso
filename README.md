@@ -78,4 +78,6 @@ For a rollback, restore the previously verified deployment in the Compasso proje
 
 ## Studying movement
 
-Use the Geometry camera for weight, rotation and turn-axis studies. See the [progression and sprint plan](docs/practice-waves.md) and [linked technique references](docs/movement-references.md). Run `node tests/geometry.cjs` alongside the existing browser suite. It uses the local preview by default. To verify a public release, set `COMPASSO_URL` to the site origin without a trailing slash. Set `COMPASSO_SHOTS` to an existing directory for screenshots.
+Use the Geometry camera for weight, rotation, turn-axis and Bônus path studies. In a partner mix, open Study transition to inspect the release and rejoin. See the [practice guide and sprint plan](docs/practice-waves.md) and [linked technique references](docs/movement-references.md).
+
+Run `node tests/geometry.cjs` and `node tests/pathways.cjs` alongside the existing browser suite. Both use a local preview by default. To verify a public release, set `COMPASSO_URL` to the site origin without a trailing slash. Set `COMPASSO_SHOTS` to an existing directory for screenshots.

@@ -618,9 +618,9 @@ function mapSteps(key){
  }else if(key==='bonus'){
    a=stand(-12,46,0,1,9);b=stand(15,-75,180,0,198);
    add([-55,24,15,0,20],[5,-43,0,90,0]);
-   add([-26,5,12,0,43],[28,-14,52,138,0,18]);
+   add([-26,5,12,0,43],[28,-14,32,158,0,18]);
    add([-43,-29,45,0,29],[9,17,80,0,15]);
-   add([-45,-5,46,0,10],[14,40,0,180,-24]);
+   add([-45,-5,46,0,10],[14,40,16,164,-24]);
    add([-13,-32,62,0,-19],[34,62,0,0,-22]);
    add([-39,-32,0,0,-17],[14,40,0,0,-24]);
   }else if(key==='elastic'){
@@ -763,6 +763,44 @@ function sampledFootPaths(from,to){
  footPaths.set(to,{from,paths});
  return paths
 }
+// The ribbons are teaching guides through the midpoints of the two shoes.
+// Only the dots are scored contacts. The numbered pointer follows the ball
+// of the planted shoe in the solved 3D pose, even while its heel turns.
+function laneDrawing(c,frames,proj,tones,lane,small){
+ for(let i of [0,1]){
+   const color=tones[i],route=frames.map(row=>proj(middle(row[i])));
+   c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();
+   c.moveTo(...route[0]);
+   for(let k=1;k<route.length-1;k++)c.quadraticCurveTo(...route[k],...lerp2(route[k],route[k+1],.5));
+   c.lineTo(...route.at(-1));
+   c.strokeStyle=color;c.globalAlpha=.12;c.lineWidth=small?10:22;c.stroke();
+   c.globalAlpha=.85;c.lineWidth=small?1.5:2;
+   if(i)c.setLineDash([5,4]);
+   c.stroke();c.restore();
+   // Put the arrow on the guide, clear of the numbered foot markers.
+   const a=route[1],b=route[2];
+   head(c,lerp2(a,b,.5),90+Math.atan2(b[1]-a[1],b[0]-a[0])/rad,color,small?4:6);
+   for(let k=1;k<frames.length;k++){
+     const body=frames[k][i],p=proj(body.feet[body.support]);
+     dot(c,...p,small?3:4,col('deck'));marker(c,p,small?3:4,color,1.7,.94);
+     if(lane.flags.includes(k))marker(c,p,small?6:8,col('ink'),2,1,[3,2])
+   }
+ }
+}
+function lanePins(c,proj,tones,study,w,h,small){
+ const {lane,bodies}=study;
+ if(!lane.number)return;
+ const radius=small?8:11;
+ bodies.forEach(({ball},i)=>{
+   const p=proj(ball),side=(i?1:-1)*(lane.left?-1:1);
+   const x=Math.max(radius+2,Math.min(w-radius-2,p[0]+side*(small?22:40)));
+   const y=Math.max(radius+2,Math.min(h-radius-2,p[1]-radius));
+   line(c,...p,x,y,tones[i],1.6);
+   dot(c,...p,4,col('deck'));dot(c,...p,2.5,tones[i]);
+   dot(c,x,y,radius+1.5,col('deck'));dot(c,x,y,radius,tones[i]);
+   text(c,String(lane.number),x,y,col('bg'),small?11:14,'center',750)
+ })
+}
 function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',settings={}){
  const {characters,role}=settings;
  const flow=settings.flow?.center?settings.flow:null;
@@ -805,20 +843,22 @@ function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',
   line(c,cx-x,y,cx+x,y,tones[i],1.4,.38,[8,6])
  }
  if(key==='wave'&&!flow)waveMeter(c,w*.605,cy,h,Math.min(1,(idx-1+t)/3),tones[0],muted);
- if(key!=='wave'){
+ const lane=study?.lane&&paths;
+ if(key!=='wave'&&!lane){
   let m=w>380?32:20;
   arrow(c,m,37,m,15,muted,1.5);text(c,'0°',m,49,muted,12);
  }
+ if(lane)laneDrawing(c,frames,proj,tones,study.lane,isMini);
  if(paths){
    for(let i of [0,1]){
      const hue=tones[i];
      const curve=frames.map(row=>proj(middle(row[i])));
-     if(key!=='wave'&&key!=='orbit'){
+     if(!lane&&key!=='wave'&&key!=='orbit'){
        trace(c,curve,hue,1.35,.38,[3,6]);
        if(!ready)trace(c,[...curve.slice(0,idx),proj(middle(pose[i]))],hue,1.85,.4);
        for(let p of curve)dot(c,...p,2.3,hue,.46)
      }
-     if(key!=='wave'&&key!=='orbit'&&idx>0&&mag(vsub(middle(pose[i]),middle(frames[0][i])))>23){
+     if(!lane&&key!=='wave'&&key!=='orbit'&&idx>0&&mag(vsub(middle(pose[i]),middle(frames[0][i])))>23){
        let p=proj(middle(frames[0][i]));marker(c,p,6,hue,1.5,.65,[2,3])
      }
      const from=ready?b[i]:a[i],to=ready?frames[1][i]:b[i];
@@ -885,6 +925,7 @@ function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',
     }
    }
  }
+ if(lane)lanePins(c,proj,tones,study,w,h,isMini);
  if(key==='orbit')text(c,Math.round(pose[0].angle-frames[0][0].angle)+'° orbit',w-6,15,muted,isMini?11:13,'right');
  if(key!=='orbit'&&key!=='wave'){
    const start=['open','choice','move'].includes(key)&&idx>=4?3:0;
@@ -1838,12 +1879,12 @@ function cancelDemo(){
  cancelAnimationFrame(demoHandle);preview=null;
  $('demoInspect').hidden=true;updateDemoButton()
 }
-function inspectBeat(step){
+function inspectBeat(step,back=!!shownLane?.back){
  if(mix.active()){mix.inspect(step);return}
  stopIt();videoReview.stop();
  const count=spec.block.steps.length;
  const j=Math.max(0,Math.min(count-1,step));
- preview={beat:timeAt(j+1),manual:j,playing:false};
+ preview={beat:timeAt(j+1),manual:j,playing:false,back};
  updateDemoButton();
  paintNow(true)
 }
@@ -1887,7 +1928,8 @@ $('demoMove').onclick=()=>{
    preview.paused=true;
    updateDemoButton();
    const pose=DanceFlow.previewPose(spec,preview.beat,cycling(),preview.fresh);
-   if(pose.score===spec&&pose.stride?.[0].swing.figure!=='mark'&&preview.beat<timeAt(spec.block.steps.length)){
+   preview.back=pose.score.block.key==='bonusreturn';
+   if(preview.back||pose.score===spec&&pose.stride?.[0].swing.figure!=='mark'&&preview.beat<timeAt(spec.block.steps.length)){
      preview.manual=pose.idx-1;
      preview.pausePoint=stillSteps()?1:pose.f
    }
@@ -1899,9 +1941,9 @@ function startDemo(continuous,restart=false){
  let start=restart?0:preview?.beat||0;
  if(!restart&&preview?.manual!=null&&!preview.paused){
    const j=preview.manual;
-   start=DanceFlow.previewBeat(spec,j,clamp((start-timeAt(j))/lengthAt(j)))
+   start=DanceFlow.previewBeat(spec,j,clamp((start-timeAt(j))/lengthAt(j)),preview.back)
  }
- const returning=!restart&&!!preview?.returning;
+ const returning=!restart&&!!(preview?.returning||preview?.back&&!(continuous??inFocus()));
  if(start>=timeAt(spec.block.steps.length)&&!returning&&!(continuous??inFocus()))start=0;
  const fresh=restart||!preview||preview.fresh!==false;
  stopIt();videoReview.stop();set('musicInfo','');
@@ -2083,7 +2125,7 @@ function adjustStretch(v){
 function refresh(){
  $('saveMove').checked=book.checks[num-1];
  spec=getScene();sequence=lessonPlan(stretch,spec.block.steps.length);
- spec.home=DanceFlow.recovery(spec.scene);
+ spec.home=[9,16].includes(num)?DanceFlow.bonusReturn(spec.scene):DanceFlow.recovery(spec.scene);
  spec.timeline=DanceFlow.schedule(spec,sequence,stretch);
  [...$('routes').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===route));
  let choice=skill(num),challenge=current().levels[choice];$('musicLevel').value=choice;
@@ -2230,6 +2272,7 @@ function paintNow(force=false){
    ?DanceFlow.previewPose(spec,preview.beat,cycling(),preview.fresh):null;
  const contact=livePreview?.stride?.[0].swing;
  const returning=contact?.figure==='mark';
+ const back=preview?.manual!=null?preview.back:contact?.figure==='bonusreturn';
  if(returning){
    section='Keep moving';title='Walk back together';cue='Take '+spec.home.block.steps.length+' small steps to your opening marks. Finish on your '+(s?'left':'right')+' foot.';
    next='Next · '+block.steps[0][1];pulse('feet',false,-1);set('musicRound','Repeat')
@@ -2237,7 +2280,7 @@ function paintNow(force=false){
    const j=previewStep(contact);
    idx=j+1;f=preview.paused?preview.pausePoint:clamp((preview.beat-timeAt(j))/lengthAt(j));
    if(preview.manual!=null){
-     const pivot=scene.frames[idx].some(d=>d.pivot);
+     const pivot=(back?spec.home.scene:scene).frames[idx].some(d=>d.pivot);
      const moment=f===0?'Start':f<.48?'Approach':f<=.52?'Landing':f===1?'Finish':pivot?'Pivot':'Settle';
      $('demoSeek').value=Math.round(f*100);set('demoMoment',moment);
      $('demoSeek').setAttribute('aria-valuetext',moment+' · '+Math.round(f*100)+'%')
@@ -2288,6 +2331,13 @@ function paintNow(force=false){
      cue=both?'Lead · '+block.steps[0][1]+'   /   Follow · '+block.steps[0][2]:'Follow · '+block.steps[0][2]
    }
  }
+ if(back){
+   const j=previewStep(contact),row=spec.home.block.steps[j];
+   section='Return · '+counts[mod(s+j,6)];
+   title='Bônus · Back to A';
+   cue=cast.role==='follow'?row[4]:row[3];
+   next=cast.role==='follow'?'Lead · '+row[1]:'Follow · '+row[2]
+ }
  set('songSection',section);set('songTitle',title);$('songTitle').classList.toggle('longTitle',title.length>18);set('songCue',cue);set('songNext',next);
 
  let visually=spec,motion,stride;
@@ -2296,10 +2346,10 @@ function paintNow(force=false){
    // A dragged count must show the identical hands, shoes and weight
    // as playback. Only the inspector slider runs in linear step time.
    const manual=preview.manual!=null&&!preview.paused;
-   const seconds=span()*stretch,loop=!manual&&cycling(),lesson=spec;
+   const seconds=span()*stretch,loop=manual?!!back:cycling(),lesson=spec;
    const fresh=preview.fresh;
    const at=t=>DanceFlow.previewPose(lesson,t/seconds,loop,fresh);
-   const time=(manual?DanceFlow.previewBeat(lesson,preview.manual,f):preview.beat)*seconds;
+   const time=(manual?DanceFlow.previewBeat(lesson,preview.manual,f,back):preview.beat)*seconds;
    const pose=livePreview??at(time);
    visually=pose.score;idx=pose.idx;f=pose.f;
    if(!reduced)stride=pose.stride;
@@ -2309,6 +2359,16 @@ function paintNow(force=false){
    const at=t=>DanceFlow.songPose(lesson.timeline,Math.max(0,beatAt(t)),reduced);
    const pose=at(cursor);
    visually=pose.score;idx=pose.idx;f=pose.f;
+   const swing=pose.stride?.[0].swing;
+   if((swing?.figure??visually.block.key)==='bonusreturn'){
+     const j=swing?.step??idx-1;
+     const row=spec.home.block.steps[j];
+     set('songSection','Return · '+counts[mod(s+j,6)]);
+     set('songTitle','Bônus · Back to A');
+     set('songCue',cast.role==='follow'?row[4]:row[3]);
+     set('songNext',cast.role==='follow'?'Lead · '+row[1]:'Follow · '+row[2]);
+     pulse('feet',true,j,spec.home,1)
+   }
    if(!reduced)stride=pose.stride;
    if(!reduced)motion={track:DanceFlow.track(lesson,at),time:cursor}
  }
@@ -2319,8 +2379,63 @@ function paintNow(force=false){
  const continuity=visually.block.key==='mark'?{linkFrom:block.key,linkTo:block.key,motion,stride}:{motion,stride};
  drawPair(visually.scene,visually.block,idx,stillSteps()&&preview?.manual==null?1:f,running,continuity)
 }
+// Review flags belong to a role pair, side and passage, independent of
+// the order of any mixed set. They never change the student's repertoire.
+const laneKey=profileKey+'laneFlags';
+let flags={},shownLane=null;
+try{
+ const saved=JSON.parse(localStorage.getItem(laneKey));
+ if(saved&&typeof saved==='object'&&!Array.isArray(saved))flags=saved
+}catch{}
+function studyLane(scene,key,idx,flow){
+ const back=key==='bonusreturn',left=back?scene.offset===3:key==='bonusleft';
+ const id=(left?'left':'right')+(back?'Back':'Out');
+ const number=flow.stride?.[0].swing.figure===key?flow.stride[0].swing.step+1:
+   Math.max(0,idx-(flow.stride?1:0));
+ return {id,left,back,number,flags:Array.isArray(flags[id])?flags[id]:[]}
+}
+function lanePanel(lane,demo){
+ const row=$('bonusStudy');
+ if(row.hidden===!!lane)row.hidden=!lane;
+ shownLane=lane;
+ if(!lane)return;
+ const {number:n,left,back}=lane;
+ const button=$('flagLane'),marked=lane.flags.includes(n);
+ if($('switchLane').hidden!==demo)$('switchLane').hidden=row.querySelector('.exitOptions').hidden=demo;
+ if(button.disabled===!!n)button.disabled=!n;
+ if(button.getAttribute('aria-pressed')!==String(marked))press('flagLane',marked);
+ set('flagLane',marked?'Flagged · '+n:'Flag lane');
+ set('switchLane',left?'Mirror right':'Mirror left');
+ set('lanePhase',(back?'B → A':'A → B')+(n?' · '+n+'/6':''));
+ set('laneCue',!$('songPaths').checked?'Turn on Paths to compare the map and shoes.':
+   marked?'Lane flagged here for review on this device.':
+   back?'Follow returns on the dashed line. Lead curves around the lane.':
+   n<=4?'Lead traces half an eight. Leave the dashed lane for the follow.':
+   'Finish the pass. Keep the return lane open.');
+}
+$('flagLane').onclick=()=>{
+ if(!shownLane?.number)return;
+ const {id,number,flags:marks}=shownLane;
+ flags[id]=marks.includes(number)?marks.filter(k=>k!==number):[...marks,number];
+ try{localStorage.setItem(laneKey,JSON.stringify(flags))}catch{}
+ paintNow(true)
+};
+$('switchLane').onclick=()=>{
+ if(!shownLane||mix.active())return;
+ const j=preview?.manual??Math.max(0,shownLane.number-1);
+ window.studyCount(shownLane.left?9:16,j,preview?.manual===j?+$('demoSeek').value:87,shownLane.back)
+};
+for(const button of $('bonusStudy').querySelectorAll('[data-exit]')){
+ button.onclick=()=>mix.startPath(num,+button.dataset.exit)
+}
 function drawPair(scene,block,idx,f,playing,flow){
  window.showMotionSources?.(block.key);
+ const pairedPath=!mix.active()&&(num===9||num===16);
+ if(pairedPath||flow.pathStudy){
+   flow={...flow,handsFree:true,bonusCamera:true};
+   if(['bonus','bonusleft','bonusreturn'].includes(block.key))flow.lane=studyLane(scene,block.key,idx,flow)
+ }
+ lanePanel(flow.lane,!!flow.pathStudy);
  const settings={flow,characters:cast.characters,role:cast.role,flowing:preview?.manual==null||preview?.paused};
  const p=renderFloor(scene,'both',idx,f,playing,block,'songFloor',settings);if(!p)return;
  let support=p.map(a=>a.support?'R':'L').join(' / ');p.forEach((body,i)=>set(i?'followHeading':'leadHeading',(body.support?'R':'L')+' · '+heading(body.chest)));
@@ -2459,16 +2574,17 @@ $('songlesson').onchange=()=>{
 // Jump through the normal lesson and count controls. Resume and the
 // slow-motion slider therefore share one clock with the chosen example.
 window.redrawStudy=()=>paintNow(true);
-window.studyCount=(number,j,fraction)=>{
+window.studyCount=(number,j,fraction,back=false)=>{
  if(page!=='music'||mix.active()||jam.active())return;
  $('songlesson').value=number;
  $('songlesson').onchange();
- inspectBeat(j);
+ inspectBeat(j,back);
  const seek=$('demoSeek');
  seek.value=fraction;
  seek.oninput();
  seek.focus({preventScroll:true});
- seek.scrollIntoView({block:'nearest'})
+ if(number===9||number===16)$('studioUnit').scrollIntoView({block:'nearest'});
+ else seek.scrollIntoView({block:'nearest'})
 };
 function study(){
  const focus=preview?.manual;
