@@ -13,6 +13,21 @@ node tools/preview.mjs 4173
 
 The preview listens only on this machine. Use the server for the local model files and camera features. Opening the HTML file directly skips the server. For a hosted release, use HTTPS.
 
+## Play a song
+
+Open **Practice → Step game**. **Steps** keeps the original 24-step drill. The two song games also have shareable links. Opening a link leaves the camera off.
+
+- [Called mix](https://zoukdance.vercel.app/?play=mix) draws from up to ten partner figures. Choose at least two. The coach names the next figure before its first transition step. Rhythm words fade to the slows, then move names only. Three recent input errors can bring the rhythm back. **Cue again** requests the next available entry without interrupting a call. Choose **Geometry** on the 3D view to examine the models’ weight, rotation or axes.
+- [Freestyle](https://zoukdance.vercel.app/?play=freestyle) plays the music and scores the timing of visible steps. There is no assigned figure, direction or spoken cue. Finish to see likely patterns and a suggestion for the next round when enough evidence is available.
+
+Choose full or half time, then a song. To use a file from your device, select it in Practice before entering the game. Imported tracks use the current beat estimate. Rounds have an eight-beat count-in and stop at a complete phrase within the first 256 beats.
+
+For two people, get both dancers’ agreement before choosing **Both** and **Check camera**. Start with the lead on the left in the mirrored preview. Keep shoulders, hips and shoes in frame. Detection runs locally with no microphone or recording. **Finish**, **Back to setup** and **Exit** release the camera. For solo called mixes, taps or keys also work. Match the travel direction at the ring, use Space for a mark and T for a turn.
+
+An on-time contact earns 100 points, a close one earns 65, and each run of six hits adds 50 per dancer. The two-person streak counts shared hits. A camera blind spot earns no points and is left out of the hit rate. Called mixes also check the stepping foot and direction when the camera has a clear reading.
+
+The observer estimates patterns from landmark trajectories and timing. It can suggest a basic, in-place marks, lateral travel by the lead, a turn or a possible paired Viradinha. It does not classify the whole syllabus. It can miss short steps, ambiguous rotations or a partner behind another person. Suggestions need at least 12 observed contacts and 75% visibility per dancer plus a recognizable pattern. Verify results with a teacher before interpreting them as a technique assessment.
+
 ## Two release schedules
 
 | | Code Fitness | Compasso |
@@ -45,7 +60,10 @@ node --test tests/release.test.mjs
 npm install --no-save --no-package-lock playwright@1.63.0
 npx playwright install chromium
 node tests/browser.cjs
+node tests/dance-play.cjs
 ```
+
+The game suite uses a synthetic video stream and deterministic moving landmarks for one or two dancers. A separate case runs the real pose model on a blank frame. This checks scoring, spoken cues, silence, cleanup and camera gating. Human recognition accuracy still needs field testing.
 
 The browser suite blocks external requests. It checks the 3D view, lessons, music selection and transport, solo and partner mixes, game setup, theme persistence, log transfer, older log formats and model startup on a blank frame. It opens no real camera. On a preview, also try the camera on a phone, check playback by ear, and verify that a fresh device has an empty log.
 

@@ -27,8 +27,8 @@ function createJamCamera({video,onFrame,onError}){
          detector=await load(data);
          self.postMessage(true)
        }else{
-         const {landmarks}=detector.detect(data);
-         self.postMessage({landmarks})
+         const {landmarks,worldLandmarks}=detector.detect(data);
+         self.postMessage({landmarks,worldLandmarks})
        }
      }catch{self.postMessage(null)}
      finally{data.close?.()}

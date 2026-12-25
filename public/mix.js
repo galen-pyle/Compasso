@@ -21,11 +21,24 @@ const DanceMix=(()=>{
    const pool=moves.filter(m=>eligible(m.n,partner));
    if(pool.length<2)return [];
    const result=[];
+   let drawn=0;
+   function add(raw){
+     if(!append(result,raw,options))return false;
+     drawn++;
+     // In a guided set, a short phrase may need another pass to make room
+     // for the next spoken call. Rejoin the actual contacts on each pass.
+     const first=result.at(-1);
+     while(options.repeatWhile?.(first,result.at(-1))){
+       if(!append(result,raw,options))return false;
+       result.at(-1).continuation=true
+     }
+     return true
+   }
    // An optional opening basic uses its own slot only if it isn't in the bag.
    const extra=!!startBasic&&!pool.some(m=>m.n===1);
-   if(extra&&!append(result,basic,options))return [];
+   if(extra&&!add(basic))return [];
    let bag=[];
-   while(Number.isFinite(limit)||result.length<Math.max(8,pool.length+Number(extra))){
+   while(Number.isFinite(limit)||drawn<Math.max(8,pool.length+Number(extra))){
      const previous=result.at(-1);
      if(!bag.length){
        bag=pool.slice();
@@ -40,7 +53,7 @@ const DanceMix=(()=>{
          [bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]]
        }
      }
-     if(!append(result,bag.pop(),options))break
+     if(!add(bag.pop()))break
    }
    return result
  }
@@ -152,7 +165,7 @@ const DanceMix=(()=>{
    if(first&&!idx&&!reduce)frame.prepare=ease((beat-.6)/.5)*ease((from-.5*pace-beat)/.75)*Math.sin(beat*Math.PI*.5)**2;
    const boundary=isLink?index:next&&beat>=to-.5*pace?index+1:
      index>0&&beat<from+pace?index:0;
-   if(boundary){
+   if(boundary&&(!rounds[boundary].continuation||rounds[boundary].link)){
      const r=rounds[boundary],prev=rounds[boundary-1];
      const a=r.beat-.5*pace,b=r.start+pace;
      frame.linkFrom=prev.move.block.key;frame.linkTo=r.move.block.key;

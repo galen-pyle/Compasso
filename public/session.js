@@ -1,6 +1,6 @@
 // Share the Practice floor, rig and checked lesson list. A session never changes
 // the learner's individual lesson, selected song position, or saved practice pace.
-function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair,pulse,cast}){
+function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair,pulse,cast,playForPoints}){
  const panel=$('pairStage'),picker=$('viewAngle'),dialog=$('mixSetup');
  let session=null,partner=cast.role==='both',loading=false,revision=0,previousView=null;
  const expanded=()=>panel.dataset.immersive==='true';
@@ -74,6 +74,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
      'Keep moving through each change. Tap Study transition to see the handoff step by step.');
    $('soloMix').disabled=loading||cast.role==='both';
    $('startMix').disabled=loading||n<2;
+   $('scoreMix').disabled=loading;
    set('startMix',loading?'Preparing…':n<2?'Check at least two moves':'Start mix');
    press('soloMix',!partner);press('partnerMix',partner)
  }
@@ -195,6 +196,12 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    }finally{if(token===revision)busy(false)}
  }
  $('startMix').onclick=start;
+ $('scoreMix').onclick=()=>{
+   if(loading)return;
+   const settings={selection:selected().map(m=>m.n),pace:+$('mixPace').value,partner,
+     basic:$('basicFirst').checked,quiet:$('mixSound').value==='quiet'};
+   dialog.close();playForPoints(settings)
+ };
 
  function begin(s,track,tempo){
    const old={focus:inFocus(),expanded:expanded(),angle:picker.value,map:$('studioUnit').classList.contains('inset'),previousView};
@@ -555,5 +562,5 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    }
    drawPair(pose.scene,pose.block,idx,f,s.playing,frame)
  }
- return {active:()=>!!session,draw,inspect,toggle,exitView,startPath}
+ return {active:()=>!!session,draw,inspect,toggle,exitView,startPath,makeMoves}
 }

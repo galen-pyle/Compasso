@@ -1866,6 +1866,7 @@ setPracticeFocus(false);
 $('focusPractice').onclick=()=>inFocus()?mix.exitView():setPracticeFocus(true);
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&inFocus()&&!event.defaultPrevented&&!document.querySelector('dialog[open]')){
+   if(game.active()){game.exit();return}
    if(jam.active()){jam.exit();return}
    const dancing=mix.active();
    mix.exitView();$(dancing?'mixMoves':'focusPractice').focus()
@@ -2420,6 +2421,7 @@ function previewStep(contact){
 function paintNow(force=false){
  if(page!=='music'||!spec)return;
  if(jam.active())return;
+ if(game.active()){game.draw();return}
  if(mix.active()){mix.draw();return}
  if(drill){paintDrill();return}
  const {block,scene}=spec,t=phaseB,round=Math.max(0,sequence.findLastIndex(a=>t>=a.start-(a.intro?8:0))),b=t-sequence[round].start+8,
@@ -2591,13 +2593,13 @@ for(const button of $('bonusStudy').querySelectorAll('[data-exit]')){
 }
 function drawPair(scene,block,idx,f,playing,flow){
  window.showMotionSources?.(block.key);
- const pairedPath=!mix.active()&&(num===9||num===16);
+ const pairedPath=!game.active()&&!mix.active()&&(num===9||num===16);
  if(pairedPath||flow.pathStudy){
    flow={...flow,handsFree:true,bonusCamera:true};
    if(['bonus','bonusleft','bonusreturn'].includes(block.key))flow.lane=studyLane(scene,block.key,idx,flow)
  }
  lanePanel(flow.lane,!!flow.pathStudy);
- const settings={flow,characters:cast.characters,role:cast.role,flowing:preview?.manual==null||preview?.paused};
+ const settings={flow,characters:cast.characters,role:flow.gameRole||cast.role,flowing:preview?.manual==null||preview?.paused};
  const p=renderFloor(scene,'both',idx,f,playing,block,'songFloor',settings);if(!p)return;
  let support=p.map(a=>a.support?'R':'L').join(' / ');p.forEach((body,i)=>set(i?'followHeading':'leadHeading',(body.support?'R':'L')+' · '+heading(body.chest)));
  const description='Support, lead and follow, '+support+'. Chest headings '+p.map(a=>heading(a.chest)).join(' and ')+'.';
@@ -2736,7 +2738,7 @@ $('songlesson').onchange=()=>{
 // slow-motion slider therefore share one clock with the chosen example.
 window.redrawStudy=()=>paintNow(true);
 window.studyCount=(number,j,fraction,back=false)=>{
- if(page!=='music'||mix.active()||jam.active())return;
+ if(page!=='music'||mix.active()||jam.active()||game.active())return;
  if(drill){stopIt(true);resetDrill(null)}
  $('songlesson').value=number;
  $('songlesson').onchange();
@@ -2779,7 +2781,7 @@ $('songSeek').oninput=e=>{dragging=true;drawWave();set('elapsed',fmt(full*e.targ
 $('songSeek').onchange=e=>{dragging=false;seekTo(full*e.target.value/10000)};
 $('songSeek').onpointercancel=()=>{dragging=false};
 document.addEventListener('keydown',e=>{
- if(jam.active()||page!=='music'||e.code!=='Space'||e.target!==document.body||document.querySelector('dialog[open]'))return;
+ if(game.active()||jam.active()||page!=='music'||e.code!=='Space'||e.target!==document.body||document.querySelector('dialog[open]'))return;
  e.preventDefault();
  if(mix.active()){mix.toggle();return}
  const demo=!drill&&(preview||(inFocus()&&!running&&!waiting&&!cursor));
@@ -2803,6 +2805,7 @@ $('scheme').onclick=()=>{
  try{localStorage.setItem(profileKey+'compasso-scheme',isLight?'light':'dark')}catch{}
 };
 const mix=createDanceSession({
+ playForPoints:settings=>game.open('mix',settings),
  options:()=>({
    number:num,pace:stretch,track:playingTrack(),video:false,voice:nn(),basic:basicBlock,
    at:atBeat,beat:beatAt,tempo:($('syncTag').classList.contains('estimate')?'≈ ':'')+prettyBpm(tempo()),
@@ -2824,6 +2827,25 @@ const jam=createStepJam({
  },
  restore(){lastPulse='';redraw(true)}
 });
+const game=createDancePlay({
+ cast,focus:setPracticeFocus,inFocus,drawPair,decodeDrill,
+ moves:()=>mix.makeMoves(method.filter(m=>DanceMix.eligible(m.n,true))),
+ setup(){
+   if(jam.active())jam.exit();
+   stopIt(true);videoReview.stop();
+   const list=source===2?[...records,imported]:records;
+   const selected=source===2?records.length:source===0?trackIndex:0;
+   const songs=list.map((item,i)=>{
+     const local=item===playingTrack(),step=60/item.bpm;
+     const offset=local?atBeat(0):item.offset||0;
+     return {title:item.title,bpm:item.bpm,offset,
+       at:local?b=>atBeat(b)-offset:b=>b*step,beat:local?t=>beatAt(t+offset):t=>t/step,
+       load:local?()=>loadTrack(item):()=>decodeLocal(item.data)}
+   });
+   return {songs,selected,voice:nn(),pace:stretch}
+ },
+ restore(){lastPulse='';redraw(true)}
+});
 function refreshMotion(allow){
  press('smoothDance',allow);
  set('smoothDance',allow?'Smooth steps ✓':'Smooth steps');
@@ -2832,7 +2854,7 @@ function refreshMotion(allow){
 }
 $('smoothDance').onclick=()=>refreshMotion(stillSteps());
 safe.addEventListener('change',()=>refreshMotion(false));
-return {study,exitFocus(){if(jam.active())jam.exit();else mix.exitView()},baseStep:()=>basicBlock,takeSettings:()=>({index:source===0?trackIndex:0,stretch}),open,stop:()=>stopIt(true),review:()=>spec,number:()=>num,part:()=>route};
+return {study,play:mode=>game.open(mode),exitFocus(){if(game.active())game.exit();else if(jam.active())jam.exit();else mix.exitView()},baseStep:()=>basicBlock,takeSettings:()=>({index:source===0?trackIndex:0,stretch}),open,stop:()=>stopIt(true),review:()=>spec,number:()=>num,part:()=>route};
 })();
 
 
@@ -4880,4 +4902,6 @@ const sharedDrill=/^[123]$/.exec(new URLSearchParams(location.search).get('rhyth
 const firstLesson=sharedDrill?Number(sharedDrill[0]):lastLesson();
 loadUnit(firstLesson===1?book.lesson:firstLesson);
 openMusic(firstLesson);
-if(sharedDrill)$('drillOpen').click();
+const playMode=new URLSearchParams(location.search).get('play');
+if(['mix','freestyle'].includes(playMode))rhythmRoom.play(playMode);
+else if(sharedDrill)$('drillOpen').click();

@@ -1,0 +1,99 @@
+/* Rhythm game shares Practice's stage, controls and theme. */
+#music[data-match]>:not(#matchBar,#studioUnit),
+#music[data-match] #studioUnit>:not(.musicstage,#matchHUD,#geometryStudy),
+#music[data-match] :is(#castOpen,#stageExpand,#showMap,#chooseStudy),
+#music[data-match]:not([data-match=play]) :is(.songLeft,#geometryStudy,.sceneBar,#quickGeometry,.stageNote),
+#music[data-match=check] #pairStage,
+#music[data-match=play][data-game=freestyle] :is(#pairStage,.songLeft,#geometryStudy) { display:none; }
+#music[data-match] [hidden] { display:none!important; }
+#scoreMix { grid-column:2; min-height:44px; }
+.playModes { display:grid; grid-template-columns:auto 1fr 1fr; gap:3px; border:1px solid var(--rule); background:var(--bg); border-radius:13px; padding:3px; }
+.playModes button { font-size:15px; font-weight:600; padding:7px 12px; min-height:41px; border:1px solid transparent; background:transparent; color:var(--soft); white-space:nowrap; }
+.playModes button[aria-pressed=true] { color:var(--me); background:var(--wash); border-color:var(--rule); opacity:1; cursor:default; }
+#matchBar,#matchStats,.matchOptions,#matchPads { display:flex; align-items:center; gap:12px; }
+#matchBar { margin-bottom:10px; min-height:44px; }
+#matchBar button,#matchCue { font-size:15px; padding:6px 14px; min-height:44px; }
+#matchStats { margin-left:auto; color:var(--soft); gap:24px; font-size:16px; font-variant-numeric:tabular-nums; }
+#matchStats b { color:var(--me); font:680 clamp(23px,2.4vw,34px)/1 var(--display); }
+#matchStats #matchStreak { color:var(--them); }
+#music[data-match] #studioUnit .musicstage { grid-template-columns:minmax(0,1.17fr) minmax(375px,.83fr); --view-height:clamp(530px,calc(100svh - 90px),920px); }
+#music[data-match]:not([data-match=play]) #pairStage { height:auto; min-height:var(--view-height); align-self:stretch; border:0; }
+#music[data-match] #dance3d { top:0; height:100%; }
+#music[data-match] :is(#matchSetup,#matchResults,#matchCheck) { display:grid; align-items:center; background:var(--deck); }
+#music[data-match] .jamInner { width:min(100%,530px); gap:14px; padding:clamp(18px,2.4vw,40px); }
+#music[data-match] .jamInner h1 { font-size:clamp(32px,3.1vw,54px); line-height:1.06; outline:none; }
+#music[data-match] .jamInner small { font-size:14px; line-height:1.4; color:var(--soft); }
+#music[data-match] .jamInner>button { min-height:46px; }
+.matchFields,#playMoves { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.matchFields label { display:grid; color:var(--soft); font-size:14px; font-weight:550; gap:4px; }
+.matchFields label:first-child,#matchCoach { grid-column:1/-1; }
+.matchFields select { width:100%; min-height:43px; font-size:16px; padding:6px 9px; background-color:var(--mat); color:var(--ink); }
+#matchRepertoire { margin:0; border-block:1px solid var(--rule); padding:0; }
+#matchRepertoire summary { font-size:16px; padding:12px 0; color:var(--me); cursor:pointer; }
+#playMoves { gap:0 12px; }
+#matchRepertoire label { display:flex; align-items:center; gap:7px; min-height:43px; font-size:15px; cursor:pointer; }
+#matchRepertoire input { flex:none; width:18px; height:18px; margin:0; accent-color:var(--me); }
+.matchOptions { margin:8px 0 12px; justify-content:space-between; }
+.matchOptions button { font-size:14px; }
+#matchError:empty,#matchTracking:empty { display:none; }
+#music #matchError { color:var(--them); font-size:15px; }
+#matchMirror { background:#080f1b; min-width:0; min-height:var(--view-height); position:relative; isolation:isolate; }
+#matchVideo,#matchTrace { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+#matchVideo { transform:scaleX(-1); }
+#matchTracking { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); border-radius:9px; font-size:15px; color:white; background:#0b1220d9; padding:7px 10px; max-width:96%; width:max-content; text-align:center; }
+#music[data-match=play] #studioUnit .musicstage { --view-height:clamp(250px,calc(100svh - 344px),860px); grid-template-columns:minmax(0,.75fr) minmax(0,1.05fr) minmax(0,1fr); }
+#music[data-match=play][data-pad=true] #studioUnit .musicstage { grid-template-columns:40% 60%; }
+#music[data-match=play][data-game=freestyle] #studioUnit .musicstage { --view-height:clamp(240px,calc(100svh - 215px),950px); grid-template-columns:1fr; }
+#matchHUD { background:var(--deck); padding:0 clamp(12px,2vw,30px) 12px; font-variant-numeric:tabular-nums; }
+#matchProgress { display:block; width:100%; border:0; height:4px; appearance:none; accent-color:var(--me); background:var(--rule); }
+#matchProgress::-webkit-progress-bar { background:var(--rule); }
+#matchProgress::-webkit-progress-value { background:var(--me); }
+#matchReadout { display:flex; align-items:center; gap:12px; padding:14px 0 8px; }
+#matchReadout>div { flex:1; display:grid; min-width:0; gap:4px; }
+#matchReadout b { font:650 clamp(19px,2vw,31px)/1.08 var(--display); letter-spacing:-.028em; text-wrap:balance; }
+#matchReadout small { color:var(--soft); font-size:15px; }
+#matchReadout .calling :is(b,small) { color:var(--them); }
+#matchReward { text-align:right; }
+#matchFeedback { transform-origin:right; }
+.earned #matchFeedback,#matchReport>b { color:var(--me); }
+#matchRiver { width:100%; display:block; height:63px; }
+#matchHelp { text-align:center; font-size:14px; margin-top:7px; }
+#matchPads { justify-content:center; gap:6px; margin:6px auto; }
+#matchPads button { flex:1; max-width:90px; touch-action:manipulation; padding:4px; min-height:50px; font:620 26px sans-serif; }
+#matchPads button:active { color:var(--bg); background:var(--me); }
+#matchReport { display:grid; gap:10px; }
+#matchReport p { font-size:16px; }
+#matchReport b:not(:first-child) { border-top:1px solid var(--rule); padding-top:14px; margin-top:6px; }
+@media(max-width:830px){
+ #scoreMix { grid-column:auto; }
+ #music[data-match]:not([data-match=play]) #studioUnit .musicstage { grid-template-columns:1fr; --view-height:clamp(155px,25svh,268px); }
+ #music[data-match]:not([data-match=play]) #studioUnit #dance3d { top:0; height:100%; }
+ #music[data-match=check] #studioUnit .musicstage { --view-height:46svh; }
+ #music[data-match] .jamInner { padding:16px; gap:11px; }
+ #music[data-match] .jamInner h1 { font-size:31px; }
+ .playModes button { padding-inline:7px; font-size:14px; }
+ #music[data-match=play] #matchTitle,#matchTime { display:none; }
+ #matchBar { gap:6px; margin-bottom:5px; }
+ #matchBar button,#matchCue { padding:6px 9px; font-size:14px; }
+ #matchStats { margin:auto; gap:12px; font-size:13px; }
+ #matchStats b { display:block; font-size:21px; }
+ #music[data-match=play]:not([data-game=freestyle]) #studioUnit .musicstage { --view-height:clamp(205px,calc(100svh - 401px),480px); grid-template-columns:40% 60%; }
+ #music[data-match=play][data-pad=false]:not([data-game=freestyle]) #studioUnit .musicstage { grid-template-rows:1fr 1fr; --view-height:clamp(310px,calc(100svh - 414px),510px); }
+ #music[data-match=play][data-pad=false][data-game=mix] #pairStage { grid-row:1/3; grid-column:2; }
+ #music[data-match=play][data-pad=false][data-game=mix] :is(#matchMirror,.songLeft) { height:calc(var(--view-height) / 2); min-height:0; }
+ #music[data-match=play][data-game=mix] #matchTracking { font-size:12px; padding:3px; bottom:3px; }
+ #music[data-match] .floorKey { gap:4px; font-size:11px; }
+ #music[data-match] .floorKey :is(#leadHeading,#followHeading),#music[data-match] .songLeft label { display:none; }
+ #matchReadout { flex-wrap:wrap; gap:5px; align-items:flex-start; padding-top:9px; }
+ #matchReadout>div { flex:1 1 28%; }
+ #matchReadout small,#matchHelp { font-size:12px; }
+ #matchReadout b { font-size:17px; }
+ #matchCue { flex:1 0 100%; min-height:39px; }
+ #matchHUD { padding:0 10px 9px; }
+}
+@media(max-width:365px){
+ #matchStats { gap:6px; }
+ #matchBar button { padding-inline:6px; }
+ #music[data-match] .jamInner { padding:12px; }
+ .playModes button { font-size:13px; }
+}

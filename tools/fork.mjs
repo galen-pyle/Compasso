@@ -25,6 +25,7 @@ const entry=git(['show',sha+':public/dance/studio.js']).toString();
 const cues=[...files.keys()].filter(name=>/^cues\/[\w-]+\.(wav|mp3)$/.test(name)&&entry.includes(name));
 assert(cues.length>=600,'Review cue packaging');
 const allowed=[
+ 'dance-play.css','dance-calls.js','dance-score.js','dance-observer.js','dance-play.js',
  'studio.js','studio.html','studio.css','fitness.css','flow.js','mix.js','session.js','cast.js',
  'stage.js','THREE-LICENSE.txt','rhythm-drill.js','foundation.js','jam.css','jam.js','jam-camera.js','jam-tracker.js','jam-game.js',
  'jam-feedback.js','jam-study.js','motion-catalog.js','library.js','library.css',

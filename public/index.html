@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b1220">
 <link rel="icon" href="compasso.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="fitness.css"><link rel="stylesheet" href="jam.css"><link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="fitness.css"><link rel="stylesheet" href="jam.css"><link rel="stylesheet" href="library.css"><link rel="stylesheet" href="dance-play.css">
 </head>
 <body>
 <header>
@@ -669,6 +669,12 @@
   </div>
   <button id="pauseJam" hidden>Pause</button>
  </div>
+ <div id="matchBar" hidden>
+  <button id="matchExit" aria-label="Exit rhythm game">‹ Exit</button>
+  <b id="matchTitle">Rhythm game</b>
+  <div id="matchStats" hidden><span><b id="matchScore">0</b> pts</span><span><b id="matchStreak">0</b> streak</span><span id="matchTime"></span></div>
+  <button id="matchPause" hidden>Pause</button><button id="matchFinish" hidden>Finish</button>
+ </div>
  <div id="studioUnit">
   <div class="musicstage">
    <div class="songLeft">
@@ -731,8 +737,56 @@
     <canvas id="jamOverlay" aria-hidden="true"></canvas>
     <span id="jamLens"></span>
    </section>
+   <section id="matchMirror" hidden aria-label="Your mirrored dance">
+    <video id="matchVideo" muted playsinline></video>
+    <canvas id="matchTrace" aria-hidden="true"></canvas>
+    <span id="matchTracking"></span>
+   </section>
+   <section id="matchSetup" hidden aria-labelledby="matchHeading">
+    <div class="jamInner">
+     <div class="playModes" role="group" aria-label="Game mode">
+      <button id="openSteps">Steps</button><button id="pickMix">Called mix</button><button id="pickFree">Freestyle</button>
+     </div>
+     <h1 id="matchHeading" tabindex="-1"></h1>
+     <p id="matchHow"></p>
+     <div class="matchFields">
+      <label>Music<select id="matchSong"></select></label>
+      <label>Dancers<select id="matchRole"><option value="lead">Lead</option><option value="follow">Follow</option><option value="both">Both · 2 people</option></select></label>
+      <label>Step pace<select id="matchPace"><option value="1">Full time</option><option value="2">Half time</option></select></label>
+      <label id="matchCoach">Spoken cues<select id="matchVoice"><option value="mix">Bella · English + Portuguese names</option><option value="br">Dora · Português</option><option value="none">Visual only</option></select></label>
+     </div>
+     <details id="matchRepertoire">
+      <summary id="matchTotal"></summary><div id="playMoves"></div>
+      <div class="matchOptions"><button id="matchAll">Select all</button><label><input type="checkbox" id="matchBasic" checked> Basic first</label></div>
+     </details>
+     <small id="matchPrivacy"></small>
+     <p id="matchError" role="alert"></p>
+     <button id="matchCamera" class="primary">Check camera</button>
+     <button id="matchTap">Play with taps or keys</button>
+    </div>
+   </section>
+   <section id="matchCheck" hidden>
+    <div class="jamInner">
+     <div class="jamKicker">Camera check · Mirrored</div>
+     <h1 id="matchReady" tabindex="-1">Find your frame</h1>
+     <p id="matchPosition"></p>
+     <button id="matchStart" class="primary" disabled>Start dancing</button>
+     <button id="matchBack">Back to setup</button>
+    </div>
+   </section>
+   <section id="matchResults" hidden>
+    <div class="jamInner">
+     <div class="jamKicker" id="matchKind"></div>
+     <h1 tabindex="-1" id="matchRank"></h1>
+     <div id="matchReport"></div>
+     <button class="primary" id="matchAgain">Play again</button>
+    </div>
+   </section>
    <section id="jamSetup" hidden aria-labelledby="jamTitle">
     <div class="jamInner">
+     <div class="playModes" role="group" aria-label="Game mode">
+      <button aria-pressed="true" disabled>Steps</button><button id="openCalled">Called mix</button><button id="openFree">Freestyle</button>
+     </div>
      <div class="jamKicker">Zouk · 24 steps</div>
      <h1 id="jamTitle">Side, close, mark</h1>
      <p>Copy the dancer from behind. Land as each arrow fills. For a circle, lift and land in place.</p>
@@ -771,6 +825,20 @@
     </div>
    </section>
   </div>
+  <section id="matchHUD" hidden aria-label="Live dance score">
+   <progress id="matchProgress" value="0" max="1" aria-label="Song progress"></progress>
+   <div id="matchReadout">
+    <div><small id="matchPhase"></small><b id="matchCurrent"></b></div>
+    <div id="matchUpcoming"><small id="matchCount"></small><b id="matchNext"></b></div>
+    <div id="matchReward"><b id="matchFeedback"></b><small id="matchHint"></small></div>
+    <button id="matchCue">Cue again</button>
+   </div>
+   <canvas id="matchRiver" role="img" aria-label="Upcoming steps. Follow your foot letter and travel direction as each symbol reaches the ring."></canvas>
+   <div id="matchPads" hidden>
+    <button data-dir="left" aria-label="Left">←</button><button data-dir="forward" aria-label="Forward">↑</button><button data-dir="place" aria-label="In place, Space">◎</button><button data-dir="back" aria-label="Back">↓</button><button data-dir="right" aria-label="Right">→</button><button data-dir="turn" aria-label="Turn, T">↻</button>
+   </div>
+   <div id="matchHelp" class="small"></div>
+  </section>
   <section id="geometryStudy" aria-label="Geometry of the 3D models" hidden>
    <div id="studyModes" class="segment" role="group" aria-label="What to study">
     <button data-measure="weight" aria-pressed="true">Weight</button>
@@ -1278,6 +1346,7 @@
     <p id="mixAdvice" class="small"></p>
     <button id="restoreMoves" aria-controls="repertoire" hidden>Use saved moves</button>
     <p id="mixError" role="alert"></p>
+    <button id="scoreMix">Play for points</button>
     <button id="startMix" class="primary">Start mix</button>
   </div>
  </dialog>
@@ -1997,6 +2066,6 @@ For files under tasks/cc/text/language_detector/custom_ops/utils/utf/
  */
 </div></details>
 </footer>
-<script src="flow.js"></script><script src="rhythm-drill.js"></script><script src="foundation.js"></script><script src="cast.js"></script><script src="mix.js"></script><script src="session.js"></script><script src="jam-game.js"></script><script src="jam-camera.js"></script><script src="jam-tracker.js"></script><script src="jam-feedback.js"></script><script src="jam-study.js"></script><script src="jam.js"></script><script src="motion-catalog.js"></script><script src="library.js"></script><script src="studio.js"></script><script defer src="stage.js"></script>
+<script src="flow.js"></script><script src="rhythm-drill.js"></script><script src="foundation.js"></script><script src="cast.js"></script><script src="mix.js"></script><script src="session.js"></script><script src="jam-game.js"></script><script src="jam-camera.js"></script><script src="jam-tracker.js"></script><script src="jam-feedback.js"></script><script src="jam-study.js"></script><script src="jam.js"></script><script src="motion-catalog.js"></script><script src="library.js"></script><script src="dance-observer.js"></script><script src="dance-score.js"></script><script src="dance-calls.js"></script><script src="dance-play.js"></script><script src="studio.js"></script><script defer src="stage.js"></script>
 </body>
 </html>
