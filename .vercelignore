@@ -1,0 +1,14 @@
+.git/
+.github/
+tools/edition.mjs
+tools/fork.mjs
+tools/preview.mjs
+branding/
+tests/
+node_modules/
+artifacts/
+.work-*/
+README.md
+*.zip
+*.sqlite*
+.env*

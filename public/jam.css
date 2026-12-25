@@ -1,0 +1,258 @@
+/* A single entry on Practice. The round reuses its stage and type scale. */
+#music #playJam { display:flex; gap:0; min-height:44px; align-items:center; padding:6px 13px; color:var(--me); white-space:nowrap; }
+#playJam span { margin-right:.25em; }
+#playJam svg { margin-right:6px; }
+@media(max-width:1030px) {
+ #music #playJam { padding-inline:9px; font-size:14px; }
+ #music #arrange button { padding-inline:8px; }
+ #music #demoMove { padding-inline:10px; font-size:14px; }
+ #music #songlesson { min-width:0; }
+ #music .lessonchoice { min-width:0; }
+}
+@media(max-width:760px) {
+ #music .mxbar { grid-template-columns:minmax(0,1fr) auto auto auto; }
+ #music #playJam { grid-area:1/3; }
+ #music #focusPractice { grid-area:1/4; padding-inline:7px; }
+ #music #arrange { grid-column:2/5; }
+ #music #playJam span { display:none; }
+ #music #playJam { text-transform:capitalize; padding-inline:7px; }
+ #playJam svg { display:none; }
+}
+@media(max-width:410px) {
+ #music .mxbar { gap:4px; }
+ #music #mixMoves svg { display:none; }
+ #music #arrange button { padding-inline:4px; }
+ #music #demoMove { min-width:0; font-size:13px; padding-inline:6px; }
+ #music #songlesson { font-size:13px; padding-inline:6px; }
+}
+#music[data-jam]>:not(#jamTop,#studioUnit),
+#music[data-jam] #studioUnit>:not(.musicstage,#jamRound,#jamCheck),
+#music[data-jam] .musicstage :is(.sceneBar,.stageNote,.songLeft) { display:none; }
+#jamTop,#jamMetrics,.jamGuide,.jamChecks label,.jamActions,#jamCheck,#jamReview,#jamPads { display:flex; gap:12px; align-items:center; }
+#jamTop { min-height:46px; margin-bottom:10px; }
+#jamTop b,#jamMetrics { font-variant-numeric:tabular-nums; }
+#jamMetrics { margin-left:auto; gap:24px; }
+#jamMetrics span { display:flex; align-items:baseline; gap:6px; color:var(--soft); font-size:15px; }
+#jamMetrics b { font:650 clamp(22px,2.3vw,32px)/1 var(--display); color:var(--me); font-variant-numeric:tabular-nums; }
+#jamMetrics span+span b,#jamMetrics.bonus #jamScore { color:var(--them); }
+@media(prefers-reduced-motion:no-preference) {
+ #jamMetrics.bonus b { animation:jamBonus .42s ease-out; }
+ @keyframes jamBonus { 40% { transform:translateY(-3px) scale(1.12); } }
+}
+#jamTop button { min-height:44px; padding:6px 14px; }
+#pauseJam { margin-left:12px; }
+#music[data-jam] #studioUnit { background:var(--panel); }
+#music[data-jam] #studioUnit .musicstage {
+ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);
+ --jam-height:clamp(470px,calc(100svh - 92px),950px);
+}
+#music[data-jam] #pairStage { grid-area:1/1; height:auto; min-height:var(--jam-height); overflow:hidden; }
+#music[data-jam] #studioUnit #dance3d { top:0; width:100%; height:100%; }
+#music[data-jam] #pairStage .fallback { text-align:center; padding:16px; }
+#music[data-jam] :is(#jamSetup,#jamResults) { display:grid; align-content:center; background:var(--deck); }
+.jamInner { width:min(100%,480px); margin:auto; display:grid; align-content:center; gap:18px; padding:clamp(20px,3.3vw,48px); }
+.jamInner h1 { margin:0; font:660 clamp(30px,3.7vw,56px)/1 var(--display); letter-spacing:-.046em; text-wrap:balance; }
+.jamInner p,#jamCheck p { margin:0; color:var(--soft); font-size:clamp(15px,1.3vw,18px); line-height:1.42; }
+.jamKicker { font-size:16px; font-weight:650; color:var(--me); }
+#jamTitle { max-width:12em; }
+.jamGuide button { flex:1; display:flex; gap:8px; padding:5px; justify-content:center; align-items:center; font-size:15px; white-space:nowrap; min-height:50px; }
+.jamGuide button[aria-pressed="true"] { background:var(--wash); color:var(--me); border-color:var(--me); }
+.jamGuide button img { border-radius:50%; }
+.jamChecks label { cursor:pointer; min-height:42px; font-size:16px; gap:9px; }
+.jamChecks label input { width:19px; height:19px; flex:none; margin:0; }
+#jamTrack { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.jamInner>* { min-width:0; }
+#jamPrivacy,#jamTake small { display:block; color:var(--soft); font-size:14px; line-height:1.42; }
+#jamError:empty,#jamRace:empty { display:none; }
+#jamError { color:var(--them); font-size:15px; }
+#jamCamera,#jamTap,.jamActions button { min-height:48px; font-size:16px; }
+#jamTap { margin-top:-8px; }
+#music:is([data-jam=check],[data-jam=play],[data-jam=paused],[data-jam=replay]) #studioUnit .musicstage {
+ --jam-height:clamp(230px,calc(100svh - 223px),900px); grid-template-columns:1fr 1fr;
+}
+#music[data-jam] #studioUnit:has(#jamMirror[hidden]):has(#jamRound:not([hidden])) .musicstage {
+ --jam-height:clamp(216px,calc(100svh - 310px),840px); grid-template-columns:1fr;
+}
+#music[data-jam=replay] #studioUnit .musicstage { --jam-height:clamp(220px,calc(100svh - 275px),900px); }
+#jamMirror { position:relative; min-width:0; background:#070e18; border-left:1px solid var(--rule); overflow:hidden; }
+#jamMirror video,#jamOverlay { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+#jamMirror video { transform:scaleX(-1); }
+#jamLens { position:absolute; left:12px; top:12px; padding:4px 9px; border-radius:7px; font-size:14px; background:#0b1220d9; color:#fff; }
+#jamCheck { padding:20px; border-top:1px solid var(--rule); }
+#jamCheck>div { flex:1; }
+#jamCheck b { font-size:19px; }
+#jamCheck button { min-height:48px; }
+#jamStart:disabled { opacity:.78; }
+#jamRound { background:var(--deck); }
+.jamCue { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:16px; padding:16px 22px; border-top:1px solid var(--rule); }
+.jamCue>div:not(#jamRail) { display:grid; gap:5px; }
+#jamCall { text-align:right; }
+#jamPhrase,#jamHint { color:var(--soft); font-size:15px; line-height:1.35; }
+#jamNow,#jamAward { font:650 clamp(22px,2.3vw,38px)/1.1 var(--display); letter-spacing:-.025em; }
+#jamAward.earned,#jamScore,#jamBest { color:var(--me); }
+#jamRail { --size:clamp(60px,6.3vw,92px); display:flex; align-items:center; gap:9px; }
+#jamRail>span {
+ position:relative; display:grid; align-content:center; justify-items:center; border-radius:14px; height:var(--size); width:var(--size);
+ background:var(--panel); line-height:1; color:var(--soft); overflow:hidden;
+}
+#jamRail b,#jamPads b { font:600 calc(var(--size,64px)*.58)/1 system-ui,sans-serif; }
+#jamRail small { color:inherit; font-size:14px; font-weight:650; }
+#jamRail>span:first-child { color:var(--me); border:2px solid var(--me); background:var(--wash); }
+#jamRail>span:first-child::after { content:''; position:absolute; left:0; bottom:0; height:4px; width:var(--fill); background:currentColor; }
+#jamRail.land>span:first-child { color:var(--active); background:var(--me); }
+#jamPads { margin:auto; max-width:650px; justify-content:center; padding:0 12px 18px; }
+#jamPads button { display:flex; flex:1; min-height:62px; padding:6px; touch-action:manipulation; user-select:none; align-items:center; justify-content:center; gap:10px; }
+#jamPads button.wanted { border-color:var(--me); color:var(--me); }
+#jamPads button:active { background:var(--me); color:var(--active); }
+#jamProgress { display:block; width:100%; height:4px; border:0; background:var(--mat); appearance:none; }
+#jamProgress::-webkit-progress-bar { background:var(--mat); }
+#jamProgress::-webkit-progress-value { background:var(--me); }
+.jamActions { flex-wrap:wrap; }
+.jamActions>* { flex:1; white-space:nowrap; font-weight:600; font-size:15px; }
+#jamSave { display:inline-grid; min-height:44px; align-items:center; text-align:center; color:var(--me); }
+#jamTake small { margin-top:9px; }
+#jamResults #jamAdvice { color:var(--ink); }
+.jamStats { display:grid; gap:4px; font-weight:600; font-size:18px; }
+#jamReview { padding:0 14px 12px; justify-content:center; }
+#jamSeek { min-width:30px; flex:auto; height:32px; }
+#jamSlow[aria-pressed=true] { color:var(--me); border-color:var(--me); }
+@media(max-width:900px) {
+ .jamInner { gap:12px; padding:20px; }
+ .jamGuide { gap:6px; }
+ .jamGuide button { font-size:14px; }
+ .jamGuide button img { width:30px; height:30px; }
+ .jamCue { gap:10px; padding:14px; }
+ #jamRail { gap:5px; }
+ #jamPhrase,#jamHint { font-size:14px; }
+}
+@media(max-width:700px) {
+ #jamTop,#jamMetrics,#jamCheck,#jamPads,#jamReview { gap:6px; }
+ #jamTop { margin-bottom:7px; }
+ #jamTop button,#jamCheck button,#jamReview button { padding-inline:10px; font-size:14px; }
+ #jamTop b { font-size:15px; }
+ #jamTop #jamMetrics { gap:12px; }
+ #jamMetrics span { font-size:12px; display:grid; gap:1px; text-align:center; }
+ #jamMetrics span b { font-size:18px; }
+ #pauseJam { margin:0; }
+ #music[data-jam] #studioUnit .musicstage { grid-template-columns:1fr; --jam-height:clamp(156px,calc(100svh - 551px),360px); }
+ .jamInner { gap:12px; padding:16px; }
+ .jamInner h1 { font-size:30px; }
+ .jamInner p { font-size:14px; }
+ #jamPrivacy,#jamTake small { font-size:13px; }
+ .jamChecks label { font-size:15px; min-height:38px; }
+ .jamGuide button { font-size:13px; gap:4px; }
+ #jamCamera,#jamTap { min-height:44px; }
+ #jamTap { margin-top:-4px; }
+ #music:is([data-jam=check],[data-jam=play],[data-jam=paused],[data-jam=replay]) #studioUnit .musicstage {
+  --jam-height:clamp(152px,calc((100svh - 293px)/2),345px); grid-template-columns:1fr; grid-template-rows:auto var(--jam-height);
+ }
+ #music[data-jam] #studioUnit:has(#jamMirror[hidden]):has(#jamRound:not([hidden])) .musicstage { --jam-height:clamp(208px,calc(100svh - 352px),680px); grid-template-rows:auto; }
+ #jamCheck { display:grid; grid-template-columns:auto 1fr; padding:12px; }
+ #jamCheck>div { grid-column:1/-1; }
+ #jamCheck b { font-size:16px; }
+ #jamCheck p { font-size:14px; }
+ .jamCue { grid-template-columns:1fr 1fr; gap:9px; padding:12px; min-height:154px; }
+ #jamRail { grid-area:1/1/2/-1; justify-content:center; --size:clamp(53px,16vw,75px); }
+ #jamNow,#jamAward { font-size:19px; }
+ #jamHint,#jamPhrase { font-size:12px; }
+ #jamPads b { font-size:26px; }
+ #jamPads button { gap:4px; font-size:14px; min-height:52px; }
+ #jamPads { padding-bottom:12px; }
+ #jamLens { font-size:12px; left:6px; top:6px; }
+ #jamReview { padding-inline:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ #jamRail>span:first-child::after { display:none; }
+}
+
+/* Keep the guide and the mirrored video together when moving from play to review. */
+#jamZoom,#jamLegend { position:absolute; z-index:1; color:#f1f5f9; background:#0b1220e6; }
+#jamZoom { top:12px; left:12px; padding:6px 13px; border:1px solid #536482; min-height:42px; font-size:14px; }
+#jamZoom[aria-pressed=true] { color:#66e5c0; border-color:#66e5c0; }
+#jamLegend { top:12px; right:12px; display:grid; gap:3px; padding:6px 10px; border-radius:9px; font:600 13px/1.2 var(--body); }
+#jamLegend span:first-child { color:#66e5c0; }
+#jamLegend span+span { color:#ffb666; }
+#pairStage.failed :is(#jamZoom,#jamLegend) { display:none; }
+#jamCheck>div { display:grid; gap:3px; }
+#jamWarmLabel { font-weight:650; color:var(--me); }
+#jamReadiness { line-height:1.2; font-size:clamp(18px,1.85vw,26px); }
+#music[data-jam=check] #studioUnit .musicstage { --jam-height:clamp(227px,calc(100svh - 238px),900px); }
+#jamResults .jamInner { padding:clamp(18px,2.2vw,32px); gap:13px; width:min(100%,560px); }
+#jamResults #jamRank { font-size:clamp(33px,3.1vw,45px); }
+#jamResults .jamStats { gap:0; font-size:16px; }
+#jamResults #jamRace,#jamResults #jamAdvice { font-size:15px; line-height:1.42; }
+#jamMap,#jamMarkers { display:grid; gap:6px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+#jamMap button { display:grid; gap:9px; min-height:57px; padding:8px; align-content:center; justify-content:stretch; background:var(--mat); }
+#jamMap b { display:flex; gap:2px; align-items:center; justify-content:space-between; font-size:14px; }
+#jamMap small { color:var(--soft); font-size:12px; }
+#jamMap b small { font-variant-numeric:tabular-nums; }
+#jamMap .star small { color:var(--them); }
+#jamExport { display:inline-flex; align-items:center; min-height:40px; color:var(--me); }
+#jamMap button>span { display:flex; gap:3px; }
+#jamMap i { height:7px; border-radius:2px; flex:1; background:var(--soft); }
+#jamMap [data-grade=perfect] { background:var(--me); }
+#jamMap [data-grade=near] { background:var(--them); }
+#jamMap [data-grade=miss] { background:transparent; border:1px solid var(--soft); }
+#jamMap [data-grade=blind] { opacity:.25; }
+#jamMap button[aria-pressed=true],#jamMarkers button[aria-current] { background:var(--wash); border-color:var(--me); color:var(--me); }
+#jamCoach { display:grid; align-content:start; gap:6px; }
+#jamCoach b { font-size:17px; }
+#jamLoop { margin-top:6px; min-height:46px; }
+#jamResults #jamQuality { color:var(--soft); margin:0; padding:0; font-size:14px; }
+#jamQuality summary { cursor:pointer; padding:4px 0; }
+#jamReport { margin-top:5px; line-height:1.38; }
+#jamResults #jamTake small { margin-top:6px; font-size:13px; }
+#jamResults .jamActions { gap:8px; }
+#jamResults #jamTake .jamActions>* { font-size:14px; min-height:44px; padding:6px; }
+#jamSix { display:grid; grid-template-columns:minmax(326px,.95fr) 1fr; align-items:center; gap:24px; padding:14px 20px; }
+#jamSix>div+div { display:grid; gap:4px; }
+#jamFinding { color:var(--me); font-size:18px; }
+#jamTip { font-size:15px; }
+#jamMarkers { grid-template-columns:repeat(6,minmax(0,1fr)); }
+#jamMarkers button { display:grid; gap:3px; padding:4px; justify-items:center; min-height:65px; background:var(--mat); }
+#jamMarkers strong { font:600 26px/1 system-ui,sans-serif; }
+#jamMarkers small { color:inherit; font-weight:600; }
+#jamMarkers button[data-grade=near]:not([aria-current]) small,#jamMarkers button[data-grade=miss]:not([aria-current]) small { color:var(--them); }
+#music[data-six] .jamCue { display:none; }
+#music[data-jam=replay][data-six] #studioUnit .musicstage { --jam-height:clamp(216px,calc(100svh - 253px),880px); }
+#music[data-jam=replay][data-six] #studioUnit:has(#jamMirror[hidden]) .musicstage { --jam-height:clamp(216px,calc(100svh - 253px),880px); grid-template-columns:1fr; grid-template-rows:auto; }
+@media(max-width:900px) {
+ #jamMap { gap:5px; }
+ #jamMap button { padding:5px; }
+ #jamMap b { font-size:13px; }
+ #jamMap button>span { gap:2px; }
+ #jamSix { gap:12px; padding-inline:12px; }
+ #jamMarkers { gap:4px; }
+ #jamTip { font-size:14px; }
+}
+@media(max-width:700px) {
+ #jamZoom,#jamLegend { top:7px; }
+ #jamZoom { left:7px; font-size:13px; padding:5px 9px; min-height:38px; }
+ #jamLegend { right:7px; font-size:11px; }
+ #music[data-jam=check] #studioUnit .musicstage { --jam-height:clamp(152px,calc((100svh - 270px)/2),340px); }
+ #music[data-jam=results] #studioUnit .musicstage { --jam-height:clamp(160px,calc(100svh - 636px),260px); }
+ #jamCheck #jamReadiness { font-size:17px; }
+ #jamWarmLabel { font-size:14px; }
+ #jamResults .jamInner { gap:9px; padding:12px; }
+ #jamResults #jamRank { font-size:29px; }
+ #jamResults .jamStats { font-size:14px; }
+ #jamResults #jamRace,#jamResults #jamAdvice { font-size:14px; }
+ #jamResults #jamQuality summary { font-size:13px; }
+ #jamResults .jamActions button { padding:6px 10px; font-size:14px; min-height:44px; }
+ #music[data-jam=replay][data-six] #studioUnit .musicstage { --jam-height:clamp(130px,calc((100svh - 288px)/2),350px); }
+ #music[data-jam=replay][data-six] #studioUnit:has(#jamMirror[hidden]) .musicstage { --jam-height:clamp(170px,calc(100svh - 288px),640px); }
+ #jamSix { grid-template-columns:1fr; gap:9px; padding:10px; }
+ #jamSix>div+div { gap:2px; min-height:61px; }
+ #jamMarkers button { min-height:53px; gap:1px; }
+ #jamMarkers strong { font-size:22px; }
+ #jamMarkers small { font-size:12px; }
+ #jamFinding { font-size:15px; }
+ #jamTip { line-height:1.35; font-size:14px; }
+}
+@media(max-width:375px) {
+ #jamMap b { display:grid; justify-items:center; justify-content:center; font-size:13px; }
+ #jamMap button { gap:5px; }
+ #jamMap small { font-size:11px; }
+ #jamMarkers small { font-size:11px; }
+ #jamResults #jamTake .jamActions>* { font-size:13px; }
+}

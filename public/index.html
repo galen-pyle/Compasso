@@ -1,0 +1,1867 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Compasso · Brazilian Zouk · 18 lessons</title>
+<meta name="description" content="Practice Brazilian Zouk with interactive 3D dancers, a footwork map and a rhythm game.">
+<meta name="application-name" content="Compasso">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="compasso.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="fitness.css"><link rel="stylesheet" href="jam.css"><link rel="stylesheet" href="library.css">
+</head>
+<body>
+<header>
+ <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Compasso<span class="brandInfo">Brazilian Zouk <b>·</b> <span id="roleName">Lead</span></span></div>
+ <nav aria-label="Training">
+   <button data-section="music" aria-current="page">Practice</button>
+   <button data-section="studio">Lessons</button>
+   <button data-section="coachRoom">Coach</button>
+   <button data-section="plan">Progress</button>
+ </nav>
+ <button class="icon" id="scheme" aria-label="Switch color theme" title="Switch color theme"><svg aria-hidden="true"
+  class="lucide lucide-sun"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg>
+<svg aria-hidden="true"
+  class="lucide lucide-moon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+</svg>
+</button>
+</header>
+
+<main>
+ <div class="subnav" id="lessonNav" hidden>
+  <button data-nav="practice">Basic</button>
+  <button data-nav="studio">Step by step</button>
+  <button data-nav="names">Names</button>
+ </div>
+ <div class="subnav" id="progressNav" hidden>
+  <button data-nav="plan">Path</button><button data-nav="log">Log</button>
+ </div>
+<section id="joins" aria-label="Practice transitions" hidden>
+ <div class="subnav"><button data-nav="music">Back to practice</button><b>Transitions</b></div>
+ <div class="between joinTop">
+  <select id="joinSet" aria-label="Transition drill">
+   <option value="0">1 · Back to basic</option>
+   <option value="1">2 · Open the lane</option>
+   <option value="2">3 · Surprise exit</option>
+   <option value="3">Reset · Find the beat</option>
+  </select>
+  <div class="row">
+   <select id="joinSong" aria-label="Song for transitions"></select>
+   <div class="segment"><button id="joinHalf" aria-pressed="true">Basic ½×</button><button id="joinFull" aria-pressed="false">Dance 1×</button></div>
+  </div>
+ </div>
+ <div id="joinDeck">
+  <div class="joinStage">
+   <div class="joinMap">
+    <canvas id="joinFloor" role="img" aria-label="Lead and partner floor"></canvas>
+    <div class="floorKey num"><span class="me" id="joinLead"></span><span class="them" id="joinPartner"></span></div>
+   </div>
+   <div class="joinCard">
+    <div class="between"><b class="me" id="joinLabel"></b><span id="joinMode" class="small"></span></div>
+    <h1 id="joinAction"></h1>
+    <p id="joinWhy"></p>
+    <div id="joinCounts" aria-label="Jump to a transfer"></div>
+    <p id="joinNext" class="them"></p>
+   </div>
+  </div>
+  <div class="joinBottom">
+   <div id="joinBars" aria-label="Jump to a bar"></div>
+   <div class="joinTimeline">
+    <button class="primary" id="joinPlay"><span id="joinArrow"><svg aria-hidden="true"
+  class="lucide lucide-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polygon points="6 3 20 12 6 21 6 3" />
+</svg>
+</span><span id="joinPause" hidden><svg aria-hidden="true"
+  class="lucide lucide-pause"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="14" y="4" width="4" height="16" rx="1" />
+  <rect x="6" y="4" width="4" height="16" rx="1" />
+</svg>
+</span><span id="joinPlayText">Play</span></button>
+    <button id="joinStart" aria-label="Back to count-in" title="Back to count-in" class="icon"><svg aria-hidden="true"
+  class="lucide lucide-rotate-ccw"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</svg>
+</button>
+    <time id="joinNow">0:00</time>
+    <input type="range" id="joinScrub" min="0" max="1" step=".005" value="0" aria-label="Round position">
+    <time id="joinEnd"></time>
+    <button id="joinFresh" aria-label="Draw a new surprise exit" hidden><svg aria-hidden="true"
+  class="lucide lucide-shuffle"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m18 14 4 4-4 4" />
+  <path d="m18 2 4 4-4 4" />
+  <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" />
+  <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
+  <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
+</svg>
+ New draw</button>
+    <button id="joinRecover">Find the beat</button>
+   </div>
+  </div>
+ </div>
+ <div class="between joinTools">
+  <select id="joinLang" aria-label="Voice for transitions"><option value="mix">Bella + Portuguese names</option><option value="br">Dora · Português</option><option value="en">Bella · English</option><option value="none">Music only</option></select>
+  <span class="small" id="joinStatus" role="status"></span>
+  <button id="joinReflect" class="txtlink">Reflect on this round</button>
+ </div>
+ <details>
+  <summary>Check the entries, exits and free feet</summary>
+  <p id="joinWarning"></p>
+  <p>Start face to face. Stand on your right, with your partner on their left. You step left first and they step right. After six weight changes, your left and their right are free again. The arrows show chest direction, with 0° up the screen.</p>
+  <div id="joinGuide"></div>
+  <p>These are solo practice arrangements. Confirm both exits with your teacher before dancing them with a partner. If either person needs more time, pause together. Use Find the beat to start a new round in place.</p>
+  <p class="small">Each round uses eight beats to prepare and four bars to dance. Basic ½× takes twice as many music beats per step. The recording keeps its original tempo. Set both volumes in Music. In Surprise exit, the next move appears on count 3 of bar two.</p>
+ </details>
+</section>
+
+<section id="coachRoom" hidden>
+ <div class="between coBar">
+  <div class="row"><select id="coLesson" aria-label="Lesson to record"></select><select id="coPart" aria-label="Choose a route" hidden></select></div>
+  <div class="row"><select id="coMusic" aria-label="Music for recording"></select><div class="segment" id="coSpeed"><button id="coHalf" aria-pressed="true">Basic ½×</button><button id="coFull" aria-pressed="false">Dance 1×</button></div></div>
+ </div>
+ <div id="coBody">
+  <div id="fgStrip" hidden><strong id="fgText" role="status"></strong><button id="fgArm">Start when ready</button></div>
+  <div class="coStage">
+   <div class="coScreen" id="coScreen">
+    <div id="coSetup">
+     <h1>Film one phrase</h1>
+     <p>Face the camera alone. Follow the eight-beat count-in, review your steps, then compare a second take.</p>
+     <div class="row"><button class="primary" id="coEnable"><svg aria-hidden="true"
+  class="lucide lucide-video"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+  <rect x="2" y="6" width="14" height="12" rx="2" />
+</svg>
+ Open camera</button><button id="coImport"><svg aria-hidden="true"
+  class="lucide lucide-folder-open"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+</svg>
+ Import clip</button><input type="file" id="coFile" accept="video/*,.mp4,.mov,.webm,.m4v" hidden></div>
+     <div class="coPrivacy"><svg aria-hidden="true"
+  class="lucide lucide-shield-check"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+ <span>Analysis runs here. No upload or microphone.</span></div>
+     <button id="fgHelp">Camera calibration <svg aria-hidden="true"
+  class="lucide lucide-arrow-up-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg>
+</button>
+    </div>
+    <div id="coCapture" hidden>
+     <video id="coLive" aria-label="Mirrored camera preview" muted playsinline autoplay></video>
+     <video id="coFilm" aria-label="Your recording" playsinline preload="auto"></video>
+     <canvas id="coPose" aria-hidden="true"></canvas>
+     <div id="coFlag" hidden></div>
+    </div>
+   </div>
+   <div class="coExample">
+    <div class="between"><span class="me" id="coModel"></span><span id="coPace" class="small num"></span></div>
+    <canvas id="coFloor" role="img" aria-label="Reference steps for both dancers"></canvas>
+    <div class="between small"><span class="me" id="coLead"></span><span class="them" id="coPartner"></span></div>
+    <h2 id="coTitle"></h2>
+    <p id="coHint"></p>
+   </div>
+  </div>
+  <div class="coBottom">
+   <div id="coCounts" aria-label="Inspect each reference count"></div>
+   <div class="row coControls">
+    <button id="coRehearse"><svg aria-hidden="true"
+  class="lucide lucide-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polygon points="6 3 20 12 6 21 6 3" />
+</svg>
+ Rehearse</button>
+    <button id="coRecord" hidden class="primary"><svg aria-hidden="true"
+  class="lucide lucide-circle-dot"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <circle cx="12" cy="12" r="1" />
+</svg>
+ Record phrase</button>
+    <button hidden id="coStop"><svg aria-hidden="true"
+  class="lucide lucide-square"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+</svg>
+ Cancel take</button>
+    <button id="coFeedbackJump" hidden>Feedback</button>
+    <button id="coPlay" hidden><svg aria-hidden="true"
+  class="lucide lucide-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polygon points="6 3 20 12 6 21 6 3" />
+</svg>
+ Replay</button>
+    <button id="coCancel" hidden>Cancel analysis</button>
+   </div>
+  </div>
+ </div>
+ <div id="coClip" hidden>
+  <div class="coTimeline">
+   <time id="coPos">0:00</time><input type="range" id="coSeek" aria-label="Video position" value="0" min="0" max="1" step=".005"><time id="coLength">0:00</time>
+   <select id="coRate" aria-label="Review speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>Normal</option></select>
+  </div>
+  <div class="between coReviewActions">
+   <div class="row">
+    <label><input type="checkbox" id="coOverlay" checked> Pose overlay</label>
+    <label id="coMirLab" hidden><input type="checkbox" id="coMirrored"> Mirrored source</label>
+    <a id="coDownload" hidden download>Save video</a>
+   </div>
+   <button id="coAgain" class="txtlink"><svg aria-hidden="true"
+  class="lucide lucide-trash-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 6h18" />
+  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+  <line x1="10" x2="10" y1="11" y2="17" />
+  <line x1="14" x2="14" y1="11" y2="17" />
+</svg>
+ Discard take</button>
+  </div>
+  <details id="coAlign">
+   <summary id="coAlignLabel">First beat and tempo</summary>
+   <p class="small">Pause on the first musical count of this phrase. If you align to your own foot instead, timing will be relative to that step. Use the recorded pulse before applying Basic or Dance. For a mirrored file, select Mirrored source before analysis.</p>
+   <div class="row">
+    <label class="small">Pulse <input type="number" min="36" max="160" step="0.1" id="coBpm"> BPM</label>
+    <button id="coAnchor">Set first count here</button>
+    <button id="coMinus" aria-label="Shift first count 0.05 seconds earlier">−0.05 s</button><button id="coPlus" aria-label="Shift first count 0.05 seconds later">+0.05 s</button>
+    <span id="coStart" class="num"></span>
+   </div>
+  </details>
+  <div class="row"><button id="coAnalyze" class="primary"><svg aria-hidden="true"
+  class="lucide lucide-scan-line"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+  <path d="M7 12h10" />
+</svg>
+ Analyze phrase</button><button id="coMarkNow" hidden>Mark stops</button></div>
+ </div>
+ <div class="between coMessage">
+  <span role="status" id="coStatus"></span><button class="txtlink" id="coClose" hidden>Turn camera off</button>
+ </div>
+ <progress id="coProgress" hidden max="100" value="0" aria-label="Video analysis"></progress>
+ <div id="coResult" hidden>
+  <div class="between"><h2 id="coVerdict"></h2><div class="row"><button id="prCo">Add class feedback</button><button id="coSave"><svg aria-hidden="true"
+  class="lucide lucide-notebook-pen"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" />
+  <path d="M2 6h4" />
+  <path d="M2 10h4" />
+  <path d="M2 14h4" />
+  <path d="M2 18h4" />
+  <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" />
+</svg>
+ Save solo notes</button></div></div>
+  <div id="coFeedback"></div>
+  <div class="coMetrics" id="coMetrics"></div>
+  <h3>Review each count</h3>
+  <p class="small" id="coExplain"></p>
+  <div id="coRows"></div>
+  <p id="coLimits" class="small"></p>
+ </div>
+ <div id="paKept" hidden>
+  <div>
+   <strong id="paCaption"></strong>
+   <p id="paReminder"></p>
+   <p id="paNext" class="small"></p>
+  </div>
+  <div class="row">
+   <button id="paRestore" hidden>Use A’s settings</button>
+   <label id="paQuietLabel"><input type="checkbox" id="paQuiet" checked> Quieter retake</label>
+   <a id="paSave" download>Save A</a>
+   <button id="paDrop" class="txtlink">Discard A</button>
+  </div>
+ </div>
+ <button hidden id="paShortcut">Retake</button>
+ <div id="paBox" hidden>
+  <div id="paHeader">
+   <div>
+    <h2 id="paHeading">One change, then repeat</h2>
+    <p id="paFocus" class="me"></p>
+    <p id="paAdvice"></p>
+   </div>
+   <div class="row">
+    <button id="paSlow" aria-controls="paDrill" aria-expanded="false">Slow drill</button>
+    <button id="paPin" class="primary">Keep as take A</button>
+   </div>
+  </div>
+  <p id="paPrompt" class="small"></p>
+  <div id="paDrill" hidden>
+   <canvas id="paFloor" role="img" aria-label="Slow model for the focus count"></canvas>
+   <div>
+    <p class="small" id="paRange"></p>
+    <h3 id="paStep"></h3>
+    <p id="paModel"></p>
+    <button id="paEnd">End drill</button>
+   </div>
+  </div>
+  <label id="paConfirm" hidden><input id="paSame" type="checkbox"> I used the same front camera position and framing for both takes.</label>
+  <div id="paReview" hidden>
+   <h3 id="paChange"></h3>
+   <p id="paWhy" class="small"></p>
+   <div id="paBoard">
+    <div class="paGrid">
+     <div>
+      <div class="paPicture"><video playsinline preload="auto" id="paMovieA" aria-label="Original take A"></video><canvas id="paPoseA" aria-hidden="true"></canvas><b>A · First</b></div>
+      <div class="paReading"><span id="paShoeA"></span><span id="paChestA"></span></div>
+     </div>
+     <div>
+      <div class="paPicture"><video playsinline muted preload="auto" id="paMovieB" aria-label="Retake B"></video><canvas id="paPoseB" aria-hidden="true"></canvas><b>B · Retake</b></div>
+      <div class="paReading"><span id="paShoeB"></span><span id="paChestB"></span></div>
+     </div>
+    </div>
+    <div id="paTransport">
+     <div class="between"><b id="paTarget"></b><label><input type="checkbox" id="paOverlay" checked> Pose overlays</label></div>
+     <div id="paCounts" aria-label="Jump both videos to the same count"></div>
+     <div id="paTools">
+      <button id="paPlay" class="primary">Play both</button>
+      <select id="paRate" aria-label="Paired replay speed"><option value="0.25">¼ speed</option><option value="0.5" selected>½ speed</option><option value="1">Normal</option></select>
+      <input id="paSeek" type="range" min="0" step="0.001" value="0" aria-label="Position in both takes">
+      <button id="paFind">Focus count</button>
+     </div>
+    </div>
+   </div>
+   <p id="paState" class="small" role="status"></p>
+   <p class="small">The videos share the musical counts. Audio comes from A. Each arrow shows the shoulder estimate just after the indicated count, relative to the starting pose. A dash means the view was unclear.</p>
+   <div class="row" id="paManage"><button id="paRetry">Discard B and try again</button><button id="paViewB">Review B with the model</button></div>
+  </div>
+ </div>
+
+<div id="plWithhold" class="between" hidden><b>Feedback hidden while you mark the video</b><button id="plReveal">Show coaching</button></div>
+<details id="plLab">
+ <summary>Camera calibration <span id="plProgress" class="small"></span></summary>
+ <div class="plBody">
+  <div class="between">
+   <h2>How well do the estimates match?</h2>
+   <div class="segment row" aria-label="Whose labels to review">
+    <button id="plSelf" aria-pressed="true">My labels</button>
+    <button id="plTeacher" aria-pressed="false">Teacher labels</button>
+   </div>
+  </div>
+  <p id="plIntro"></p>
+  <div class="plCall between" id="plQueue"><span id="plNext"></span><button id="plPrepare">Set up next take</button></div>
+  <details>
+   <summary>How to collect 12 takes</summary>
+   <p>Choose a fixed front view and use the same camera and speakers throughout. For each of the first three figures, make two distinct recordings at Basic ½× and two at Dance 1×. Start each pair with both shoes fully visible. Keep still facing the lens for the first second.</p>
+   <p>Test difficult footage too. Across the second takes, include a cropped frame, dim light, a hidden shoe and a second person. Use existing consented footage for these checks. Keep live dance practice solo, well lit and clear of obstacles. Never film someone without permission.</p>
+   <p>Mark the visible stops in the video before reading the model’s numbers. If you can’t see a stop, record that uncertainty. A teacher can mark the same clip independently. Select Show coaching, then Save video if you want to mark the take again with your teacher. Keep the original filename and file intact. Import clip can restore that recording’s lesson, pace and beat grid. Delete video files yourself by the agreed date.</p>
+  </details>
+  <label id="coMarkFirst"><input type="checkbox" id="plBlind"> Mark the six counts before seeing feedback</label>
+  <div id="plEditor" hidden>
+   <div class="between"><h3 id="plTake"></h3><span class="small" id="plDone"></span></div>
+   <div class="plSplit">
+    <div class="plMedia">
+     <video id="plMovie" playsinline muted preload="metadata" aria-label="Muted clip for marking shoe stops"></video>
+     <div class="row"><input id="plSeek" type="range" min="0" max="1" step=".001" value="0" aria-label="Find a visible stop"><time class="num" id="plTime">0.000 s</time></div>
+     <div class="plKeys"><button id="plBack" aria-label="Back 40 milliseconds">−40 ms</button><button id="plPlay">Play ¼×</button><button id="plFwd" aria-label="Forward 40 milliseconds">+40 ms</button></div>
+    </div>
+    <div>
+     <div id="plSteps" aria-label="Select a count to mark"></div>
+     <p id="plStep" class="small"></p>
+     <p><b>Which shoe stopped?</b> The clip opens just before the count. Use ¼× and ±40 ms to find the first still frame. Mark the dancer’s own side.</p>
+     <div class="plKeys" id="plShoes">
+      <button data-pl="L">Left</button><button data-pl="R">Right</button><button data-pl="N" title="No visible stop, including a weight change in place">No stop</button><button data-pl="U">Unsure</button>
+     </div>
+     <div class="between"><b>Where did the chest face?</b><button id="plChestTime" class="txtlink">View chest frame</button></div>
+     <p class="small">Compare this moment just after the count with the opening pose. Within about 15° of it, use Center.</p>
+     <div class="plKeys" id="plChest">
+      <button data-pl="L">Left</button><button data-pl="F">Center</button><button data-pl="R">Right</button><button data-pl="U">Unsure</button>
+     </div>
+     <div class="between"><button class="txtlink" id="plClearStep">Clear count</button><button id="plNextStep">Next count →</button></div>
+    </div>
+   </div>
+   <div class="plFields">
+    <label>Clip condition<select id="plCondition">
+     <option value="clear">Clear view</option><option value="crop">Cropped frame</option><option value="dim">Dim light</option><option value="shoe">Hidden shoe</option><option value="people">Second person</option>
+    </select></label>
+    <label>Delete labels on<input id="plExpiry" type="date" required></label>
+    <div class="small" id="plExpiryHelp">Expired labels are erased here on that date or the next time you open the app. Delete any exported copies separately.</div>
+   </div>
+   <label class="plConsent"><input type="checkbox" id="plYes"><span id="plConsent"></span></label>
+   <div class="row"><button id="plSave" class="primary">Save labels</button><button id="plReset" class="txtlink">Reset marks</button><span class="small" id="plSaveHelp"></span></div>
+  </div>
+  <p id="plMessage" role="status"></p>
+  <div id="plReview">
+   <div class="between"><h3 id="plReviewName">Camera agreement</h3><span id="plTotal" class="small"></span></div>
+   <div id="plReport"></div>
+   <p id="plGate"></p>
+   <p id="plGaps" class="small"></p>
+   <details id="plHow">
+    <summary>How to read these checks</summary>
+    <p>Coverage counts camera detections among human-marked stops. A missing detection is a miss. Shoe agreement compares the sides of those detections. Timing is the median absolute difference from the marked video times, including wrong-side detections. The signed offset tells you if the camera runs early or late.</p>
+    <p>Chest agreement compares shoulder direction with the marked direction relative to the opening pose. Unsure counts are listed separately. Marking No stop lets you find extra camera detections. A rejected clip still contributes misses if a person could see a landing.</p>
+    <p>The proposed pilot needs two teacher-labeled clips at each pace per figure, including a clear clip and readable stops in every pair. It also needs four difficult conditions. Targets are at least 70% coverage, 90% shoe agreement and a median difference under 100 ms. See individual misses even if the group meets those targets. Labels measure disagreement. They do not change future coaching.</p>
+   </details>
+   <details id="plArchive">
+    <summary id="plArchiveTitle">Saved takes</summary>
+    <div id="plList"></div>
+   </details>
+  </div>
+  <div class="plFiles">
+   <p class="small">Only labels, recording settings, model readings, deletion dates and a short clip identifier for duplicates are saved in this browser. Video and names stay out of the calibration file. Export both sets only with permission.</p>
+   <div class="row">
+    <button id="plExport">Export labels</button><button id="plImport">Import labels</button><input id="plFile" type="file" accept=".json,application/json" hidden>
+    <button id="plErase" class="txtlink">Erase all labels</button>
+   </div>
+   <p role="status" id="plStorage"></p>
+   <p role="status" id="plFilesMessage"></p>
+  </div>
+ </div>
+</details>
+
+ <div class="between coHelp"><h3>Before you record</h3><button id="coStudy" class="txtlink">Study this lesson <svg aria-hidden="true"
+  class="lucide lucide-book-open"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 7v14" />
+  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+</svg>
+</button></div>
+ <div class="coGuide">
+  <p><b>Set the frame</b> Place a fixed camera near hip height in good light. Leave floor below both shoes. Select Start when ready to wait for a clear frame before the count-in. Use speakers to reduce audio delay.</p>
+  <p><b>Start square</b> Face the lens during the count-in. Keep still for the first four beats, then prepare to land on the cue. Move as if your partner were in front of you. Mark unfamiliar figures solo.</p>
+  <p><b>Review one change</b> Use the count strip to compare your clip with the floor. Repeat one correction. Ask Ashé or a partner about clarity and connection.</p>
+ </div>
+ <details><summary>What the camera can measure</summary>
+  <p>Coach uses the three practice instrumentals for recording. If you selected your own audio, Coach switches to Maré Mansa.</p>
+  <p>The app estimates motion from a single view using <a href="https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener">MediaPipe Pose Landmarker</a>. Visible foot stops approximate landings. The shoulder line estimates the chest angle relative to your opening position. Angles and timing are approximate, especially with turns, loose clothing, occlusion and Bluetooth audio delay.</p>
+  <p>Weight transfer, grip, pressure, partner comfort and readiness for advanced partnered work need a teacher or partner. A blank measurement means the camera lacked enough evidence. Use a front view and ordinary speakers for the clearest result.</p>
+  <p>Compasso requests video only. The saved take includes the app’s own backing and count-in where supported. Discard each take to release its video and landmarks. If you keep take A, it stays in this tab until you discard A or close the tab. Saved reviews, notes and calibration labels stay in this browser. Exported copies remain on your device.</p>
+ </details>
+</section>
+
+<section id="music" hidden>
+ <div class="between mxbar">
+   <div class="row lessonchoice">
+    <select id="songlesson" aria-label="Music lesson"></select>
+
+   </div>
+   <button id="mixMoves" aria-label="Mix moves" aria-haspopup="dialog" aria-controls="mixSetup"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2c5 0 9 14 14 14h2m-3-3 3 3-3 3M3 19h2c2 0 3-2 5-4m4-6c2-2 3-4 5-4h2m-3-3 3 3-3 3"/></svg> Mix<span>moves</span></button>
+   <button id="playJam" aria-label="Step game" title="Play a Zouk rhythm game with your camera or taps">
+    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M9 5 3 11l6 6M15 7l6 6-6 6M3 11h7m4 2h7"/></svg>
+    <span>Step</span>game</button>
+   <button id="focusPractice" aria-pressed="false" title="Hide navigation and repeat the steps hands-free">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 16l3-3 3 3"/>
+    </svg>
+    <span id="handsFreeLabel">Hands-free</span>
+   </button>
+   <div class="stepPlayback">
+    <button id="demoMove" aria-pressed="false" title="Watch one phrase without sound">
+     <span id="demoLabel">Watch steps</span>
+    </button>
+    <button id="continuous" aria-pressed="false" title="Play the whole figure on repeat without sound">
+     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m16 2 4 4-4 4M4 11v-1a4 4 0 0 1 4-4h12m-12 8-4 4 4 4m12-11v3a4 4 0 0 1-4 4H4"/></svg>
+     Continuous
+    </button>
+    <div class="segment" id="arrange" aria-label="Footwork pace">
+     <button id="slowMx" aria-pressed="true" aria-label="½× Slow"><span>½×</span> Slow</button>
+     <button id="fastMx" aria-pressed="false" aria-label="1× Full"><span>1×</span> Full</button>
+    </div>
+   </div>
+ </div>
+ <div class="between" id="mxRoute" hidden><div id="routes" class="segment"></div><span class="small" id="routeNote"></span></div>
+ <div id="mixBar" hidden>
+  <button id="endMix">End mix</button>
+  <div class="mixPosition"><b id="mixRole"></b><span id="mixProgress" class="small num"></span></div>
+  <div class="mixTransport">
+   <button id="repeatCall" class="icon" title="Repeat this call" aria-label="Repeat this call"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.5 7"/></svg></button>
+   <button class="primary" id="pauseMix">Pause</button>
+   <button id="nextCall" class="icon" title="Next call" aria-label="Next call"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5v14l11-7zM19 5v14"/></svg></button>
+  </div>
+ </div>
+ <div id="jamTop" hidden>
+  <button id="quitJam" aria-label="Exit step game">Exit</button>
+  <b id="jamPlayer"></b>
+  <div id="jamMetrics" hidden>
+   <span><b id="jamScore" class="num">0</b> pts</span>
+   <span><b id="jamStreak" class="num">0</b> streak</span>
+  </div>
+  <button id="pauseJam" hidden>Pause</button>
+ </div>
+ <div id="studioUnit">
+  <div class="musicstage">
+   <div class="songLeft">
+    <div class="between"><div class="row small"><svg aria-hidden="true"
+  class="lucide lucide-scan"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+</svg>
+ Footwork</div><label class="small"><input id="songPaths" type="checkbox" checked> Paths</label></div>
+    <canvas id="songFloor" role="img" aria-label="Footwork for your song"></canvas>
+    <div class="floorKey num"><span class="me"><span id="leadTag">You</span> <b title="Supporting foot and chest direction" id="leadHeading"></b></span><span class="them"><span id="followTag">Partner</span> <b title="Supporting foot and chest direction" id="followHeading"></b></span></div>
+   </div>
+   <section id="pairStage" aria-label="3D dancers">
+    <div class="sceneBar">
+     <button class="castOpen" id="castOpen" aria-haspopup="dialog" aria-controls="castDialog" aria-label="Dancers and roles" title="Dancers and roles">
+      <span class="castFaces"></span><span>Dancers</span>
+     </button>
+     <button id="showMap" aria-pressed="false">Feet</button>
+     <select aria-label="3D viewing angle" id="viewAngle">
+      <option value="pair">Diagonal</option>
+      <option value="studio">Studio cam</option>
+      <option value="hips">Hip view</option>
+      <option value="followLead">Behind you</option>
+      <option value="eyes">Your eyes</option><option value="side">Side</option>
+      <option value="lead">Rear</option><option value="front">Front</option><option value="custom" hidden>Free view</option>
+     </select>
+     <button id="stageExpand" aria-label="Immersive 3D" title="Immersive 3D" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+       <path class="grow" d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>
+       <path class="shrink" d="M9 4v5H4m16 0h-5V4M9 20v-5H4m16 0h-5v5"/>
+      </svg>
+     </button>
+    </div>
+    <canvas id="dance3d" tabindex="0" role="img" aria-label="Partner demonstration. Drag or use arrow keys to rotate. Home resets the view. The hands show an example frame."></canvas>
+    <div class="stageNote">Drag to rotate</div>
+    <button id="smoothDance" aria-pressed="false" title="Allow continuous dance motion with reduced motion enabled">Smooth steps</button>
+    <button id="jamZoom" aria-pressed="false" hidden>Foot view</button>
+    <div id="jamLegend" hidden><span>○ Target</span><span>◇ Your foot</span></div>
+    <div class="fallback">3D needs WebGL 2. Follow the overhead steps or open this lesson in a browser with graphics acceleration.</div>
+   </section>
+   <section id="jamMirror" hidden aria-label="Your mirrored footwork">
+    <video muted playsinline id="jamVideo" aria-label="Local camera"></video>
+    <video muted playsinline id="jamFilm" aria-label="Your last take"></video>
+    <canvas id="jamOverlay" aria-hidden="true"></canvas>
+    <span id="jamLens"></span>
+   </section>
+   <section id="jamSetup" hidden aria-labelledby="jamTitle">
+    <div class="jamInner">
+     <div class="jamKicker">Zouk · 24 steps</div>
+     <h1 id="jamTitle">Side, close, mark</h1>
+     <p>Copy the dancer from behind. Land as each arrow fills. For a circle, lift and land in place.</p>
+     <div class="jamGuide" role="group" aria-label="Choose your guide">
+      <button id="jamLead"></button><button id="jamFollow"></button>
+     </div>
+     <div class="jamChecks">
+      <label><input type="checkbox" id="jamSong"><span id="jamTrack"></span></label>
+      <label><input type="checkbox" id="jamRecord">Record my camera for replay</label>
+     </div>
+     <div id="jamPrivacy">One dancer at a time. Video stays on this device. No microphone.</div>
+     <p id="jamError" role="alert"></p>
+     <button id="jamCamera" class="primary">Use camera</button>
+     <button id="jamTap">Play with taps or keys</button>
+    </div>
+   </section>
+   <section id="jamResults" hidden aria-labelledby="jamRank">
+    <div class="jamInner">
+     <div id="jamKind" class="jamKicker"></div>
+     <h1 id="jamRank" tabindex="-1"></h1>
+     <div class="jamStats"><span id="jamTotal"></span><span id="jamBest"></span></div>
+     <div id="jamMap" role="group" aria-label="Choose a group of six steps"></div>
+     <div id="jamCoach"><b id="jamFocus"></b><p id="jamAdvice"></p>
+      <button id="jamLoop" class="primary">Loop six steps</button>
+     </div>
+     <details id="jamQuality" hidden><summary id="jamSample"></summary><div id="jamReport"></div><a id="jamExport" download="Zouk-step-timing.csv">Save step timing (CSV)</a></details>
+     <p id="jamRace"></p>
+     <div id="jamTake" hidden>
+      <div class="jamActions"><button id="jamWatch">Full replay</button><a id="jamSave" download>Save video</a><button id="jamDelete">Delete</button></div>
+      <small>Save keeps the silent video without overlays. A new round or exit clears this take.</small>
+     </div>
+     <div class="jamActions">
+      <button id="jamAgain">Play again</button>
+      <button id="jamNext">Next player</button>
+     </div>
+    </div>
+   </section>
+  </div>
+  <div id="jamCheck" hidden>
+   <div><span id="jamWarmLabel">Camera check</span><b id="jamReadiness" role="status"></b><p id="jamDirections">Start, then step back so your shoes and shoulders fit.</p></div>
+   <button id="jamCancel">Back</button><button id="jamBypass" hidden>Skip warm-up</button><button class="primary" id="jamStart" disabled>Start round</button>
+  </div>
+  <div id="jamRound" hidden>
+   <div class="jamCue">
+    <div><span id="jamPhrase"></span><b id="jamNow"></b></div>
+    <div id="jamRail" aria-label="Upcoming steps"></div>
+    <div id="jamCall"><b id="jamAward"></b><span id="jamHint"></span></div>
+   </div>
+   <div id="jamPads" role="group" aria-label="Tap the matching direction" hidden>
+    <button data-dir="-1" aria-label="Move left"></button>
+    <button data-dir="0" aria-label="Mark in place"></button>
+    <button data-dir="1" aria-label="Move right"></button>
+   </div>
+   <div id="jamSix" hidden>
+    <div id="jamMarkers" role="group" aria-label="Pause at a landing"></div>
+    <div><b id="jamFinding"></b><span id="jamTip"></span></div>
+   </div>
+   <div id="jamReview" hidden>
+    <button id="jamPlayback">Pause</button><input type="range" id="jamSeek" min="0" max="1000" value="0" step="1" aria-label="Review your round">
+    <button id="jamSlow" aria-pressed="false">½×</button>
+    <button id="jamBack">Results</button>
+   </div>
+   <progress id="jamProgress" aria-label="Round progress" max="1" value="0"></progress>
+  </div>
+  <div class="songRight">
+   <div class="prompt">
+    <div class="between small"><span id="songSection" class="me"></span><span id="musicRound"></span></div>
+    <h1 id="songTitle"></h1>
+    <p id="songCue"></p>
+   </div>
+   <div class="countStrip">
+    <div class="between small">
+     <strong id="rhythmMath">4 beats · 6 transfers</strong>
+     <span class="num" id="rhythmFormula"></span><span id="songTempo" class="num"></span>
+    </div>
+    <div id="mpulse" class="num" role="group" aria-label="Pause at a count. Lead foot appears first."></div>
+    <div class="between small">
+     <span id="songNext"></span>
+     <button class="txtlink" id="moreBeats" hidden></button>
+    </div>
+   </div>
+    <div class="inspectMove" id="demoInspect" hidden>
+     <label for="demoSeek">Slow motion</label>
+     <input type="range" id="demoSeek" min="0" max="100" step="1" value="100" aria-label="Inspect this weight transfer">
+     <output id="demoMoment" for="demoSeek"></output>
+    </div>
+    </div>
+  <div id="flowCue" hidden>
+    <div class="flowLabel"><span id="flowStatus"></span><b id="flowName" lang="pt-BR"></b></div>
+    <span id="flowAction"></span>
+    <button id="studyLink" aria-pressed="false" title="Pause and scrub across this transition">Study transition</button>
+   </div>
+   <div id="linkStudy" hidden>
+    <span id="linkFrom"></span>
+    <input type="range" id="linkSeek" min="0" max="1000" step="1" aria-label="Scrub the transition">
+    <span id="linkTo"></span>
+   </div>
+  <div id="mixTimeline" hidden>
+   <span id="mixTrack"></span>
+   <progress id="mixMeter" value="0" max="1" aria-label="Mixed dance progress"></progress>
+   <span id="mixTime" class="num"></span>
+  </div>
+  <div class="deck">
+   <div class="now"><button id="openLibrary" aria-label="Choose a song" aria-describedby="trackName trackBy" aria-haspopup="dialog" title="Choose a song"><span id="pickSong"><span id="art"></span><span class="recordName"><b id="trackName"></b><small id="trackBy"></small></span></span><svg aria-hidden="true"
+  class="lucide lucide-list-music"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 15V6" />
+  <path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+  <path d="M12 12H3" />
+  <path d="M16 6H3" />
+  <path d="M12 18H3" />
+</svg>
+</button></div>
+   <div id="mixbuttons">
+    <button class="icon" id="backSong" title="Previous track" aria-label="Previous track"><svg aria-hidden="true"
+  class="lucide lucide-skip-back"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polygon points="19 20 9 12 19 4 19 20" />
+  <line x1="5" x2="5" y1="19" y2="5" />
+</svg>
+</button>
+    <button id="mxPlay" class="primary icon" title="Play" aria-label="Play"><svg aria-hidden="true"
+  class="lucide lucide-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polygon points="6 3 20 12 6 21 6 3" />
+</svg>
+<svg aria-hidden="true"
+  class="lucide lucide-pause"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="14" y="4" width="4" height="16" rx="1" />
+  <rect x="6" y="4" width="4" height="16" rx="1" />
+</svg>
+<svg aria-hidden="true"
+  class="lucide lucide-loader-circle"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+</svg>
+</button>
+    <button class="icon" id="forwardSong" title="Next track" aria-label="Next track"><svg aria-hidden="true"
+  class="lucide lucide-skip-forward"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <polygon points="5 4 15 12 5 20 5 4" />
+  <line x1="19" x2="19" y1="5" y2="19" />
+</svg>
+</button>
+   </div>
+   <div class="scrubber num" id="scrubber"><time id="elapsed">0:00</time>
+    <div class="wavebox"><canvas aria-hidden="true" id="waveform"></canvas><input type="range" id="songSeek" min="0" max="10000" step="1" value="0" aria-label="Song position"></div><time id="songTimer"></time>
+   </div>
+   <div class="actions">
+    <button id="songLoop" class="icon" aria-pressed="false" title="Repeat song" aria-label="Repeat song"><svg aria-hidden="true"
+  class="lucide lucide-repeat"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m17 2 4 4-4 4" />
+  <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+  <path d="m7 22-4-4 4-4" />
+  <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+</svg>
+</button>
+    <button id="soundToggle" aria-expanded="false" aria-controls="soundSettings">Sound<svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="m2 2 20 20M9 9v3a3 3 0 0 0 5 2M10 4a3 3 0 0 1 5 1v4M5 10v2a7 7 0 0 0 12 5M19 13v-3M12 19v3"/></svg></button>
+   </div>
+  </div>
+ </div>
+ <div id="soundSettings" class="mixer" role="group" aria-label="Sound settings" hidden>
+  <label for="mxVoice">Guidance</label>
+  <div class="row voices">
+   <select id="mxVoice" aria-label="Coach language"><option value="mix">Bella + Portuguese names</option><option value="br">Dora · Português</option><option value="en">Bella · English</option><option value="none">Music only</option></select>
+   <button class="icon" id="previewVoice" title="Hear voice" aria-label="Hear voice"><svg aria-hidden="true"
+  class="lucide lucide-audio-lines"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 10v3" />
+  <path d="M6 6v11" />
+  <path d="M10 3v18" />
+  <path d="M14 8v7" />
+  <path d="M18 5v13" />
+  <path d="M22 10v3" />
+</svg>
+</button>
+  </div>
+  <div class="mixSliders">
+   <label class="small" id="tuneLevel">Music<input type="range" id="songLevel" value="38" min="0" max="100" aria-label="Music volume"></label>
+   <label class="small">Voice<input id="coachLevel" type="range" value="98" min="0" max="115" aria-label="Coach volume"></label>
+  </div>
+  <button class="icon" id="mxReset" title="Restart song" aria-label="Restart song"><svg aria-hidden="true"
+  class="lucide lucide-rotate-ccw"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+</svg>
+</button>
+ </div>
+ <p id="musicInfo" class="small" role="status"></p>
+ <div class="practiceExtras">
+  <label class="inRepertoire"><input type="checkbox" id="saveMove"> In my repertoire</label>
+  <button data-nav="joins" class="linkMoves">Transitions</button>
+  <span class="precision" id="syncTag"></span>
+ </div>
+ <details id="goalPanel">
+ <summary>Practice goal <span class="small" id="goalLabel"></span></summary>
+ <div class="between songchallenge"><div class="row"><select id="musicLevel" aria-label="Practice difficulty"><option value="0">Foundation</option><option value="1">Variation</option><option value="2">Advanced</option></select><b id="challengeTitle"></b></div><div class="row"><button id="prMusic" class="txtlink">Review round</button><button class="txtlink" id="lessonNote">Class note <svg aria-hidden="true"
+  class="lucide lucide-arrow-up-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg>
+</button></div></div>
+ <p id="challengeBody"></p>
+ </details>
+ <details id="motionLibrary" hidden>
+  <summary>Motion library <span class="small" id="motionName"></span></summary>
+  <div class="motionContent">
+   <div>
+    <strong id="motionCoverage"></strong>
+    <p id="motionNote"></p>
+    <p class="small">Single-camera video gives an estimate of depth and timing. The models exaggerate hip movement for clarity. Use a comfortable range.</p>
+   </div>
+   <div>
+    <ul id="motionSources" aria-label="Recordings for this lesson"></ul>
+    <details id="motionBrowse">
+     <summary>All recordings <span class="small" id="motionCount"></span></summary>
+     <ul id="motionRecordings" aria-label="All recordings"></ul>
+    </details>
+   </div>
+  </div>
+ </details>
+ <details id="mixHelp"><summary>Reading the floor and the beat</summary>
+ <p>Check In my repertoire to add moves to Mix moves. Lead and Follow put your foot first. Both shows the lead in mint and the follow in amber. After the opening count, keep moving. The next Portuguese name comes before the change. Follow the chest arrow in 3D and choose Study transition to slow the change down.</p>
+ <p>Use the expand icon beside the camera angle for immersive 3D. Choose Dancers to set your role and models. Behind you follows your role. Your eyes looks toward your partner. Both uses the lead’s camera. Feet shows the overhead map. You can switch back at any time.</p>
+ <p>In Hip view, compare the colored waist line with the dashed level line. Watch the hips settle as the free foot passes. Select Follow in Dancers to study the other role.</p>
+ <p>Choose Continuous to repeat the whole figure without sound. Paths shows where the free foot is headed. In 3D the dotted line ends at its next landing. Pause steps holds your place. Choose Continuous again to finish the pass. Hands-free hides the menu and loops the steps. Press Escape or choose Exit to bring back navigation. The filled shoe and the ring under a dancer show the supporting foot. The filled marks show where each dancer takes weight. A slow step lasts twice as long as a quick one.</p>
+ <p>Tap a count and move the slider to see how the chest, feet and pivot relate. The 3D models illustrate a possible frame. They cannot show pressure or how the connection feels. Ask your teacher to check the hand position for your version.</p>
+ <p>Tap the song title to change tracks. Press play to start. Sound opens voice and volume controls. In Foundation, the coach gives you four counts to prepare. Start on the next strong beat. Follow the mint feet. The filled foot carries weight, the arrow points along the chest and the dotted trail shows travel. L and R indicate the supporting foot. The compass uses the top of the screen as 0°.</p>
+ <p>Slow spreads the steps over twice as many beats. Full uses the original rhythm. Both keep the recorded music at normal speed. The wide boxes are slow steps. Each pair of narrow boxes takes the same time as one wide box. Reset your position during the marking beats between rounds.</p>
+ <p>In lesson 10, watch the right foot pass the left going back, then the left pass the right coming forward.</p>
+ <p>In Variation you’ll hear fewer prompts. Advanced gives you time to dance on your own. Follow Ashé’s guidance on partner work and practice unfamiliar turns solo. Press the space bar to play or pause when no control has focus.</p>
+ <p>Practice at a steady tempo with one of the three studio tracks, or choose My audio to estimate the beat of a song on your device. Check the timing if a song has a long intro or changes tempo.</p>
+ <p id="mapDetail"></p>
+ </details>
+ <details id="reviewPane">
+ <summary>Compare a clip manually</summary>
+ <div class="rvHead">
+  <button type="button" id="rvChoose">Choose a video</button>
+  <input id="rvFile" type="file" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
+  <button type="button" id="rvClear" hidden>Remove</button>
+  <span class="small">Your clip stays on this device. No upload or saved copy.</span>
+ </div>
+ <p class="small" id="rvNotice" role="status">Use a clip with your feet and shoulders visible. Choose the matching lesson, tempo and practice mode above.</p>
+ <div id="rvWork" hidden>
+  <div class="rvHead small rvSpec">
+   <b id="rvLesson"></b>
+   <span>Manual alignment · No motion tracking</span>
+  </div>
+  <div class="rvCompare">
+   <video id="rvVideo" playsinline controls preload="metadata" aria-label="Your practice video"></video>
+   <div class="rvModel">
+    <div id="rvCount" class="num"></div>
+    <canvas id="reviewFloor" role="img" aria-label="Matching dance floor diagram"></canvas>
+    <div class="small"><b class="me">You</b> / <b class="them">Partner</b> <span id="rvFeet"></span></div>
+   </div>
+  </div>
+  <div class="rvHead rvAlign">
+   <button type="button" id="rvAnchor">Set first step here</button>
+   <button type="button" id="rvEarlier" aria-label="Move first step 0.05 seconds earlier">−0.05 s</button>
+   <button type="button" id="rvLater" aria-label="Move first step 0.05 seconds later">+0.05 s</button>
+   <span id="rvStart" class="small num"></span>
+  </div>
+  <div class="rvScrubbing">
+   <label for="rvScrub" class="small">One phrase</label>
+   <input id="rvScrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Scrub through one phrase">
+   <span id="rvElapsed" class="small num"></span>
+  </div>
+  <div class="rvHead">
+   <button type="button" id="rvPlay" class="primary">▶ Play phrase</button>
+   <select id="rvSpeed" aria-label="Recording playback speed">
+    <option value="0.5">½ speed</option>
+    <option value="1" selected>Normal</option>
+   </select>
+   <span class="small" id="rvHint"></span>
+  </div>
+ </div>
+</details>
+
+ <dialog id="castDialog" aria-labelledby="castTitle">
+  <div class="between">
+   <h2 id="castTitle">Dancers and roles</h2>
+   <button class="icon" id="closeCast" aria-label="Close dancers"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div class="roleGroup"><b>Practice as</b><div class="roleChoice segment" role="group" aria-label="Practice as"></div></div>
+  <div id="castRows"></div>
+  <p class="small" id="castNote"></p>
+  <button id="castDone" class="primary">Done</button>
+ </dialog>
+ <dialog id="mixSetup" aria-labelledby="mixTitle">
+  <div class="between">
+    <h2 id="mixTitle">Mix moves</h2>
+    <button id="closeMix" aria-label="Close mix setup" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
+  </div>
+  <p class="small" id="mixHelpText">Check individual moves to save them. Select all and Clear all only affect this mix.</p>
+  <div class="mixCast">
+    <div class="roleChoice segment" role="group" aria-label="Practice as"></div>
+    <button id="castInMix" class="castOpen" aria-label="Choose dancers" aria-controls="castDialog" aria-haspopup="dialog"><span class="castFaces"></span><span id="castSummary"></span></button>
+  </div>
+  <div class="mixSettings">
+    <div id="mixRoles" class="segment" role="group" aria-label="Dance with">
+      <button id="soloMix" aria-pressed="true">Solo</button>
+      <button id="partnerMix" aria-pressed="false">With partner</button>
+    </div>
+    <select id="mixPace" aria-label="Mix pace"><option value="2">½× Slow</option><option value="1">1× Full</option></select>
+    <select id="mixSound" aria-label="Mix sound">
+      <option value="voice">Coach only</option>
+      <option id="mixSong" value="song">Coach + song</option>
+      <option value="quiet">Visual only</option>
+    </select>
+  </div>
+  <div class="between mixSub">
+    <div class="mixSummary"><b id="mixListTitle">My repertoire</b><span class="me num" id="mixCount" role="status"></span></div>
+    <div class="mixActions">
+      <button id="selectAllMoves" aria-controls="repertoire">Select all</button>
+      <button id="clearAllMoves" aria-controls="repertoire">Clear all</button>
+    </div>
+  </div>
+  <div id="repertoire" role="group" aria-labelledby="mixListTitle" aria-describedby="mixHelpText"></div>
+  <div class="mixBottom">
+    <p id="mixAdvice" class="small"></p>
+    <button id="restoreMoves" aria-controls="repertoire" hidden>Use saved moves</button>
+    <p id="mixError" role="alert"></p>
+    <button id="startMix" class="primary">Start mix</button>
+  </div>
+ </dialog>
+ <dialog id="library" aria-labelledby="libTitle">
+  <div class="between"><h2 id="libTitle">Choose your music</h2><button class="icon" id="closeLibrary" aria-label="Close song list"><svg aria-hidden="true"
+  class="lucide lucide-x"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg>
+</button></div>
+  <div class="segment" id="sources"><button aria-pressed="true" id="offline">Included</button><button id="myfiles">My audio</button></div>
+  <div class="small" id="sourceNote"></div>
+  <div id="albumrow"></div><div id="outside" hidden></div>
+  <div id="localAudio" hidden>
+   <label for="tuneFile">Choose a song from this device</label><input type="file" id="tuneFile" accept="audio/*,.m4a,.wav,.mp3">
+   <p id="detectText" role="status" class="small"></p><button id="currentImport" hidden></button>
+  </div>
+ </dialog>
+</section>
+<section id="studio" hidden>
+ <div class="between picker">
+  <div class="row">
+   <select id="lessonPick" aria-label="Choose a lesson"></select>
+   <button id="prevUnit" aria-label="Previous lesson">‹</button><button id="nextUnit" aria-label="Next lesson">›</button>
+  </div>
+  <div class="row mxlinks"><span id="level" class="small"></span><button id="fromStudy" class="coGo"><svg aria-hidden="true"
+  class="lucide lucide-video"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+  <rect x="2" y="6" width="14" height="12" rx="2" />
+</svg>
+ Record</button><button id="mxStudy">Practice to music</button></div>
+ </div>
+ <div class="between stitle"><div class="row"><h1 id="stName"></h1><button class="pron" id="sayName" aria-label="Hear the Portuguese name">◖))</button></div><h2 id="subtitle"></h2></div>
+ <div class="between" id="blockRow" hidden><div id="blockPick" class="segment"></div><span id="blockHint" class="small"></span></div>
+ <div class="mat">
+  <div class="floorSide">
+   <div class="between modes"><div class="segment" id="layers"><button data-view="both" aria-pressed="true">Combined</button><button data-view="floor">Feet</button><button data-view="body">Bodies</button></div><div class="row toggles"><label class="small"><input type="checkbox" id="trails" checked> Paths</label><button id="enlarge" aria-label="Enlarge diagram" aria-pressed="false" title="Enlarge diagram">⤢</button></div></div>
+   <canvas id="map" role="img" aria-label="Floor plan for both partners"></canvas>
+   <div class="key small"><span class="me">● You</span><span class="them">● Partner</span><span id="keytext">Filled = weight &nbsp; ↑ chest</span></div>
+   <div class="inspect small"><label for="scrub">Slow motion</label><input type="range" min="0" max="100" value="0" id="scrub" aria-label="Inspect the selected transfer"><span id="moment" class="num">Ready</span></div>
+  </div>
+  <div id="scorecard">
+   <div class="between small"><span id="position"></span><span id="pulse"></span></div>
+   <div><h2 id="beatTitle"></h2><p id="instructions"></p></div>
+   <div id="pairDetails">
+   <div class="who me"><span id="myFoot"></span><div><b id="myLine"></b><small id="myAngle"></small></div></div>
+   <div class="who them"><span id="theirFoot"></span><div><b id="theirLine"></b><small id="theirAngle"></small></div></div>
+   </div>
+   <div class="row shortcuts"><button id="init">Show the lead</button><button id="hearThis">Hear cue</button></div>
+  </div>
+ </div>
+ <div class="transport">
+  <button class="primary" id="coach">▶ Walk through</button>
+  <button id="dance">♫ Dance</button>
+  <button id="backOne" aria-label="Go back one transfer">‹ Back</button>
+  <button id="forwardOne">Step ›</button>
+  <button id="toStart">Start over</button>
+  <select id="rhythm" aria-label="Music and counts"><option value="feet">Feet + music</option><option value="count">Count + music</option><option value="beat">Music only</option><option value="silent">Silent</option></select>
+  <select id="pace" aria-label="Dance tempo"><option value="40">40 BPM</option><option selected value="50">50 BPM</option><option value="60">60 BPM</option><option value="72">72 BPM</option></select>
+ </div>
+ <div id="beats"></div>
+ <div class="between small" id="cueHelp"><span><b class="me">◆</b> Lead cue &nbsp; · &nbsp; Stepping feet shown as <b class="me">you</b> / <b class="them">partner</b></span><span id="modeTip"></span></div>
+ <div id="announce" role="status" class="small"></div>
+ <div class="ladder" id="studyLadder"></div><div class="lows">
+  <div>
+   <h3>What to watch</h3><p id="goal"></p>
+   <details id="leadStudy"><summary>How to lead it, moment by moment</summary><div id="landmarks" class="row"></div><p id="leadTip" aria-live="polite"></p></details>
+   <details id="geom"><summary>Geometry and starting position</summary><p id="math"></p><p id="setup"></p>
+   <p class="small">Up the screen is 0°, right is 90°. Headings increase clockwise. The chest arrow and shoulder bar can turn independently of the shoes. A filled shoe supports you. An outline is free. The circled letter marks your starting support, then the foot that takes each step. The curved arrow with a number tracks net turn of the feet since the start or opening. The straight arrow shows current chest direction.</p>
+   <p class="small">Select a count and drag Slow motion back and forth to see the order of events. Use Show the lead to jump between diamonds. Angles, spacing and the timing within each transfer are illustrations. Follow Ashé’s version in class.</p>
+   <p id="citations"></p></details>
+   <details id="why"><summary id="promptQ"></summary><p id="solution"></p></details>
+  </div>
+  <div><h3>On the floor</h3><p id="drill"></p><label class="pass"><input type="checkbox" id="passbox"><span><b>In my repertoire</b> · <span id="passText"></span></span></label>
+    <button class="logLink" id="prLessonLink">Review entry &amp; exit</button><button class="logLink" id="openLog">Add a class note</button></div>
+ </div>
+ <div class="safeNote small" id="limit"></div>
+ <div class="between" id="unitFooter"><button id="openTerm">Hear related terms</button><button id="continueUnit">Next lesson</button></div>
+</section>
+<section id="log" hidden>
+ <div class="between leadline"><h1>Your practice log</h1><span class="muted" id="statusCount"></span></div>
+ <p>Use one row per lesson. Mark a check when you can repeat the drill comfortably. Keep Ashé’s corrections here for next time.</p>
+<details id="practica">
+ <summary><span>Partner &amp; teacher review</span><small id="prTotal"></small></summary>
+ <div class="prRow between">
+  <div class="row">
+   <select aria-label="Figure to review" id="prLesson"></select>
+   <select aria-label="Route to review" id="prPart"></select>
+  </div>
+  <button class="txtlink" id="prStudy">Study the figure <svg aria-hidden="true"
+  class="lucide lucide-arrow-up-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M7 7h10v10" />
+  <path d="M7 17 17 7" />
+</svg>
+</button>
+ </div>
+ <div class="prIntro">
+  <div>
+   <h2>From class to your next round</h2>
+   <p>Ask first. Write down only what your partner wants you to keep. Skip either question when you practice alone. The camera is off here.</p>
+  </div>
+  <div id="prSolo" hidden><label><input id="prAttach" type="checkbox"> Include solo estimates</label><p class="small" id="prSoloText"></p></div>
+ </div>
+ <div class="prFields">
+  <label>Could your partner feel the invitation before the turn?
+   <select id="prInvite"><option value="">No answer</option><option value="clear">Yes, before the turn</option><option value="late">Only after the turn started</option><option value="unclear">The direction was unclear</option></select>
+  </label>
+  <label>Was there room to take a smaller step or stop?
+   <select id="prSpace"><option value="">No answer</option><option value="yes">Yes, enough room</option><option value="tight">They wanted more space</option><option value="stop">They wanted to stop</option></select>
+  </label>
+  <label>How steady did the music feel?
+   <select id="prPulse"><option value="">Still checking</option><option value="steady">Steady through the exit</option><option value="drift">I lost the quick steps</option><option value="reset">I had to find the beat again</option></select>
+  </label>
+  <label>How did the movement feel to you?
+   <select id="prEase"><option value="">Still checking</option><option value="easy">Balanced and comfortable</option><option value="unsure">Unsure of the entry or exit</option><option value="stop">Uncomfortable</option></select>
+  </label>
+ </div>
+ <details id="prDiagrams">
+  <summary>Compare the entry and exit with your teacher</summary>
+  <div class="between prHead"><p id="prVariant"></p><span class="small">Mint · Lead &nbsp; Amber · Partner</span></div>
+  <div class="prFields">
+   <div><h3>Entry</h3><canvas id="prFirst" role="img" aria-label="Both dancers before the first step"></canvas><p id="prInPose"></p><p id="prInCue" class="small"></p>
+    <label>Teacher’s entry check<select id="prIn"><option value="">Awaiting review</option><option value="same">Matches this version</option><option value="change">My teacher uses a variation</option><option value="hold">Work on this in class</option></select></label>
+   </div>
+   <div><h3>Exit</h3><canvas id="prLast" role="img" aria-label="Both dancers after the last step"></canvas><p id="prOutPose"></p><p id="prOutCue" class="small"></p>
+    <label>Teacher’s exit check<select id="prOut"><option value="">Awaiting review</option><option value="same">Matches this version</option><option value="change">My teacher uses a variation</option><option value="hold">Work on this in class</option></select></label>
+   </div>
+  </div>
+  <label>What name or variation does your school use?<input id="prName" maxlength="110" placeholder="Enter the term or a difference in the route"></label>
+  <p class="small">This records the version you learned. The illustrated steps continue to show Compasso’s version.</p>
+ </details>
+ <label>One correction from class<textarea rows="2" id="prNote" maxlength="420" placeholder="What did your teacher suggest changing, and on which count?"></textarea></label>
+ <div class="prNext"><div class="between"><h3>Your next practice</h3><span id="prContext" class="small"></span></div><ol id="prPlan"></ol></div>
+ <div class="between prControls">
+  <div class="row"><button class="primary" id="prSave">Save review</button><button id="prNew">Clear form</button></div>
+  <div class="small" id="prStatus" role="status"></div>
+ </div>
+ <p class="small">Save keeps these replies and notes in your local log and its exported copies. A saved review has no video. Class placement stays with your instructor.</p>
+ <h3 class="prHeading">Advanced class checks</h3>
+ <p class="small">Select a figure to review its diagrams. Save both checks in one review. Ask about each new variation.</p>
+ <div id="prChecks"></div>
+ <div id="prHistory"></div>
+</details>
+
+ <h2 class="head">Lesson notes</h2>
+ <p class="small">Checked moves appear in your repertoire under Practice → Mix moves.</p>
+ <div id="ledger"></div>
+ <div id="saveText" class="small" role="status"></div>
+ <p class="small">Your log stays in this browser. Use Save a copy to move your notes and repertoire to another device. On a shared device, use separate browser profiles.</p>
+ <div class="row" id="exports"><button id="export">Save a copy</button><button id="import">Load saved notes</button><input type="file" id="inputNotes" accept=".json,application/json" hidden></div>
+ <details><summary>How to use this between lessons</summary>
+ <p>Try a ten-minute session. Watch the spoken walkthrough and stop at each diamond for two minutes. Spend four minutes marking the feet solo. Dance the rhythm for three minutes. Use the final minute to record your question and one correction.</p>
+ <p>After class, save a copy of the log. Bring it to our next conversation with a short solo clip or a description of your trouble spot. Include other people in a clip only with their permission to record and share it.</p>
+ <p>Progress is your own record. Instructor feedback determines when to try partnered versions and more advanced material.</p></details>
+</section>
+<section id="practice" hidden><div class="between leadline"><span class="small">Lesson 1 · Foundations</span><div class="row mxlinks"><button id="fromBasic" class="coGo"><svg aria-hidden="true"
+  class="lucide lucide-video"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+  <rect x="2" y="6" width="14" height="12" rx="2" />
+</svg>
+ Record</button><button id="mxBasic">Practice to music</button><button id="advanceFromOne">Lesson 2 · Viradinha ›</button></div></div>
+<div class="between leadline"><h1>The basic step</h1><label class="inRepertoire"><input type="checkbox" id="basicInMix"> In my repertoire</label><div class="segment"><button id="guided" aria-pressed="true">Guided lesson</button><button id="repeat" aria-pressed="false">Practice loop</button></div></div>
+<p class="small">This counting drill collects the feet. In Practice, watch the second foot pass the first in the traveling basic.</p>
+<div class="stage">
+<canvas id="floor" role="img" aria-label="Overhead view. Your left and right feet point up. The filled shoe shows the foot receiving weight."></canvas>
+<div class="panel">
+<div class="between small"><span id="phase">01 &nbsp; Listen first</span><span id="speed">60 BPM</span></div>
+<div><span class="word" id="cue">Start on your right</span></div>
+<p id="hint"></p>
+<div class="meter num" id="meter" aria-label="Duration of each weight change"><i id="pointer"></i></div>
+<div class="between small"><span id="next"></span><span id="feel">Slow · quick · quick</span></div>
+</div></div>
+<div class="player">
+<button id="toggle" class="primary">▶ Play</button>
+<input id="progress" aria-label="Lesson position" type="range" min="0" max="196" step=".02" value="0">
+<output id="clock">0:00 / 3:16</output>
+<select aria-label="Playback speed" id="rate"><option value=".65">0.65×</option><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option></select>
+<button hidden id="prev" aria-label="Previous weight change">‹ Prev</button><button hidden id="step">Step ›</button>
+<button hidden aria-label="Start over" id="restart">Start over</button>
+</div>
+<div id="chapters" class="chapters"></div>
+<div id="loopSettings" hidden>
+<label class="field">Footwork<select id="pattern"><option value="line">Traveling</option><option value="place">In place</option><option value="half">Half distance</option></select></label>
+<label class="field">First transfer<select id="start"><option value="LB">Left back</option><option value="RF">Right forward</option><option value="RB">Right back</option><option value="LF">Left forward</option></select></label>
+<label class="field">Audio<select id="sound"><option value="feet">Feet + music</option><option value="rhythm">Slow, quick, quick</option><option value="count">Count + music</option><option value="music">Music alone</option><option value="off">Silent</option></select></label>
+<label class="field">View<select id="view"><option value="pair">Both dancers</option><option value="solo">Just me</option></select></label>
+<label class="field">Tempo <output id="bpmOut">60 BPM</output><input id="bpm" type="range" min="42" max="84" step="1" value="60"></label>
+</div>
+<div id="tip"><strong id="tipTitle" class="me"></strong><p id="tipText"></p></div>
+<div class="ladder" id="basicLadder"></div><details id="notes"><summary>Why six transfers fit in four beats</summary>
+<p><b>One, two-and, three, four-and.</b> Divide a bar at 60 BPM into eight half-second spaces. A slow gets two spaces. A quick gets one. One cycle takes (2 + 1 + 1) × 2 = 8 spaces. Count those smaller spaces as 1 through 8 and your transfers start on 1, 3, 4, 5, 7, 8.</p>
+<p>The filled shoe marks the foot receiving weight. The small dot between the rails traces the shift schematically. Your weight flows across the slow. The shoe can stay on its mark and take weight again.</p>
+<p><b>For this drill</b> start with weight on the right. Travel back on the left, bring the right alongside and take weight, then return weight to the left. Reverse the trip, starting forward on the right. Use the first transfer menu in Practice loop to match your teacher’s start.</p>
+<p>In the facing diagram both dancers translate together. The partner’s right is on your left. If you both move the same distance, the gap stays constant. In class, sense the response and let your partner set a comfortable distance.</p>
+<p>Compare <a href="https://netkamatylda.wixsite.com/sensualmotion/post/brazilian-zouk-basic-step-music" target="_blank" rel="noopener">Matylda’s basic</a> and <a href="https://bathzouk.co.uk/library/fundamentals/concepts/stepping/" target="_blank" rel="noopener">Bath Zouk on weight transfer</a>.</p>
+</details>
+<audio id="lesson" preload="none" src="music/basic.m4a"></audio>
+<p id="err" role="alert" hidden></p>
+</section>
+<section id="names" hidden>
+<div class="between leadline"><h1>Names by ear</h1><div class="segment"><button id="browse" aria-pressed="true">Explore</button><button id="quiz" aria-pressed="false">Test yourself</button></div></div>
+<div id="dictionaryTools"><div class="between small" style="margin-bottom:8px"><label for="nameSearch">Search in Portuguese or English</label><span id="wordTotal"></span></div><input type="search" id="nameSearch" placeholder="Try giro, turn, or chest"></div><div id="nameBody"><div id="vocab"></div>
+<div id="entry">
+<div class="between"><span class="small" id="family"></span><button id="speak" class="primary">▷ Hear it</button></div>
+<h2 class="big" id="term" lang="pt-BR"></h2><p id="meaning"></p>
+<canvas id="termAnim" role="img" aria-label="Geometric memory cue for the selected term"></canvas>
+<p id="definition"></p>
+<div class="between"><button id="earPrev">‹ Previous</button><button id="earNext">Next ›</button></div>
+<p class="small">These shapes are memory cues. Follow Ashé’s class for the exact steps and contact.</p>
+</div></div>
+<div id="test" hidden><div class="between"><span id="qno" class="small"></span><button id="replay">▷ Hear again</button></div><h2 id="quizPrompt"></h2><div id="choices"></div><p id="response" aria-live="polite"></p><button id="another" class="primary" hidden>Next name</button></div>
+</section>
+<section id="plan" hidden>
+<div id="pathway">
+ <div class="between"><h1>Your lead practice</h1><span id="pathDone" class="num"></span></div>
+ <p>Choose a figure, rehearse it with music and film one phrase. A check means you met the drill’s goal. Use class feedback to decide when you’re ready to partner it.</p>
+ <div id="prPath"></div><div id="pathLines"></div>
+ <details><summary>How the progression was chosen</summary>
+ <p>This is an independent practice sequence. <a href="https://www.sierra-zouk.com/classes" target="_blank" rel="noopener">Sierra Zouk’s training levels</a> inform the order. The <a href="https://www.brazilianzoukcouncil.com/educational" target="_blank" rel="noopener">Brazilian Zouk Dance Council library</a> provides movement examples. The Council’s <a href="https://www.brazilianzoukcouncil.com/rules/judge-criteria" target="_blank" rel="noopener">criteria</a> distinguish timing and technique from partnering. Ask your teacher to assess the last of these.</p>
+ <p>Count as your teacher does. In this model, the slow gets two time units and each quick gets one. Count 1, 2, &amp;, 3, 4, &amp;. In a double count those same steps fall on 1, 3, 4, 5, 7, 8. Angles and distances illustrate the shape and are adjustable for your partner.</p></details>
+</div>
+<h2 class="head">Your next ten minutes</h2>
+<div class="planrow"><div class="stack"><h2 id="focusName"></h2><p class="small" id="focusNote"></p></div><div class="stack">
+<p><b>2 min</b> · Watch the two chest arrows. Pause at the first diamond.</p>
+<p><b>4 min</b> · Mark your own footwork slowly. Say the partner’s supporting foot out loud.</p>
+<p><b>3 min</b> · Try the rhythm with music. Start with the foot calls, then switch them off.</p>
+<p><b>1 min</b> · Save one observation in Log. Check this when it feels repeatable.</p>
+<p id="focusCheck" class="them"></p><div class="row"><button id="returnLesson" class="primary">Practice this lesson</button><button id="nextFocus" hidden>Try the next lesson ›</button></div></div></div>
+<div class="between leadline"><h2>Four warm-up sessions</h2><span class="muted" id="complete"></span></div>
+<p>For lesson 1. Each session takes ten minutes. Repeat any session until its check feels easy. The checkboxes are your own observations.</p>
+<div id="playlist"></div>
+<h2 class="head">From the basic to a social dance</h2>
+<div class="planrow"><h3>In your next class</h3><div class="stack"><p>Ask Ashé to watch one change from stationary to traveling basic. “Could you see the direction in my body before my arms moved?” Then check which foot and count she uses to start.</p><p>With a willing partner, agree to alternate staying in place and traveling. Give a small cue through your own movement, then wait for the response. Ask which change felt clearest. If you lose each other, return to tiny shifts together.</p></div></div>
+<div class="planrow"><h3>After each class</h3><div class="stack"><p>Record 15 seconds of yourself solo, with feet and torso in frame. Keep the count audible. Say the move’s name, point along your travel line, and name your free foot at the exit. Only include a partner with permission to record and share.</p><p>For feedback, send the clip with one question. For example, “On which count do I lose my balance?” We can check the visible timing and path. Ask your partner how the contact felt.</p></div></div>
+<div class="planrow"><h3>At practica</h3><div class="stack"><p>Once taught, try basic → viradinha → lateral. On the next pass, try basic → lateral. Use the side opening and simple turn from class to return to basic. Leave space around both dancers. Skip any turn if the lane is crowded.</p><p>Try a whole song using only familiar material. Make one change in distance or timing for each new musical phrase. Can you respond comfortably when the other person chooses a smaller step?</p></div></div>
+<h2 class="head">How the training progresses</h2>
+<p>My suggested checkpoints follow <a href="https://www.sierra-zouk.com/about?tab=curriculum" target="_blank" rel="noopener">Sierra Zouk’s curriculum</a>. Ashé guides placement.</p>
+<div id="route">
+<div><h3>Foundations</h3><p>Recognize the pulse. Keep your own balance. Get from a basic into a taught figure and back without losing connection.</p></div>
+<div><h3>Fundamentals</h3><p>Take two different entrances into a familiar pattern. Adapt to several partners, hear phrase changes and recover from a missed cue.</p></div>
+<div><h3>Improvers</h3><p>With instructor approval, layer body movement and musical accents onto steady footwork. Learn preparation and comfortable exits in class.</p></div>
+<div><h3>Study Group</h3><p>By invitation. Refine rotational control, changes of axis and improvisation. Let both dancers shape the phrase.</p></div>
+</div><p class="muted">Keep head movement, dips, shared weight and off-axis work for supervised training. Never steer someone’s head or neck.</p>
+</section>
+</main>
+<footer>
+<details><summary>About the music and teaching sources</summary>
+<p>The practice track uses a five-note F minor motif. The training version runs at 60 BPM. The low drum marks the slow, paired clicks mark the quicks, and the sustained melody lets you practice keeping time when the drums drop out. The English and Brazilian Portuguese voices are synthesized locally using <a href="https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md" target="_blank" rel="noopener">Kokoro’s Bella and Dora</a>. The three practice instrumentals were made for this course.</p>
+<p>This is an independent practice companion. Sierra Zouk publishes its training levels. Compasso adds independent lesson studies. The timing, starting side, sketches, drills and checkpoints here are teaching choices. Lessons 2–18 use illustrative foot placements and rounded headings. The references describe movement families. These diagrams are my own rehearsal models and omit hand changes. Work on unfamiliar turns in class with Ashé before taking them onto a social floor. Defer to your teacher on variations and technique.</p>
+<p><a href="https://www.sierra-zouk.com/about?tab=curriculum" target="_blank" rel="noopener">Sierra Zouk curriculum</a> <a href="https://www.embracezoukonline.com/courses/glossary-fundamentals" target="_blank" rel="noopener">Embrace Zouk glossary</a> <a href="https://bathzouk.co.uk/library/fundamentals/" target="_blank" rel="noopener">Bath Zouk fundamentals</a> <a href="https://amozouk.com/zouk-move-dictionary" target="_blank" rel="noopener">AmoZouk dictionary</a> <a href="https://jettence.com/blog/names-of-brazilian-zouk-moves-in-portuguese-with-gifs-part-2/" target="_blank" rel="noopener">Jettence vocabulary</a> <a href="https://brazilianzoukfreiburg.com/en/blog/kopfbewegungen-im-brazilian-zouk" target="_blank" rel="noopener">Head movement and the body</a></p>
+</details><details><summary>Fonts and icons</summary><div class="notices">Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+&quot;Font Software&quot; refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+&quot;Reserved Font Name&quot; refers to any names specified as such after the
+copyright statement(s).
+
+&quot;Original Version&quot; refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+&quot;Modified Version&quot; refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+&quot;Author&quot; refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Lucide icons v0.468.0
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+</div></details><details><summary>Pose tracking and model license</summary>
+<p>Google MediaPipe Tasks Vision 0.10.32 and the Pose Landmarker Lite model, float16 v1. © Google LLC and MediaPipe contributors. The model, JavaScript and WebAssembly files are bundled locally and run in your browser. The estimates can be unreliable when your shoes are hidden or you turn away from the camera.</p>
+<p><a href="https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Web" target="_blank" rel="noopener">Pose Landmarker guide ↗</a>
+<a href="https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite" target="_blank" rel="noopener">Model card ↗</a>
+<a href="https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.32" target="_blank" rel="noopener">Library ↗</a></p>
+<div class="notices">                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;
+      replaced with your own identifying information. (Don&#x27;t include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+===========================================================================
+For files under tasks/cc/text/language_detector/custom_ops/utils/utf/
+===========================================================================
+/*
+ * The authors of this software are Rob Pike and Ken Thompson.
+ *              Copyright (c) 2002 by Lucent Technologies.
+ * Permission to use, copy, modify, and distribute this software for any
+ * purpose without fee is hereby granted, provided that this entire notice
+ * is included in all copies of any software which is or includes a copy
+ * or modification of this software and in all copies of the supporting
+ * documentation for such software.
+ * THIS SOFTWARE IS BEING PROVIDED &quot;AS IS&quot;, WITHOUT ANY EXPRESS OR IMPLIED
+ * WARRANTY.  IN PARTICULAR, NEITHER THE AUTHORS NOR LUCENT TECHNOLOGIES MAKE ANY
+ * REPRESENTATION OR WARRANTY OF ANY KIND CONCERNING THE MERCHANTABILITY
+ * OF THIS SOFTWARE OR ITS FITNESS FOR ANY PARTICULAR PURPOSE.
+ */
+</div></details>
+</footer>
+<script src="flow.js"></script><script src="cast.js"></script><script src="mix.js"></script><script src="session.js"></script><script src="jam-game.js"></script><script src="jam-camera.js"></script><script src="jam-tracker.js"></script><script src="jam-feedback.js"></script><script src="jam-study.js"></script><script src="jam.js"></script><script src="motion-catalog.js"></script><script src="library.js"></script><script src="studio.js"></script><script defer src="stage.js"></script>
+</body>
+</html>

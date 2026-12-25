@@ -1,0 +1,570 @@
+/* Use Code Fitness surfaces and keep the lead and partner distinct on the floor. */
+:root[data-theme=dark] {
+  --bg:#0b1220;--deck:#141d33;--ink:#f1f5f9;--soft:#a9b9cc;
+  --panel:#101a2f;--mat:#0e1929;--me:#66e5c0;--them:#ffb46d;
+}
+:root[data-theme=light] {
+  --bg:#eef3f8;--deck:#fff;--ink:#0f172a;--soft:#40546b;
+  --panel:#e1ebf4;--mat:#f6f9fc;--me:#006951;--them:#934809;
+  --rule:#a0b1c3;--edge:#71859a;--wash:#d5f1e8;
+}
+/* Separate touch targets from the dividers between teaching panels. */
+:root[data-theme=light] :where(button,select,textarea,input) { --rule:var(--edge); }
+:root[data-theme=light] :is(.stage,.mat,.planrow,#entry,.meter .cell,#soundSettings) {
+  outline:1px solid var(--rule); outline-offset:-1px;
+}
+:root[data-theme=light] :is(#arrange,#sources,#coSpeed,#joins .segment) {
+  box-shadow:inset 0 0 0 1px var(--rule);
+}
+:root[data-theme=light] :is(#arrange,#sources) button[aria-pressed=true],
+:root[data-theme=light] #music #mpulse .lit {
+  box-shadow:inset 0 0 0 1px var(--me);
+}
+:root[data-theme=light] :is(#studioUnit,#coBody,#joinDeck) { border-color:var(--edge); }
+:root[data-theme=light] .beatrow button:not([aria-current=step],:hover) { border-color:var(--rule); }
+:root[data-theme=light] #music .mxbar>button:not([aria-pressed=true],:hover) { background:var(--deck); }
+:root[data-theme=light] #music #mpulse button .me { border-color:var(--rule); }
+:root[data-theme=light] #music .sceneBar :is(button,select) { border:1px solid var(--rule); }
+:root[data-theme=light] #music .sceneBar :is(button,select):hover { border-color:var(--ink); }
+:root[data-theme=light] .coBarCounts button:not([aria-pressed=true],:hover) {
+  box-shadow:inset 0 0 0 1px var(--edge);
+}
+@media(min-width:791px) {
+ :root[data-theme=light] .coExample { border-left:1px solid var(--rule); }
+}
+@media(min-width:761px) {
+ :root[data-theme=light] #music .countStrip { border-left:1px solid var(--rule); }
+}
+header { border-bottom:0; padding-block:14px 8px; }
+main { padding-top:12px; }
+.brand { font-size:24px; }
+@media (max-width:1040px) {
+  header,main,footer { width:94%; }
+}
+@media (max-width:790px) {
+  header { padding-block:10px 0; }
+  .brand { font-size:21px; }
+  nav button { min-height:44px; }
+}
+@media (max-width:610px) {
+  header nav button { min-height:44px; }
+  .brandInfo { display:block; }
+}
+
+/* The two perspectives share one movement. The strip below them uses musical
+   duration, not equal widths, for the six transfers in a measure. */
+header:has([data-section]) { padding:6px 0; gap:10px; flex-wrap:nowrap; }
+#siteNav { margin-left:-6px; color:var(--soft); }
+#siteNav:is(:hover,[aria-expanded=true]) { color:var(--me); background:var(--wash); }
+#siteNav[aria-expanded=false] path:last-child,#siteNav[aria-expanded=true] path:first-child { display:none; }
+header nav[aria-label="Training"] { display:flex; flex-wrap:nowrap; gap:4px; align-items:center; order:0; flex-basis:auto; width:auto; }
+header nav button[aria-current=page] { box-shadow:inset 0 -2px var(--me); }
+header,body:has(#music:not([hidden])) :is(main,footer) { width:min(96%,1500px); }
+@media(max-width:1040px) {
+ header:has([data-section]) .brand .brandInfo { display:none; }
+ header nav[aria-label="Training"] button[data-section] { padding-inline:10px; }
+}
+@media(min-width:761px) and (max-width:885px) {
+ header:has([data-section]) .brand { font-size:20px; }
+}
+header nav[aria-label="Training"] button { padding:8px 16px; font-weight:600; }
+header #scheme { margin:0; }
+main { padding-top:6px; }
+.subnav { display:flex; gap:6px; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--rule); }
+.subnav button { border-radius:0; border:0; padding:6px 14px; color:var(--soft); background:none; box-shadow:none; min-height:44px; }
+.subnav button[aria-current],.subnav button:hover { box-shadow:inset 0 -2px var(--me); color:var(--me); }
+#music .mxbar { display:flex; gap:10px; margin-bottom:10px; align-items:center; }
+#music .lessonchoice { flex:0 1 auto; }
+#music .linkMoves { margin-right:auto; padding:6px 10px; color:var(--soft); font-size:15px; border:none; background:none; }
+#music .linkMoves:hover { color:var(--me); }
+#demoMove { min-height:44px; padding:0 16px; font-weight:650; background:var(--me); color:var(--active); border:none; gap:10px; }
+#demoMove:hover { filter:brightness(1.07); }
+.stepPlayback { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+#continuous { min-height:44px; padding:6px 11px; font-size:15px; gap:6px; }
+#continuous svg { flex:none; color:var(--me); }
+#continuous[aria-pressed=true] { border-color:var(--me); background:var(--wash); color:var(--me); }
+@media(min-width:761px) {
+ #music .mxbar { flex-wrap:nowrap; }
+ #music .lessonchoice { min-width:0; }
+ #music .lessonchoice #songlesson { min-width:0; max-width:100%; }
+ #music .stepPlayback,#music .mxbar>button { flex:none; }
+}
+@media(max-width:1160px) {
+ #music .stepPlayback { gap:4px; }
+ #music #continuous { padding-inline:8px; font-size:14px; }
+ #music #mixMoves span { display:none; }
+ #music #playJam span,#music #playJam svg { display:none; }
+ #music #playJam { text-transform:capitalize; }
+}
+@media(max-width:900px) {
+ #music .stepPlayback #arrange button { font-size:0; gap:0; min-width:42px; padding-inline:4px; }
+ #music .stepPlayback #arrange button span { font-size:14px; }
+}
+@media(max-width:760px) {
+ #music .stepPlayback { grid-column:1/-1; grid-row:2; }
+ #music .stepPlayback #arrange { margin-left:auto; }
+}
+@media(min-width:435px) and (max-width:760px) {
+ #music .stepPlayback #arrange button { font-size:13px; gap:6px; padding-inline:8px; }
+}
+@media(max-width:365px) {
+ #music .stepPlayback #demoMove,#music .stepPlayback #continuous { font-size:12px; padding-inline:5px; gap:5px; }
+ #music .stepPlayback #continuous svg { display:none; }
+ #music .stepPlayback #arrange button { min-width:38px; }
+}
+#demoMove[aria-pressed=true] { background:var(--wash); color:var(--me); box-shadow:inset 0 0 0 1px var(--me); }
+#demoMove::before { content:''; display:block; border-left:10px solid currentColor; border-top:7px solid transparent; border-bottom:7px solid transparent; }
+#demoMove[aria-pressed=true]::before { width:5px; height:14px; border:none; border-inline:4px solid currentColor; }
+#music #arrange button { padding-inline:14px; min-height:40px; font-size:15px; }
+#music #arrange button span { display:inline; }
+#music #songlesson { font-size:16px; height:44px; }
+#studioUnit { border-radius:17px; }
+/* Reserve space for route choices and the tablet's second audio row.
+   Keep the floor steady when the cue text changes during a phrase. */
+#music { --routes:0px; --scrubber:0px; }
+#music:has(>#mxRoute:not([hidden])) { --routes:60px; }
+#music #mxRoute { border:0; margin:0 0 8px; padding:0; }
+@media(min-width:761px) and (max-width:900px) {
+ #music { --scrubber:46px; }
+}
+#music .musicstage { display:grid; grid-template-columns:minmax(0, .93fr) minmax(0,1.07fr); --view-height:clamp(275px,calc(100svh - 340px - var(--routes) - var(--scrubber)),740px); align-items:stretch; background:var(--mat); }
+#music .songLeft, #pairStage { min-width:0; position:relative; height:var(--view-height); box-sizing:border-box; }
+#music .songLeft { padding:0; display:grid; grid-template-rows:40px minmax(0,1fr) 35px; }
+#music .songLeft>.between, .sceneBar { display:flex; justify-content:space-between; align-items:center; padding:5px 18px 0; height:40px; color:var(--soft); font-size:14px; }
+#music .songLeft>.between .row, .sceneBar strong { font:600 15px var(--body); color:var(--ink); }
+#music .songLeft>.between svg { display:none; }
+#music .songLeft label { font-size:14px; }
+#music #songFloor { display:block; height:100%; width:100%; min-height:0; padding:0; }
+#music .floorKey { justify-content:center; gap:26px; font-size:14px; padding-bottom:5px; }
+#pairStage {
+  border-left:1px solid var(--rule); position:relative; isolation:isolate;
+  background:radial-gradient(ellipse at 50% 74%,#29445c 0%,#1a3249 42%,#122137 83%,#111e33);
+}
+:root[data-theme=light] #pairStage { background:radial-gradient(ellipse at 50% 70%,#fff,#e0eaf5); }
+#dance3d { position:absolute; left:0; top:10px; width:100%; height:calc(100% - 18px); cursor:grab; touch-action:none; }
+#dance3d:active { cursor:grabbing; }
+#dance3d:focus-visible { outline:2px solid var(--me); outline-offset:-4px; }
+.sceneBar { position:absolute; inset:0 0 auto; z-index:1; pointer-events:none; gap:4px; }
+.sceneBar select { pointer-events:auto; border:1px solid var(--rule); background-color:var(--mat); font-size:14px; min-height:36px; padding:4px 9px; width:auto; max-width:134px; }
+.stageNote { position:absolute; right:18px; bottom:12px; font-size:13px; color:var(--soft); pointer-events:none; }
+.fallback, .failed #dance3d, .failed .stageNote, .failed select { display:none; }
+.failed .fallback { display:grid; place-items:center; height:100%; padding:48px 12px 10px; font-size:13px; color:var(--soft); }
+#music .songRight {
+ border-top:1px solid var(--rule); display:grid; grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);
+ gap:0; padding:0; align-items:center; background:var(--deck);
+}
+#music .prompt,#music .countStrip { display:grid; align-content:center; gap:5px; padding:12px 20px; min-width:0; }
+#music .prompt { padding-right:8px; }
+#music #songTitle,#music #songTitle.longTitle { font-size:clamp(21px,2.05vw,30px); line-height:1.1; margin:0; letter-spacing:-.036em; }
+#music #songCue { margin:0; max-width:65ch; min-height:0; font-size:15px; line-height:1.36; }
+#music .songRight .small { font-size:13px; line-height:1.35; gap:8px; }
+#music #songTempo { color:var(--soft); }
+#music #songNext { color:var(--soft); }
+#music #rhythmMath { color:var(--ink); font-size:14px; font-weight:600; }
+#music #moreBeats { min-height:26px; padding:0 5px; font-size:13px; white-space:nowrap; }
+#music #mpulse { grid-template-columns:2fr 1fr 1fr 2fr 1fr 1fr; gap:5px; }
+#music #mpulse.counting { grid-template-columns:repeat(4,1fr); }
+#music #mpulse>button,#music #mpulse>span {
+ min-height:54px; margin:0; padding:4px 0; min-width:0; border:1px solid var(--rule);
+ display:grid; justify-content:center; align-content:center; align-items:center; grid-template-columns:auto auto;
+ color:var(--ink); background:var(--mat); gap:2px 8px; font:650 20px/1.1 var(--display); border-radius:8px;
+}
+#music #mpulse button::first-line { line-height:1; }
+#music #mpulse>button { display:flex; flex-wrap:wrap; column-gap:8px; }
+#music #mpulse .beatNumber { flex-basis:100%; display:block; background:transparent; font:inherit; min-height:auto; border:0; box-shadow:none; padding:0; }
+#music #mpulse button small { font:600 12px/1.2 var(--body); }
+#music #mpulse button:nth-child(3n+1) { background:var(--panel); }
+#music #mpulse button:is(:hover,.lit),#music #mpulse span.lit { color:var(--me); background:var(--wash); border-color:var(--me); }
+#music #mpulse span.lit small { background:transparent; color:var(--me); }
+#music #ytArea { grid-column:1/-1; padding:0 15px 12px; }
+#music .deck { padding:10px 19px; }
+#music #art { width:50px; height:50px; }
+#music #trackName { font-size:16px; }
+#music .mixer { margin-top:8px; }
+#music #musicInfo:empty { display:none; }
+#music .prompt .between { flex-wrap:nowrap; }
+#music #musicRound { white-space:nowrap; }
+@media(max-width:950px) {
+ #music .mxbar { gap:6px; }
+ #music #songlesson { max-width:34vw; min-width:0; }
+ #music #arrange button { padding-inline:9px; }
+ #music .prompt,#music .countStrip { padding:13px; }
+ #music .floorKey { gap:14px; }
+ #music .songRight { grid-template-columns:1fr 1fr; }
+ #music .songLeft>.between,.sceneBar { padding-inline:12px; }
+ #music .songLeft>.between .row,.sceneBar strong { font-size:14px; }
+ #music #demoMove { padding:0 10px; font-size:14px; }
+}
+@media(max-width:760px) {
+ #music .mxbar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px; }
+ #music .lessonchoice { grid-row:1; grid-column:1; }
+ #music #songlesson { width:100%; max-width:none; font-size:15px; }
+ #music .linkMoves { grid-column:2; grid-row:1; margin:0; justify-self:end; }
+ #music #demoMove { justify-self:start; min-width:136px; }
+ #music #arrange { grid-row:2; grid-column:2; width:auto; padding:2px; }
+ #music #arrange button { font-size:13px; min-height:40px; }
+ #music .mxbar:has(+#mxRoute:not([hidden])) { margin-bottom:6px; }
+ #music #mxRoute { margin-bottom:6px; }
+ #music:has(>#mxRoute:not([hidden])) { --routes:64px; }
+ #music .musicstage { --view-height:clamp(211px,calc(100svh - 522px - var(--routes)),412px); grid-template-columns:45% 55%; }
+ #music .songRight { grid-template-columns:1fr; }
+ #music .prompt { padding:12px 14px 4px; gap:3px; }
+ #music .countStrip { padding:8px 14px 10px; gap:5px; }
+ #music .songRight .small { font-size:12px; }
+ #music #rhythmMath { font-size:13px; }
+ #music #songCue { font-size:14px; }
+ #music .songLeft { grid-template-rows:38px minmax(0,1fr) 41px; }
+ #music .floorKey { display:grid; gap:0; justify-content:center; line-height:1.3; }
+ #music .floorKey span,#music .floorKey b { font-size:12px; }
+ #music .floorKey b { margin-left:auto; }
+ #music .songLeft>.between,.sceneBar { padding:0 8px; gap:3px; }
+ #music .songLeft>.between .row,.sceneBar strong,#music .songLeft label { font-size:12px; }
+ .sceneBar select { font-size:13px; max-width:92px; padding-inline:5px; min-width:0; }
+ #dance3d { top:34px; height:calc(100% - 49px); }
+ .stageNote { right:9px;bottom:6px;font-size:11px; }
+ #music #mpulse { gap:3px; }
+ #music .deck { padding:8px 12px; row-gap:6px; }
+ #music #mpulse>button { min-height:46px; font-size:17px; }
+ #music #mpulse button small { font-size:11px; }
+}
+@media(max-width:420px) {
+ #music .songLeft>.between .row,.sceneBar strong { font-size:12px; }
+ #music .songLeft>.between { padding-inline:5px; }
+ #music .mxbar { gap:5px; }
+ #music #demoMove { min-width:0; justify-self:stretch; }
+ #music #songlesson { font-size:14px; }
+ #music .songLeft label {gap:3px;}
+ #music #mpulse button { column-gap:5px; }
+ #music .countStrip { padding-inline:9px; }
+}
+
+#rhythmFormula { font-variant-numeric:tabular-nums; color:var(--soft); font-weight:550; }
+#demoInspect { display:flex; align-items:center; gap:12px; padding:0 20px 8px; grid-column:1/-1; font-size:14px; color:var(--soft); }
+#demoSeek { min-width:0; width:auto; flex:1; accent-color:var(--me); height:32px; }
+#demoMoment { min-width:68px; color:var(--me); font-weight:600; text-align:right; }
+#music .sceneBar select { max-width:125px; min-height:38px; }
+#music #mpulse button .me { border-right:1px solid var(--rule); padding-right:6px; }
+#music #mpulse button { column-gap:6px; }
+#music .deck { min-width:0; }
+@media(max-width:760px) {
+ header:has([data-section]) { padding:4px 0 0; gap:2px; }
+ header:has([data-section]) .brand { display:none; }
+ header nav[aria-label="Training"] { flex:1; min-width:0; gap:2px; }
+ header nav[aria-label="Training"] button[data-section] { flex:1 0 auto; font-size:14px; letter-spacing:-.025em; padding:5px 0; }
+ header #scheme { border:none; margin-right:-6px; }
+ header #scheme svg { width:18px; }
+ #music .sceneBar select { font-size:12px; max-width:95px; height:34px; min-height:34px; }
+ #demoInspect { padding:0 10px 5px; font-size:13px; gap:6px; }
+ #music #mpulse button { column-gap:4px; }
+ #music #mpulse button .me { padding-right:4px; }
+}
+@media(max-width:365px){
+ header nav[aria-label="Training"] button[data-section] { font-size:12px; }
+ #music .sceneBar select { max-width:75px; padding-inline:2px; }
+ #music .sceneBar strong { max-width:52px; }
+ #music .songLeft label { font-size:11px; }
+ #music .songLeft input { width:15px;height:15px; }
+ #music #rhythmMath,#music #rhythmFormula { font-size:11px; }
+ #music .songLeft>.between .row { font-size:11px; }
+}
+
+/* One song selector, with the current song as its label. */
+#music #openLibrary {
+ display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px;
+ color:var(--ink); background:none; border:none; padding:0; min-height:44px;
+}
+#music #pickSong { display:flex; min-width:0; align-items:center; }
+#music #openLibrary svg { flex:none; color:var(--soft); }
+#music #openLibrary:hover :is(b,svg) { color:var(--me); }
+#soundToggle,#focusPractice { min-height:44px; white-space:nowrap; padding:6px 14px; }
+#focusPractice { margin-right:auto; }
+#focusPractice svg { display:none; }
+@media(max-width:1050px) {
+ #music #focusPractice { min-width:44px; padding-inline:0; }
+ #focusPractice svg { display:block; }
+ #focusPractice[aria-pressed=true] svg { transform:rotate(180deg); }
+ #handsFreeLabel { display:none; }
+}
+#focusPractice[aria-pressed=true],#soundToggle[aria-expanded=true] { color:var(--me); background:var(--wash); }
+#soundSettings { padding:12px 14px; background:var(--panel); border-radius:12px; }
+#soundSettings>label { color:var(--soft); font-size:14px; }
+#music .practiceExtras { display:flex; align-items:center; gap:12px; padding-block:6px; }
+#music .practiceExtras .linkMoves { min-height:44px; padding-left:0; margin-right:auto; }
+#music .practiceExtras .precision { margin:0; text-align:right; }
+#music #goalLabel { margin-left:10px; color:var(--soft); }
+#music .songchallenge { padding-top:6px; border:none; }
+#music>details { padding-block:6px; }
+#music #goalPanel:not([open])>*:not(summary) { display:none; }
+
+/* Hands-free also removes the training bar and the below-stage tools. */
+:root[data-dance-focus] :is(header,footer,#music .practiceExtras,#music>details) { display:none; }
+:root[data-dance-focus] main { padding-block:10px; }
+:root[data-dance-focus] #music .musicstage { --view-height:clamp(275px,calc(100svh - 294px - var(--routes) - var(--scrubber)),800px); }
+@media(max-width:760px) {
+ #music #focusPractice { grid-column:2; grid-row:1; justify-self:end; margin:0; }
+ #music #focusPractice,#music #soundToggle { font-size:14px; padding-inline:11px; }
+ #music .actions { min-width:0; }
+ #music #openLibrary svg { display:inline; width:18px; }
+ #music #soundSettings { padding-inline:10px; }
+ #music #soundSettings .mixSliders { gap:10px; min-width:0; }
+ :root[data-dance-focus] #music .musicstage { --view-height:clamp(212px,calc(100svh - 482px - var(--routes)),412px); }
+}
+@media(max-width:365px) {
+ #music #openLibrary svg { display:none; }
+ #music #soundToggle { font-size:13px; padding-inline:6px; }
+ #music .mixSliders label { min-width:0; }
+}
+
+#soundToggle:not(.musicOnly) svg { display:none; }
+#music #songTempo[title*="estimate" i],#music #songTempo[title="Low confidence"] { color:var(--them); }
+#music #songCue { min-height:2.72em; }
+@media(max-width:760px) {
+ #music #songCue { min-height:4.08em; }
+ #music #art { width:42px; height:42px; }
+ #music #pickSong { gap:7px; }
+ #music #trackName { font-size:15px; }
+}
+@media(max-width:760px) and (max-height:730px) {
+ #music .prompt { padding-block:8px 0; }
+ #music .countStrip { padding-block:4px 6px; }
+ #music .deck { padding-block:5px; row-gap:4px; }
+}
+@media(max-width:365px) {
+ #music #art { width:36px; height:36px; }
+ #music #songTempo { font-size:11px; }
+}
+
+/* Practice can either keep both panels side by side or put the floor map
+   over a full-width camera. The map stays measured to share the same pose. */
+#mixMoves { display:flex; gap:4px; white-space:nowrap; min-height:44px; align-items:center; }
+#mixMoves svg { color:var(--me); margin-right:4px; }
+#mixMoves svg,#mixSetup svg,#mixBar svg,#stageExpand svg { width:19px; height:19px; flex-shrink:0; }
+#music .sceneBar { gap:6px; padding:8px 12px 0; height:auto; }
+#music .sceneBar button { display:flex; pointer-events:auto; align-items:center; justify-content:center; background:var(--mat); min-width:38px; min-height:38px; padding:6px; }
+#music .sceneBar select { margin-left:auto; }
+#music .sceneBar strong { background:var(--mat); border-radius:8px; padding:5px 9px; }
+#music :is(.failed #stageExpand,.failed #showMap,#studioUnit:not(.immersive) #showMap,#studioUnit:not(.immersive) .shrink,.immersive .grow,.immersive .sceneBar strong) { display:none; }
+#music #showMap { min-width:64px; }
+#music #showMap[aria-pressed=true] { color:var(--me); border-color:var(--me); }
+#music #dance3d { top:0; height:100%; }
+#music .stageNote { font-size:12px; background:color-mix(in srgb,var(--mat) 80%,transparent); padding:3px 8px; border-radius:6px; }
+#music .immersive .musicstage { display:block; position:relative; }
+#music .immersive .songLeft {
+ position:absolute; left:12px; bottom:14px; width:clamp(170px,20%,300px); height:min(74%,320px);
+ z-index:2; border-radius:12px; overflow:hidden; border:1px solid var(--rule); visibility:hidden;
+ grid-template-rows:36px minmax(0,1fr) 42px; background:color-mix(in srgb,var(--mat) 94%,transparent);
+}
+#music .immersive.inset .songLeft { visibility:visible; }
+#music .immersive .songLeft>.between { padding:0 8px; height:auto; gap:2px; }
+#music .immersive .songLeft :is(.row,label) { font-size:13px; }
+#music .immersive .floorKey { display:grid; justify-content:center; gap:0; font-size:12px; line-height:1.25; }
+#music .immersive .floorKey b { margin-left:auto; }
+.inRepertoire { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; font-size:15px; }
+.inRepertoire:has(:checked) { color:var(--me); }
+#music .practiceExtras { gap:18px; }
+#mixSetup[open] { width:min(680px,95vw); padding:20px 24px; max-height:min(870px,94svh); gap:10px; overflow:auto; }
+#mixSetup h2 { font-size:clamp(24px,3vw,30px); font-weight:670; margin:0; }
+#mixSetup .small { color:var(--soft); font-size:15px; margin:0; padding:0; line-height:1.42; }
+#mixSetup .mixSettings { display:flex; align-items:center; gap:10px; margin-block:5px; }
+#mixSetup .mixSettings select { min-width:0; font-size:15px; padding-inline:10px; height:46px; }
+#mixRoles { flex:none; flex-wrap:nowrap; padding:3px; gap:0; }
+#mixRoles button { min-height:40px; font-size:15px; padding:7px 12px; white-space:nowrap; }
+#mixSound { flex:1; }
+.mixSub { margin-top:6px; gap:4px; }
+.mixSummary,.mixActions { display:flex; align-items:center; gap:10px; }
+.mixActions { gap:2px; }
+.mixActions button,#restoreMoves { min-height:42px; padding:6px 10px; font-size:14px; }
+.mixActions button { border-color:transparent; color:var(--me); }
+.mixActions button:disabled { background:none; color:var(--soft); opacity:.65; cursor:default; }
+#restoreMoves { justify-self:start; }
+#mixCount { font-size:14px; }
+#repertoire {
+ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:0 20px;
+ overflow:auto; overscroll-behavior:contain; min-height:115px; padding-right:4px;
+ border-block:1px solid var(--rule); scrollbar-width:thin;
+}
+#repertoire label { display:flex; gap:12px; align-items:center; min-height:62px; border-bottom:1px solid var(--rule); padding:7px 4px; cursor:pointer; }
+#repertoire label:has(:disabled) { opacity:.58; cursor:default; }
+#repertoire input { width:20px; height:20px; flex:none; }
+#repertoire label span { display:grid; gap:2px; line-height:1.25; }
+#repertoire b { font-weight:600; font-size:16px; }
+#repertoire label:has(:checked:not(:disabled)) b,#repertoire label:hover:not(:has(:disabled)) b { color:var(--me); }
+#repertoire small { font-size:13px; color:var(--soft); }
+.mixBottom { display:grid; grid-template-columns:1fr auto; gap:8px 20px; align-items:center; }
+#mixSetup #mixAdvice { font-size:14px; }
+#mixError { grid-column:1/-1; color:var(--them); margin:0; }
+#mixError:empty { display:none; }
+#startMix { grid-column:2; grid-row:1; min-width:134px; min-height:48px; }
+#startMix:disabled { opacity:1; background:var(--panel); color:var(--soft); border-color:var(--rule); }
+#music.mixing :is(.mxbar,#mxRoute,.deck,#soundSettings,#musicInfo,#moreBeats,#ytArea) { display:none; }
+#mixBar,.mixTransport,.mixPosition,#mixTimeline { display:flex; align-items:center; gap:12px; }
+#mixBar { margin-bottom:10px; }
+.mixPosition { flex:1; }
+#mixBar button { min-height:44px; font-size:16px; }
+#pauseMix { min-width:120px; }
+#mixBar .icon { color:var(--soft); }
+#mixTimeline { padding:10px 20px; border-top:1px solid var(--rule); color:var(--soft); font-size:14px; background:var(--panel); }
+#mixTrack { max-width:35%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#mixMeter { flex:1; min-width:0; height:5px; accent-color:var(--me); border:none; border-radius:3px; overflow:hidden; background:var(--rule); appearance:none; }
+#mixMeter::-webkit-progress-bar { background:var(--rule); }
+#mixMeter::-webkit-progress-value { background:var(--me); }
+#music.mixing #songTitle { font-size:clamp(26px,3vw,40px); }
+#music.mixing #songTitle.longTitle { font-size:clamp(22px,2.3vw,30px); }
+#music.mixing .songRight { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+#music.mixing #songSection { font-weight:650; font-size:15px; }
+#music.mixing .countStrip .small { font-size:14px; }
+@media(max-width:1000px) {
+ #music #songlesson { max-width:29vw; min-width:0; }
+ #music :is(#focusPractice,#mixMoves) { padding:6px 10px; }
+ #music #mixMoves span { display:none; }
+ #mixMoves svg { width:16px; }
+ #music .sceneBar strong { font-size:13px; }
+}
+@media(max-width:760px) {
+ #music .mxbar { grid-template-columns:minmax(0,1fr) auto auto; }
+ #music #songlesson { max-width:100%; }
+ #music #mixMoves { grid-area:1/2; font-size:14px; }
+ #music #focusPractice { grid-area:1/3; }
+ #music #arrange { grid-column:2/4; justify-self:stretch; }
+ #music #arrange button { flex:1; white-space:nowrap; }
+ #music .sceneBar { padding:6px; gap:4px; }
+ #music .sceneBar strong { display:none; }
+ #music #studioUnit #dance3d { top:46px; height:calc(100% - 46px); }
+ #music .stageNote { display:none; }
+ #music .sceneBar button { min-height:36px; min-width:36px; }
+ #music .sceneBar select { margin:0 auto 0 0; max-width:calc(100% - 42px); min-height:36px; }
+ #music .immersive .sceneBar select { margin:0 0 0 auto; }
+ #music .immersive .songLeft { width:38%; left:8px; bottom:8px; height:min(62%,222px); grid-template-rows:minmax(0,1fr) 36px; }
+ #music .immersive .songLeft>.between { display:none; }
+ #music .immersive .floorKey span,#music .immersive .floorKey b { font-size:11px; }
+ #music .practiceExtras { display:grid; grid-template-columns:1fr auto; gap:0; }
+ #music .practiceExtras .precision { grid-column:1/-1; justify-self:start; padding-bottom:8px; }
+ #music .practiceExtras .linkMoves { padding-right:0; }
+ #music.mixing .songRight { grid-template-columns:1fr; }
+ .mixPosition { display:grid; gap:1px; font-size:14px; }
+ #mixBar,.mixTransport { gap:5px; }
+ #mixBar button { padding:6px 10px; font-size:14px; }
+ #pauseMix { min-width:80px; }
+ #mixBar .icon { min-width:38px; padding:0; }
+ #mixTimeline { font-size:13px; padding:10px 12px; }
+}
+@media(max-width:600px) {
+ #mixSetup[open] { padding:12px 16px 16px; gap:6px; }
+ #mixSetup .mixSettings { display:grid; grid-template-columns:1fr auto; gap:6px; }
+ #mixRoles button { padding-inline:6px; flex:1; font-size:14px; }
+ #mixSetup .mixSettings select { font-size:14px; padding-left:6px; }
+ #mixSound { grid-column:1/-1; width:100%; }
+ #repertoire { grid-template-columns:1fr; }
+ #repertoire label { min-height:54px; }
+ #mixSetup .small,#mixSetup #mixAdvice { font-size:13px; }
+ .mixBottom { grid-template-columns:1fr; }
+ #startMix { grid-area:auto; min-height:44px; }
+ #mixSetup .mixSub { margin-top:0; }
+ .mixSummary { flex-direction:column; gap:1px; align-items:flex-start; font-size:14px; }
+ .mixActions button { padding-inline:6px; }
+ #restoreMoves { justify-self:stretch; }
+}
+@media(max-width:385px) {
+ #music :is(#mixMoves,#focusPractice) { padding-inline:6px; }
+ #music #arrange button { padding-inline:4px; font-size:12px; }
+ #music #demoMove { padding-inline:5px; font-size:13px; gap:5px; }
+ #mixRole { display:none; }
+ #mixBar button { padding-inline:6px; }
+ #mixBar .icon { min-width:34px; width:34px; }
+ #mixBar #pauseMix { min-width:60px; }
+}
+
+/* Casting stays within the floor controls, including during a mix. */
+.castOpen,.castFaces,.mixCast,.roleGroup { display:flex; align-items:center; }
+.castOpen { gap:8px; font-size:14px; }
+.castFaces img { width:26px; height:26px; border-radius:50%; border:1px solid var(--me); }
+.castFaces img+img { margin-left:-6px; border-color:var(--them); }
+#music #castOpen { padding:5px 10px 5px 6px; }
+#castDialog[open] { width:min(540px,94vw); max-height:94svh; overflow:auto; padding:22px 24px; gap:16px; }
+#castTitle { margin:0; font-size:clamp(22px,3vw,28px); }
+.mixCast,.roleGroup { justify-content:space-between; gap:6px; }
+.roleChoice.segment { padding:3px; flex-wrap:nowrap; background:var(--mat); border-radius:12px; }
+.roleChoice button { min-height:40px; padding:6px 13px; }
+#castRows { display:grid; gap:16px; }
+.castRow { --accent:var(--me); display:grid; gap:8px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.castRow+.castRow { --accent:var(--them); }
+.castRow h3 { margin:0; grid-column:1/-1; font:600 16px var(--body); }
+.castRow button { display:grid; position:relative; padding:0; border-radius:12px; overflow:hidden; }
+.castRow button img { width:100%; height:auto; aspect-ratio:1; }
+.castRow button span { padding:6px 0; font:600 15px var(--body); }
+.castRow button:is(:hover,[aria-pressed=true]) { border-color:var(--accent); color:var(--accent); }
+.castRow button[aria-pressed=true] { background:color-mix(in srgb,var(--accent) 13%,var(--mat)); box-shadow:0 0 0 1px var(--accent); }
+.castRow button[aria-pressed=true]::after {
+ content:'✓'; position:absolute; top:5px; right:5px; display:grid; place-items:center;
+ width:21px; height:21px; border-radius:50%; font:700 14px var(--body); color:var(--active); background:var(--accent);
+}
+#castNote { font-size:14px; line-height:1.45; margin:0; color:var(--soft); }
+#castDone { min-height:46px; }
+#music[data-role=follow] #mpulse button .me { padding:0; border:0; }
+#music[data-role=follow] #mpulse button .them { border-right:1px solid var(--rule); padding-right:5px; }
+#music[data-role=follow] #mpulse button.lit { color:var(--them); border-color:var(--them); background:color-mix(in srgb,var(--them) 10%,var(--mat)); }
+#music #mpulse.halfBar { grid-template-columns:2fr 1fr 1fr; }
+
+/* Keep the next change next to the active steps, on the same clock. */
+#flowCue,#linkStudy {
+ display:grid; align-items:center; gap:20px; grid-template-columns:minmax(148px,24%) 1fr auto;
+ border-top:1px solid var(--rule); padding:9px 20px; font-size:15px; line-height:1.35; background:var(--panel);
+}
+.flowLabel { display:grid; }
+#flowStatus { font:600 13px var(--body); color:var(--soft); }
+#flowName { font:600 19px/1.18 var(--display); }
+#flowCue.anticipating { background:var(--wash); }
+.anticipating #flowStatus { color:var(--me); }
+#flowAction { text-wrap:pretty; }
+#studyLink { min-height:42px; font-size:14px; }
+#linkStudy { grid-template-columns:1fr 2fr 1fr; color:var(--soft); font-size:14px; }
+#linkTo { text-align:right; }
+#linkSeek { min-width:0; width:100%; height:32px; }
+:root[data-dance-focus] #music.mixing .musicstage { --view-height:clamp(240px,calc(100svh - 348px),920px); }
+:root[data-dance-focus] #music.mixing:has(#linkStudy:not([hidden])) .musicstage { --view-height:clamp(230px,calc(100svh - 404px),920px); }
+@media(max-width:760px) {
+ #music #castOpen { padding:3px; }
+ #music #studioUnit:not(.immersive) #castOpen span:last-child { display:none; }
+ #music #studioUnit:not(.immersive) .castFaces img { width:20px; height:20px; }
+ #music #studioUnit:not(.immersive) .sceneBar select { min-width:0; flex:1; padding-inline:3px; font-size:12px; }
+ #flowCue { grid-template-columns:1fr auto; gap:5px; padding:9px 12px; font-size:14px; }
+ #flowName { font-size:17px; }
+ #flowAction { grid-area:2/1/3/-1; }
+ #studyLink { grid-area:1/2; padding-inline:10px; }
+ #linkStudy { grid-template-columns:1fr 1fr; gap:0; padding:6px 12px; font-size:13px; }
+ #linkSeek { grid-area:2/1/3/-1; }
+ :root[data-dance-focus] #music.mixing .musicstage { --view-height:clamp(220px,calc(100svh - 474px),700px); }
+ :root[data-dance-focus] #music.mixing:has(#linkStudy:not([hidden])) .musicstage { --view-height:clamp(212px,calc(100svh - 530px),700px); }
+}
+@media(max-width:520px) {
+ #music #castOpen span:last-child,#castSummary { display:none; }
+ #castDialog[open] { padding:14px; gap:13px; }
+ #castInMix { padding:5px 8px; }
+ .roleChoice button { font-size:14px; padding-inline:10px; }
+ .roleGroup b { font-size:14px; }
+ .castRow { gap:6px; }
+ .castRow button span { font-size:14px; }
+ .castRow button[aria-pressed=true]::after { top:3px; right:3px; width:17px; height:17px; font-size:12px; }
+}
+@media(max-width:365px) {
+ .roleChoice button { padding-inline:7px; }
+ .roleGroup b { display:none; }
+ .roleGroup .roleChoice,.roleGroup .roleChoice button { flex:1; }
+ #music #studioUnit:not(.immersive) #viewAngle {
+  color:transparent; appearance:none;
+  background:var(--mat) center / 20px 20px no-repeat url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%238499b3' stroke-width='2'%3E%3Crect x='2' y='5' width='14' height='14' rx='3'/%3E%3Cpath d='M16 10L22 6V18L16 14Z'/%3E%3C/svg%3E");
+ }
+ #music #viewAngle option { color:var(--ink); background:var(--mat); }
+ #music #showMap { min-width:46px; font-size:13px; }
+}
+
+/* Keep the system default, with an opt-in for learners who need to see
+   the transfer. Camera motion and decorative effects stay reduced. */
+#smoothDance { display:none; }
+@media (prefers-reduced-motion: reduce) {
+  #music:is(:not([data-jam]),[data-jam=setup],[data-jam=paused]) #pairStage:not(.failed) #smoothDance {
+    display:block; position:absolute; bottom:6px; left:8px; z-index:2;
+    min-height:44px; padding:6px 10px; font-size:13px; color:#fff; background:#0c172ce6;
+  }
+  #smoothDance[aria-pressed=true] { box-shadow:inset 0 0 0 2px #65eed0; }
+}
