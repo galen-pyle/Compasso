@@ -54,7 +54,37 @@
    node('motionName').textContent=lesson.name;
    if(library.open)render()
  }
+ // Extra viewing prompts are separate from the measured takes above.
+ // These are optional comparisons, never playback dependencies.
+ const study=[
+   ['Let the standing leg move you. In Side view, check that the second foot passes the first before the short return.', 'Arthur & Layssa · Hip movement','seA5Dy7ep94',49],
+   ['Open the chest before the pivot. In Hand view, follow the lead’s right palm around the shoulder blade. The left hand gives space.', 'Helen Avelar · Viradinha','UnFbzEYUylc',12],
+   ['Compare the long side step with the two compact transfers. The follow turns on the lane while the chest stays available.', 'Arthur & Layssa · Lateral with music','DrorGvnwKVA',691],
+   ['Spot the hand that releases before the turn. The joined hand rises into an arc above the follow. Try the foot pattern on your own first.', 'Helen Avelar · Giro simples','TQiK0sWkErk',0],
+   ['Watch the change pass from the chest through the ribs and finish at the pelvis. Keep both feet grounded.', 'Arthur & Layssa · Lateral into body movement','70nTV2aVUOU',406],
+   ['Follow the path of the feet around the shared center. Watch the inside step shorten.'],
+   ['Watch the lead clear the lane before the turn. Compare the moving hand with the turning axis.'],
+   ['Trace the half-turn in each direction. This exercise keeps the arms free.'],
+   ['Check the lane before the rotation begins. Compare the solo steps here with the partnered lead in the video.', 'Kadu & Larissa · Bônus','0_y-Q_fz-xI',0],
+   ['Compare both exits. Watch when the offered hand comes down and which foot receives the first basic.'],
+   ['Watch the elbows open as the feet travel apart. Look for the return through the body before the hands come back.', 'Helen Avelar · Elástico','ILfFdUqVnJY',0],
+   ['Track the waist over each shoe. Let the opposite heel get light.'],
+   ['Find the final weighted foot before Lateral. Keep the flow of the chest through the change.', 'Salka & Charlie · Changing to Lateral','9IlAwJ0Wn58',415],
+   ['Watch the leader collect the free foot close to the standing foot during the turn.'],
+   ['Follow one dancer first. Notice who is marking time while the other turns.'],
+   ['Watch how the first step opens a lane in the other direction. Compare the timing with the right Bônus.'],
+   ['Compare how far each partner travels around the shared center.'],
+   ['Watch the direction of the last pivot, then trace the first diagonal step.']
+ ];
  function render(){
+   const [prompt,label,id,start]=study[current.number-1]||[];
+   node('motionExercise').textContent=prompt||'Compare the supporting leg and the direction of the chest.';
+   const reference=node('motionReference');
+   reference.hidden=!id;
+   if(id){
+     reference.href='https://www.youtube.com/watch?v='+id+'&t='+start+'s';
+     reference.textContent='Compare with '+label+' ↗'
+   }else reference.removeAttribute('href');
    node('motionCoverage').textContent=coverage[current.type];
    node('motionNote').textContent=current.note;
    const records=current.takes.map(id=>byId.get(id)).filter(Boolean);

@@ -31,3 +31,11 @@
  #motionLibrary li a { grid-template-columns:1fr; }
  #motionLibrary li a span:first-of-type { grid-row:4; margin-top:6px; }
 }
+#motionLibrary .watchMotion {
+  margin:12px 0; padding:12px 15px; border-left:3px solid var(--me);
+  background:var(--wash); border-radius:0 10px 10px 0;
+}
+#motionLibrary .watchMotion p {margin:4px 0 8px;padding:0;}
+#motionReference {color:var(--me);font-weight:650;text-underline-offset:3px;}
+#theoryShelf {margin:0;padding:0;border:0;border-top:1px solid var(--rule);}
+#theoryShelf summary {color:var(--me);}

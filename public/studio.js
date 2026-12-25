@@ -2069,10 +2069,6 @@ function adjustStretch(v){
 function refresh(){
  $('saveMove').checked=book.checks[num-1];
  spec=getScene();sequence=lessonPlan(stretch,spec.block.steps.length);
- const mark=[spec.scene.frames[0]];
- for(let m=1;m<=6;m++)mark.push(mark[m-1].map(p=>({...p,support:1-p.support,pre:0,pivot:0,delay:0})));
- spec.markScene={frames:mark,scope:spec.scene.scope||spec.scene.frames,offset:spec.scene.offset};
- spec.markBlock={key:'mark',steps:basicBlock.steps.map(r=>['Mark time',...r.slice(1)])};
  spec.home=DanceFlow.recovery(spec.scene);
  spec.timeline=DanceFlow.schedule(spec,sequence,stretch);
  [...$('routes').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===route));
@@ -2282,12 +2278,15 @@ function paintNow(force=false){
 
  let visually=spec,motion,stride;
  const reduced=stillSteps();
- if(preview&&(preview.manual==null||preview.paused)){
-   const seconds=span()*stretch,loop=cycling(),lesson=spec;
+ if(preview){
+   // A dragged count must show the identical hands, shoes and weight
+   // as playback. Only the inspector slider runs in linear step time.
+   const manual=preview.manual!=null&&!preview.paused;
+   const seconds=span()*stretch,loop=!manual&&cycling(),lesson=spec;
    const fresh=preview.fresh;
    const at=t=>DanceFlow.previewPose(lesson,t/seconds,loop,fresh);
-   const time=preview.beat*seconds;
-   const pose=livePreview;
+   const time=(manual?DanceFlow.previewBeat(lesson,preview.manual,f):preview.beat)*seconds;
+   const pose=livePreview??at(time);
    visually=pose.score;idx=pose.idx;f=pose.f;
    if(!reduced)stride=pose.stride;
    if(!reduced)motion={track:DanceFlow.track(lesson,at),time}

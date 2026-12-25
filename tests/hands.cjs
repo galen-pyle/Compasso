@@ -1,0 +1,40 @@
+// Works with a fresh local or live standalone session. No camera or microphone.
+const assert=require('node:assert/strict');
+module.exports=async function hands(p,shot){
+  await p.selectOption('#songlesson','1');
+  await p.selectOption('#viewAngle','hands');
+  const canvas=p.locator('#dance3d');
+  await p.waitForSelector('#dance3d[data-hands="2"]');
+  if(shot)await shot('basic',canvas);
+  await p.click('#stageExpand');
+  assert.equal(await p.inputValue('#viewAngle'),'hands');
+  await p.click('#stageExpand');
+  for(const [lesson,count,seek,name] of [[2,2,60,'inside'],[3,0,80,'lateral'],[10,3,80,'arch'],[11,4,70,'elastic']]){
+    await p.selectOption('#songlesson',String(lesson));
+    await p.locator('#mpulse button').nth(count).click();
+    await p.locator('#demoSeek').evaluate((slider,n)=>{
+      slider.value=n;slider.dispatchEvent(new Event('input',{bubbles:true}));
+    },String(seek));
+    await p.waitForFunction(()=>typeof window.lastDanceFrame.motion?.track==='function');
+    assert.equal(await p.inputValue('#viewAngle'),'hands');
+    const n=Number(await canvas.getAttribute('data-hands'));
+    if(name==='arch')assert.equal(n,1,'one overhead grip');
+    if(name==='elastic')assert.equal(n,2,'both elastic grips');
+    if(shot)await shot(name,canvas);
+  }
+  await p.selectOption('#viewAngle','hips');
+  assert.equal(await canvas.getAttribute('data-hands'),null);
+  await p.selectOption('#viewAngle','pair');
+  await p.selectOption('#songlesson','9');
+  const lib=p.locator('#motionLibrary');
+  await lib.locator(':scope > summary').click();
+  await p.waitForFunction(()=>document.querySelector('#motionReference').textContent.includes('Kadu'));
+  assert.match(await p.innerText('#motionReference'),/Kadu & Larissa/);
+  await p.click('#theoryShelf summary');
+  assert.equal(await p.locator('#theoryShelf a').count(),4);
+  assert.equal(await p.locator('#theoryShelf a[href*=".pdf"]').count(),2);
+  assert(await lib.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'overflow in motion library');
+  if(shot)await shot('library',lib);
+  await lib.locator(':scope > summary').click();
+  console.log('Hand view, immersion, grip changes, scrub, lesson references and reading list OK');
+};

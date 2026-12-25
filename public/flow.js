@@ -90,6 +90,26 @@ const DanceFlow=(()=>{
    return {frames,cost}
  }
 
+ // Rank whole paths, including the step on each side of the bridge.
+ // A direction change is less jarring inside the bridge than on entry.
+ // Below 5 cm, prefer a readable transfer over fitting a noisy angle.
+ function motionCost(rows,outgoing,entry){
+   let cost=0;
+   for(let i=0;i<2;i++){
+     const first=rows[0][i],foot=first.support;
+     let last=vsub(first.feet[foot],outgoing[i].feet[foot]);
+     for(let j=1;j<=rows.length;j++){
+       const p=(rows[j]||entry)[i],k=p.support;
+       const step=vsub(p.feet[k],rows[j-1][i].feet[k]);
+       const size=mag(step),next=j===rows.length;
+       const alignment=(step[0]*last[0]+step[1]*last[1])/Math.max(25,mag(last)*size);
+       if(!next)cost+=1.5*Math.max(0,11-size)**2+.09*Math.max(0,size-45)**2;
+       cost+=(next?88:j===1?37:24)*(1-alignment);
+       last=step
+     }
+   }
+   return cost
+ }
  // Carry the last travelling step through the change. The final two
  // footprints must stay exactly where the next figure expects them.
  // Approach those footprints *along* its first stride instead of
@@ -97,9 +117,8 @@ const DanceFlow=(()=>{
  function approach(frames,outgoing,entry){
    const count=frames.length-1;
    const start=frames[0],end=frames[count];
-   // Each adjustable landing continues some outgoing travel and then
-   // draws back from the opening marks to set up the next stride.
-   const curve=count===3?[[.12,.16]]:[[.6,0],[.4,.12],[.12,.4],[0,.4]];
+   // Outgoing momentum, setup for the next stride, shared rock in cm.
+   const curve=count===3?[[.12,.4,9]]:[[.6,0,10],[.4,.12,17],[.12,.4,14],[0,.4,7]];
    const cap=(v,len)=>mul(v,Math.min(1,len/Math.max(.01,mag(v))));
    const course=start.map((p,i)=>{
      const q=end[i],foot=1-q.support;
@@ -107,9 +126,13 @@ const DanceFlow=(()=>{
      const leave=cap(vsub(middle(p),middle(outgoing[i])),21);
      return {arrival,leave}
    });
-   // Reduce the bend for a tight crossing or a long recovery. Reuse the
-   // same amount for the pair so neither partner independently teleports.
-   for(const strength of [1,.65,.35]){
+   const maxGap=Math.max(120,...[start,end].map(row=>distance(middle(row[0]),middle(row[1]))));
+   const rock=Math.max(0,1-distance(center(start),center(end))/65);
+   // Compare the original opening rock with both partners travelling
+   // together forward, back or sideways. Plan once, outside rendering.
+   const directions=rock?[null,0,180,90,-90]:[null,0];
+   let best=frames,bestCost=Infinity;
+   for(const way of directions)for(const strength of [1,.65,.5,.35]){
      const result=[start];
      for(let j=1;j<=count;j++){
        const row=frames[j].map((target,i)=>{
@@ -117,8 +140,17 @@ const DanceFlow=(()=>{
          feet[foot]=target.feet[foot];
          if(j<count-1){
            const {arrival,leave}=course[i];
-           const [carry,reach]=curve[j-1];
+           const [carry,reach,amount]=curve[j-1];
            const offset=vsub(mul(leave,carry),mul(arrival,reach));
+           if(way!==null){
+             // Cover a long return early so the last quick is already
+             // travelling into the next slow step.
+             const progress=count===6&&!rock?[.34,.54,.78,1][j-1]:j/(count-1);
+             const path=lerp2(start[i].feet[foot],end[i].feet[foot],progress);
+             const bend=rot([0,amount*rock],frames[j][0].angle+way);
+             feet[foot]=vadd(path,bend);
+             if(j===count-2&&mag(arrival)>6)feet[foot]=lerp2(feet[foot],end[i].feet[foot],strength*.84)
+           }
            feet[foot]=clearLane(vadd(feet[foot],mul(offset,strength)),feet[1-foot],target.angle,foot?1:-1);
            if(j===count-2)
              feet[foot]=clearLane(feet[foot],end[i].feet[1-foot],frames[j+1][i].angle,foot?1:-1)
@@ -130,12 +162,14 @@ const DanceFlow=(()=>{
          const span=rot(vsub(p.feet[1],p.feet[0]),-p.angle);
          return span[0]>9&&mag(span)<51&&distance(p.feet[p.support],result[j-1][i].feet[p.support])<65
        });
-       if(gap<60||gap>120||!clear)break;
+       if(gap<60||gap>maxGap||!clear)break;
        result.push(row)
      }
-     if(result.length===frames.length)return result
+     if(result.length!==frames.length)continue;
+     const cost=motionCost(result,outgoing,entry);
+     if(cost<bestCost){bestCost=cost;best=result}
    }
-   return frames
+   return best
  }
  // Choose a shared rotation and translation, never an independent path
  // for each partner. Prefer short steps, open lanes, and room to travel.
@@ -224,9 +258,18 @@ const DanceFlow=(()=>{
      const turn=nearest(first[i].angle-p.angle);
      return turn===-180&&arc>0?180:turn
    });
-   const reach=Math.max(...last.map((p,i)=>distance(middle(p),middle(first[i]))));
-   const short=reach<32&&turns.every(t=>Math.abs(t)<36);
-   const count=short?2:reach>72||around?6:4;
+   // Keep the same six transfers per bar even for a very short return.
+   // Preserve the turn count, including a full revolution, on the way in.
+   const count=6;
+   if(!around){
+     const home=first.map((p,i)=>{
+       const angle=last[i].angle+turns[i];
+       return {...p,angle,chest:angle+(p.chest-p.angle)}
+     });
+     const path=bridge(last,home,count);
+     return {frames:approach(path.frames,scene.frames.at(-3),scene.frames[1]),
+       offset:scene.offset,scope:scene.scope||scene.frames}
+   }
    // Keep the free shoe on its side of the supporting ball when
    // approaching a pivot. All coordinates here are in centimetres.
    function beside(target,base,angle,side){
@@ -234,14 +277,14 @@ const DanceFlow=(()=>{
      return vadd(target,rot([side*Math.max(0,12-width),0],angle))
    }
    for(let j=1;j<=count;j++){
-     const u=j/count,t=around?u:Math.min(1,j/(count-1));
-     const c=lerp2(start,end,t);
-     const axis=around?rot([33,0],bearing(a)+arc*t):lerp2(a,b,t);
+     const u=j/count;
+     const c=lerp2(start,end,u);
+     const axis=rot([33,0],bearing(a)+arc*u);
      const row=frames.at(-1).map((p,i)=>{
        const from=last[i],to=first[i],foot=1-p.support,side=foot?1:-1;
        const angle=from.angle+turns[i]*u;
        const open=blend(from.chest-from.angle,to.chest-to.angle,u);
-       const pivot=around?turns[i]/count/2:0;
+       const pivot=turns[i]/count/2;
        const feet=p.feet.slice();
        if(j===count||!pivot&&j===count-1){
          feet[foot]=to.feet[foot]
@@ -265,7 +308,6 @@ const DanceFlow=(()=>{
  // bounds are those of the original phrase, including its alternate exit.
  function recovery(scene){
    const home=repeat(scene);
-   const n=home.frames.length-1;
    const end=scene.frames.at(-1);
    const closed=end.every((p,i)=>{
      const q=scene.frames[0][i];
@@ -273,16 +315,37 @@ const DanceFlow=(()=>{
        Math.abs(nearest(p.angle-q.angle))<.01&&p.feet.every((x,j)=>distance(x,q.feet[j])<.01)
    });
    const block={key:'mark',steps:home.frames.slice(1).map(()=>['Walk back'])};
-   return {scene:home,block,closed,beats:n===2?2:4}
+   return {scene:home,block,closed,beats:4}
  }
 
+ // Mark a compact basic on the count-in. Both dancers move along one
+ // axis, including when they start at a right angle. Aim the last quick
+ // into the next lead step and finish exactly on the opening support.
+ function markTime(scene){
+   const first=scene.frames[0],frames=[first];
+   const [lead,follow]=first;
+   const angle=lead.angle+nearest(follow.angle-180-lead.angle)/2;
+   const foot=1-lead.support;
+   const entry=vsub(scene.frames[1][0].feet[foot],lead.feet[foot]);
+   const direction=rot(entry,-angle)[1]<0?-1:1;
+   for(const cm of [12,16,6,-8,0,0]){
+     const shift=rot([0,direction*cm],angle);
+     frames.push(frames.at(-1).map((p,i)=>{
+       const support=1-p.support,feet=p.feet.slice();
+       feet[support]=vadd(first[i].feet[support],shift);
+       return {...p,feet,support,pre:0,pivot:0,delay:0}
+     }))
+   }
+   return {scene:{frames,scope:scene.scope||scene.frames,offset:scene.offset},
+     block:{key:'mark',steps:stepsFor(frames)}}
+ }
  // The first eight beats mark time. At subsequent set boundaries the
  // preceding figure can finish during that same count-in. Build the first
  // set and a repeating set, with a future landing for the final pickup.
  function schedule(spec,sequence,pace){
    const notes=[];
    const main={scene:spec.scene,block:spec.block};
-   const mark={scene:spec.markScene,block:spec.markBlock};
+   const mark=markTime(spec.scene);
    const home=spec.home;
    function add(score,start,stepTime){
      score.block.steps.forEach((_,j)=>notes.push({score,idx:j+1,at:start+stepTime(j)}))
@@ -299,9 +362,7 @@ const DanceFlow=(()=>{
        let t=base+start+timeAt(main.block.steps.length)*pace;
        const next=base+(until===96?104:until);
        if(!home.closed){
-         // All gaps contain a whole number of bars. Use one bar for
-         // travel, keeping the two short returns on beats one and three.
-         add(home,t,j=>home.block.steps.length===6?timeAt(j):j*4/home.block.steps.length);
+         add(home,t,timeAt);
          t+=4
        }
        wait(t,next)
@@ -383,7 +444,8 @@ const DanceFlow=(()=>{
    // Anatomical left and right are opposite in partner practice.
    const loads=globalThis.CompassoLibrary.data.spot?.[role?'follow':'lead'];
    const side=frames[index+1][role].support;
-   const load=loads?.[(index-index%2+side)%loads.length]?.values.load;
+   const transfer=loads?.[(index-index%2+side)%loads.length]?.values;
+   const load=transfer?.load;
    // Denoise inside a transfer without shifting its peak or smearing a
    // landing. The endpoint slopes match the shared double-support pace.
    const curve=load?.map((v,i)=>i===0||i===8?0:.01*(.68*v+.16*(load[i-1]+load[i+1])));
@@ -393,9 +455,13 @@ const DanceFlow=(()=>{
      return a*b>0?2*a*b/(a+b):0
    });
    const mirror=data.study&&role?-1:1;
+   const freeShoe=(mirror<0?1-side:side)?'L':'R';
+   const shoeYaw=clip.values['yaw'+freeShoe]?.slice(1,8);
+   const shoeRoll=clip.values['roll'+freeShoe]?.slice(1,8);
    const strength=weight*(id==='leader'&&role?.15:1);
    const connects=d=>steps[index+d]?.[0]===id&&steps[index+d][1]===j+d;
    const start=!connects(-1),end=!connects(1);
+   const hands=mirror<0?['R','L']:['L','R'];
    function sample(u){
      const phase=8*clamp(u),k=Math.min(7,Math.floor(phase));
      const fade=(start?ease(u/.33):1)*(end?ease((1-u)/.33):1);
@@ -409,12 +475,23 @@ const DanceFlow=(()=>{
      const t=phase-k,v=1-t;
      const pressure=curve?clamp(blend(curve[k],curve[k+1],ease(t))+
        t*v*(v*slope[k]-t*slope[k+1])):undefined;
-     return {id,sourceIndex:j,mirror,strength:strength*fade,load:pressure,drive:read('drive'),
+     // Retain the differences between the four actual transfers of
+     // each dancer. Remove the slope between double-support endpoints.
+     const residual=key=>{
+       const m=transfer?.[key];
+       return m?.length===9 ? .01*(blend(m[k],m[k+1],t)-blend(m[0],m[8],u)):0
+     };
+     const arms=hands.map(side=>({height:read('height'+side),reach:read('reach'+side),
+       open:read('open'+side),elbow:read('elbow'+side)}));
+     return {id,sourceIndex:j,mirror,strength:strength*fade,load:pressure,drive:read('drive'),arms,
+       inclination:residual('roll'),sink:residual('settle'),coil:residual('twist'),
        root:clip.values.travel?root:null,travel:read('travel'),
        sway:mirror*read('sway'),settle:read('settle'),
        lean:read('lean'),side:mirror*read('side'),twist:mirror*read('twist'),
        tilt:mirror*read('tilt'),roll:mirror*read('roll'),bend:read('bend'),
        heel:read('heel'),hand:read('hand'),gap:read('gap'),
+       shoeRoll:shoeRoll?strength*channel(shoeRoll,u):undefined,
+       shoeYaw:shoeYaw?mirror*strength*channel(shoeYaw,u):undefined,
        lift:strength*channel(clip.lift,u)}
    }
    return {sample,path:clip.path,curve:clip.curve,strength}
@@ -434,7 +511,7 @@ const DanceFlow=(()=>{
    const image=take?.[0],world=source?.path;
    // A profile or rear view has a reliable screen-space travel axis.
    // Fuse it with the relative ankle projection when both were visible.
-   const path=image&&world?image.map((x,i)=>(x+world[i])/2):image??world;
+   const path=image&&world?image.map((x,i)=>blend(x,world[i],.75)):image??world;
    // Use the contact-to-contact timing from the clear camera axis. A
    // large single-frame displacement means an occluded shoe or a turn.
    // Reduce its influence to avoid snapping into the last few samples.
@@ -444,9 +521,22 @@ const DanceFlow=(()=>{
      for(let k=0;k<7;k++)peak=Math.max(peak,path[k]-(path[k-1]||0));
      fidelity=(source?.strength??1)*(.97-.70*arc)*(1-.30*ease((peak-31)/37))
    }
+   // Retain quick collections between two holds. A monotone cubic
+   // passes through the denoised observations without overshoot. Mix
+   // with the broader curve to soften acceleration in turns.
+   const timed=path&&[0,...path,100].map((v,i,row)=>
+     .01*(i>0&&i<8?.60*v+.20*(row[i-1]+row[i+1]):v));
+   const slopes=timed?.map((v,i)=>{
+     if(!i||i===8)return 0;
+     const a=v-timed[i-1],b=timed[i+1]-v;
+     return a*b>0?2*a*b/(a+b):0
+   });
    function sweep(u){
      const planned=ease(u)+1.4*arc*(u*(1-u))**2*(1-2*u);
-     return path?blend(planned,channel(path,u,100),fidelity):planned
+     if(!path)return planned;
+     const i=Math.min(7,Math.floor(8*u)),t=8*u-i,v=1-t;
+     const observed=blend(timed[i],timed[i+1],ease(t))+t*v*(v*slopes[i]-t*slopes[i+1]);
+     return blend(planned,blend(channel(path,u,100),observed,.4*(1-arc)),fidelity)
    }
    // The ankle curves out of the straight line between contacts. Work
    // perpendicular to that line in the rotating support frame, limiting
@@ -455,7 +545,9 @@ const DanceFlow=(()=>{
    const across=span>0?[-delta[1]/span,delta[0]/span]:[0,0];
    const bend=source?.curve?fidelity*(1-arc):0;
    const width=Math.min(11,side*from[0],side*to[0]);
-   const gather=travel*(.10+.23*across[0]**2)*(1-.87*bend);
+   // Pass closer when travelling along the lane. Keep the full
+   // sideways stride for Lateral and space for the heel on a pivot.
+   const gather=travel*(.065+.50*across[0]**2)*(1-.55*bend)*(1-.72*arc);
    function location(u,x){
      const reach=lerp2(from,to,x),pass=4*x*(1-x);
      const tuck=pass*(gather+.52*arc);
@@ -465,7 +557,7 @@ const DanceFlow=(()=>{
      reach[0]-=side*(room<6?room*room/12:room-3)*tuck;
      reach[1]*=1-arc*.53*pass;
      if(bend){
-       const lateral=6*bend*Math.tanh(channel(source.curve,u)*span/6);
+       const lateral=7*bend*Math.tanh(channel(source.curve,u)*span/7);
        // Near the planted shoe, reserve one clear lane. Taper an inward
        // curve smoothly rather than clipping the ankle at the boundary.
        const space=Math.max(0,side*reach[0]-width),dx=side*across[0]*lateral;
@@ -487,17 +579,23 @@ const DanceFlow=(()=>{
      return paths
    }
    function sample(u){
-     const x=sweep(u),feet=[],bearings=[];
+     const x=sweep(u),feet=[],bearings=[],capture=source?.sample(u);
      feet[a.support]=base;
      feet[foot]=location(u,x);
      bearings[a.support]=start+a.pivot*x;
-     bearings[foot]=p.angle+(a.pre+turn)*x;
+     // The toe can open and collect independently of the torso. Keep
+     // the observed residual in the free shoe only, easing to the
+     // taught bearing at both contacts even in a mixed figure.
+     const opening=capture?.shoeYaw;
+     const point=opening==null?4*x*(1-x)*travel*(side*4+3*delta[0]/Math.max(42,span))
+       :14*Math.tanh(.65*opening/(14*rad));
+     bearings[foot]=p.angle+(a.pre+turn)*x+point*(1-.65*arc);
      // Lift as the shoe actually passes the other leg. Keep part of
      // the timed release for the heel even on a delayed push-off.
      const y=ease(u),air=4*blend(y*(1-y),x*(1-x),.38);
      return {feet,support:a.support,angle:start+turn*x,
        chest:blend(chest0,chest1,x),bearings,swing:{u,travel,pivot:a.pivot,trail,
-         air,capture:source?.sample(u),
+         air,capture,
          knee:channel(take?.[1],u),heel:channel(take?.[2],u),carry:channel(take?.[3],u)}}
    }
    return {p,b,take,steps,index,sample}
@@ -550,11 +648,11 @@ const DanceFlow=(()=>{
    const at=loop?mod(beat-pickup,period):Math.min(end,beat)-pickup;
    const back=loop&&at>=end;
    const score=back?spec.home:spec,down=back?at-end:at;
-   const n=score.block.steps.length,walk=back&&n!==6;
+   const n=score.block.steps.length;
    let j=0;
-   while(j+1<n&&(walk?j+1:timeAt(j+1))<=down)j++;
-   const since=down-(walk?j:timeAt(j));
-   const width=walk?1:lengthAt(j);
+   while(j+1<n&&timeAt(j+1)<=down)j++;
+   const since=down-timeAt(j);
+   const width=lengthAt(j);
    const last=j===n-1;
    if(last&&!loop)return {score,idx:n,f:.5+.5*glide(since/(width-pickup),width-pickup,.34)};
    const next=last?(back||spec.home.closed?spec:spec.home):score;

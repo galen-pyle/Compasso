@@ -28,6 +28,9 @@ const shots=process.env.COMPASSO_SHOTS;
      assert.equal(await p.locator('#siteNav,#online,#ytArea,iframe').count(),0);
      return p;
    }
+   const closeup=await open();
+   await require('./hands.cjs')(closeup);
+   await closeup.close();
    const rehearsal=await open();
    await require('./motion.cjs')(rehearsal);
    await rehearsal.close();

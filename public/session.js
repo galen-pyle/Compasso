@@ -24,7 +24,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    map(on&&innerWidth>=960);
    if(on){
      focus(true);
-     if(!['eyes','followLead','custom','studio','hips'].includes(picker.value))angle('followLead')
+     if(!['eyes','followLead','custom','studio','hips','hands'].includes(picker.value))angle('followLead')
    }else if(restore){
      if(!session)focus(previousView.focus);
      if(picker.value==='followLead')angle(previousView.angle)
