@@ -329,7 +329,7 @@ const DanceFlow=(()=>{
    for(let j=1;j<=count;j++){
      const u=j/count;
      const c=lerp2(start,end,u);
-     const axis=rot([33,0],bearing(a)+arc*u);
+     const axis=rot([scene.embrace==='orbit'?19:33,0],bearing(a)+arc*u);
      const row=frames.at(-1).map((p,i)=>{
        const from=last[i],to=first[i],foot=1-p.support,side=foot?1:-1;
        const angle=from.angle+turns[i]*u;

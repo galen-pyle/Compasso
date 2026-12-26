@@ -127,7 +127,7 @@ main { padding-top:6px; }
 @media(min-width:761px) and (max-width:900px) {
  #music { --scrubber:46px; }
 }
-#music .musicstage { display:grid; grid-template-columns:minmax(0, .93fr) minmax(0,1.07fr); --view-height:clamp(275px,calc(100svh - 340px - var(--routes) - var(--scrubber)),740px); align-items:stretch; background:var(--mat); }
+#music .musicstage { display:grid; grid-template-columns:minmax(0, .93fr) minmax(0,1.07fr); --view-height:clamp(275px,calc(100svh - 340px - var(--routes) - var(--scrubber) - var(--hold-space,0px)),740px); align-items:stretch; background:var(--mat); }
 #music .songLeft, #pairStage { min-width:0; position:relative; height:var(--view-height); box-sizing:border-box; }
 #music .songLeft { padding:0; display:grid; grid-template-rows:40px minmax(0,1fr) 35px; }
 #music .songLeft>.between, .sceneBar { display:flex; justify-content:space-between; align-items:center; padding:5px 18px 0; height:40px; color:var(--soft); font-size:14px; }
@@ -206,7 +206,7 @@ main { padding-top:6px; }
  #music .mxbar:has(+#mxRoute:not([hidden])) { margin-bottom:6px; }
  #music #mxRoute { margin-bottom:6px; }
  #music:has(>#mxRoute:not([hidden])) { --routes:64px; }
- #music .musicstage { --view-height:clamp(211px,calc(100svh - 522px - var(--routes)),412px); grid-template-columns:45% 55%; }
+ #music .musicstage { --view-height:clamp(211px,calc(100svh - 522px - var(--routes) - var(--hold-space,0px)),412px); grid-template-columns:45% 55%; }
  #music .songRight { grid-template-columns:1fr; }
  #music .prompt { padding:12px 14px 4px; gap:3px; }
  #music .countStrip { padding:8px 14px 10px; gap:5px; }
@@ -292,6 +292,19 @@ main { padding-top:6px; }
 #music .practiceExtras .linkMoves { min-height:44px; padding-left:0; margin-right:auto; }
 #music .practiceExtras .precision { margin:0; text-align:right; }
 #music #goalLabel { margin-left:10px; color:var(--soft); }
+#holdBar { background:var(--mat); border-top:1px solid var(--rule); display:flex; gap:14px; align-items:center; padding:5px 16px; font-size:14px; }
+#holdBar label { display:flex; align-items:center; gap:8px; color:var(--soft); }
+#holdChoice { background-color:var(--deck); color:var(--ink); font-size:15px; padding:4px 9px; min-height:40px; max-width:215px; }
+#holdChoice:disabled { color:var(--ink); opacity:1; cursor:default; }
+#holdCue { line-height:1.35; }
+#holdGuide { margin-left:auto; display:flex; align-items:center; min-height:42px; font-weight:600; white-space:nowrap; }
+#music:is(.mixing,.jamming,[data-match],.drilling) #holdBar,#studioUnit.immersive #holdBar { display:none; }
+@media(max-width:760px){
+ #holdBar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 6px; padding:4px 10px 8px; font-size:13px; }
+ #holdBar label { gap:5px; min-width:0; }
+ #holdChoice { max-width:100%; min-width:0; font-size:14px; padding-left:6px; }
+ #holdCue { grid-column:span 2; grid-row:2; }
+}
 #music .songchallenge { padding-top:6px; border:none; }
 #music>details { padding-block:6px; }
 #music #goalPanel:not([open])>*:not(summary) { display:none; }
@@ -299,15 +312,17 @@ main { padding-top:6px; }
 /* Hands-free also removes the training bar and the below-stage tools. */
 :root[data-dance-focus] :is(header,footer,#music .practiceExtras,#music>details) { display:none; }
 :root[data-dance-focus] main { padding-block:10px; }
-:root[data-dance-focus] #music .musicstage { --view-height:clamp(275px,calc(100svh - 294px - var(--routes) - var(--scrubber)),800px); }
+#music:not(.mixing,.jamming,[data-match],.drilling) { --hold-space:58px; }
+:root[data-dance-focus] #music .musicstage { --view-height:clamp(275px,calc(100svh - 294px - var(--routes) - var(--scrubber) - var(--hold-space,0px)),800px); }
 @media(max-width:760px) {
+ #music:not(.mixing,.jamming,[data-match],.drilling) { --hold-space:34px; }
  #music #focusPractice { grid-column:2; grid-row:1; justify-self:end; margin:0; }
  #music #focusPractice,#music #soundToggle { font-size:14px; padding-inline:11px; }
  #music .actions { min-width:0; }
  #music #openLibrary svg { display:inline; width:18px; }
  #music #soundSettings { padding-inline:10px; }
  #music #soundSettings .mixSliders { gap:10px; min-width:0; }
- :root[data-dance-focus] #music .musicstage { --view-height:clamp(212px,calc(100svh - 482px - var(--routes)),412px); }
+ :root[data-dance-focus] #music .musicstage { --view-height:clamp(212px,calc(100svh - 482px - var(--routes) - var(--hold-space,0px)),412px); }
 }
 @media(max-width:365px) {
  #music #openLibrary svg { display:none; }

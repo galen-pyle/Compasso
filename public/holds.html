@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compasso · Partner holds</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--deck:#121f33;--ink:#f3f6fa;--muted:#bdccdc;--mint:#66e5c0;--amber:#ffb46d;--rule:#36475e}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",sans-serif;margin:0}
+header,main,footer{width:min(1090px,93%);margin:auto}
+header,.row,.pair,.keys{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:18px 0}.logo{display:flex;align-items:center;letter-spacing:-.05em;font-size:23px;font-weight:700}.logo img{width:40px}
+a{color:var(--mint);font-weight:550;text-underline-offset:4px;text-decoration-color:#4b8c7e}
+a:hover{color:white}a:focus-visible,button:focus-visible,select:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1{font-size:clamp(30px,4vw,49px);line-height:1.1;letter-spacing:-.05em;margin:0 0 14px}
+h2{font-size:25px;line-height:1.2;letter-spacing:-.035em}h3{font-size:18px}
+button,select{background:var(--deck);color:inherit;font:600 15px "Avenir Next","Segoe UI",sans-serif;padding:8px 14px;min-height:44px;border:1px solid var(--rule);border-radius:9px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--mint)}
+button[aria-pressed=true],.chosen{color:var(--bg);background:var(--mint);border-color:var(--mint)}
+select option{color:var(--ink);background:var(--deck)}
+.switch{display:flex;gap:6px;flex-wrap:wrap}
+section.pair{align-items:stretch;gap:0;background:var(--deck);border:1px solid var(--rule);border-radius:17px;overflow:hidden}
+#stage{position:relative;background:radial-gradient(ellipse at 50% 52%,#253c56,#101c30 76%);min-width:0;flex:1.25;border-right:1px solid var(--rule)}
+.viewport{position:relative;height:clamp(380px,54vh,570px)}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.keys{pointer-events:none;position:absolute;left:16px;right:16px;top:15px;font-size:14px;font-weight:600}
+.keys span:first-child{color:var(--mint)}.keys span:last-child{color:var(--amber)}
+#fallback{position:absolute;top:30%;padding:26px}
+nav{padding:0 12px 14px;display:flex;justify-content:center;gap:5px}
+#notes{flex:1;padding:clamp(19px,3vw,34px);align-self:center;min-width:0}
+#title{font-size:clamp(25px,3vw,34px);margin-top:20px}
+#pt,small,footer,#hint{font-size:14px;color:var(--muted)}
+#intro{margin:14px 0 6px}
+#pt{margin:3px 0;color:var(--mint);font-weight:600}
+#notes .switch{display:grid;grid-template-columns:1fr 1fr}#notes select{grid-column:span 2}
+.pin,.num{background:#edfffa;color:var(--bg);display:grid;place-items:center;font:700 15px/1 "Avenir Next",sans-serif;border-radius:50%;width:26px;height:26px}
+.pin{position:absolute;transform:translate(-50%,-50%);pointer-events:none;border:2px solid #18263b;box-shadow:0 0 0 1px #fff}
+.pin b{position:relative;background:inherit;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}
+.pin i{position:absolute;height:1.6px;top:50%;left:50%;background:white;transform-origin:left;filter:drop-shadow(0 1px 1px #101520)}
+.pin i:after{content:'';position:absolute;right:-4px;top:-3px;width:7px;height:7px;border-radius:50%;background:white}
+[hidden]{display:none!important}
+ol{padding:0;list-style:none;margin:13px 0}
+li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+.num{flex:none}
+.apart .num{background:var(--rule);color:var(--ink)}
+#hint{text-align:center;margin:12px 0 28px}
+details{border-top:1px solid var(--rule)}
+summary{font-weight:650;font-size:23px;letter-spacing:-.035em;cursor:pointer;padding:16px 0}
+summary::marker{color:var(--mint);font-size:16px}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:20px 36px;padding:8px 0 25px}
+.guide p{color:var(--muted);margin-top:4px;font-size:15px;max-width:58ch}
+.guide h3{line-height:1.3}.guide .both{grid-column:1/-1;max-width:80ch}
+footer{border-top:1px solid var(--rule);padding:21px 0 45px}
+@media(max-width:800px){.pair{display:block}#stage{border:0;border-bottom:1px solid var(--rule)}.viewport{height:clamp(268px,43vh,435px)}.guide{grid-template-columns:1fr;gap:20px}#notes{padding:17px}#title{margin-top:14px}button,select{padding:7px 9px;font-size:14px}header{padding:10px 0}.logo{font-size:20px}header a{font-size:14px}#intro{margin-top:8px}nav{padding-bottom:10px}h1{margin-bottom:11px}}
+</style>
+<header><div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij4KICA8cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI4IiBmaWxsPSIjMGIxMjIwIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjYgMCkgc2tld1goLTIxKSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjE1Ij4KICAgIDxwYXRoIGQ9Ik00NCAzM3Y2Mm0yNC0zMHYzMCIgc3Ryb2tlPSIjNjZlNWMwIi8+CiAgICA8cGF0aCBkPSJNOTIgMzN2MzAiIHN0cm9rZT0iI2ZmYjQ2ZCIvPgogIDwvZz4KPC9zdmc+Cg==" alt="">Compasso</div><a href="./">Open practice</a></header>
+<main>
+<h1>Where do we connect?</h1>
+<section class="pair" aria-label="Compare partner holds">
+<div id="stage">
+<div class="viewport">
+<canvas id="scene" tabindex="0"></canvas>
+<div class="keys"><span>Lead · Mint</span><span>Follow · Amber</span></div>
+<div hidden id="one" class="pin"><i></i><b>1</b></div><div hidden id="two" class="pin"><i></i><b>2</b></div>
+<p id="fallback" hidden>Open in a WebGL-enabled browser for 3D. The cues and reading list work without it.</p>
+</div>
+<nav aria-label="Camera angle"><button data-view="pair">Side</button><button data-view="over">Overhead</button><button data-view="detail">Hands</button></nav>
+</div>
+<div id="notes">
+<div class="switch" role="group" aria-label="Compare contact">
+<button data-hold="embrace">Open embrace</button><button data-hold="hands">Open hold</button>
+<select id="others" aria-label="Other connections"><option value="" disabled>More connections</option><option value="single">One hand · Lead left</option><option value="right">One hand · Lead right</option><option value="crossed">Crossed hands</option><option value="close">Close embrace</option><option value="shadow">Shadow</option><option value="wifi">Dancing apart</option></select>
+</div>
+<div aria-live="polite"><h2 id="title"></h2><p id="pt"></p><p id="intro"></p>
+<ol><li><span class="num">1</span><span id="a"></span></li><li><span class="num">2</span><span id="b"></span></li></ol></div>
+<a href="https://bathzouk.co.uk/library/fundamentals/concepts/different-holds/">Bath Zouk’s hold guide</a>
+</div>
+</section>
+<p id="hint">Drag to orbit or use the arrow keys. Home resets the view. These are illustrative poses. The numbered points show contact locations, including those behind a body.</p>
+<details open><summary>Where to practice contact</summary>
+<div class="guide">
+<div><h3>8 · Ioiô</h3><p>In this version the lead’s right hand meets the follow’s left. Give the follow room to turn in. Allow the arm to travel with the body before inviting the return. Switch to Footwork only to isolate the steps.</p><a href="https://www.youtube.com/watch?v=fcyvCoHN5g8&t=142s">Tiago &amp; Emilia · exits at 2:22</a></div>
+<div><h3>9 · Bônus à direita</h3><p>Learn the traveling turn first. Track which side of the lane you take, then where the follow finishes. A connected version and a released version need separate cues. Compasso shows a release and a new offer at the exit.</p><a href="https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=35">Santos · trace the paths</a></div>
+<div><h3>13 · Vira-lateral</h3><p>Start with two hands. Watch in Hand view as the lead’s right palm moves to the follow’s upper back. During the pivot, that palm is the point of contact. Offer the free hand again as you face each other for Lateral.</p><a href="https://bathzouk.co.uk/library/fundamentals/moves/lateral/">Bath Zouk · read Entries</a></div>
+<div><h3>5 · Onda and 12 · Balanço</h3><p>Try Balanço after Lateral to practice traveling diagonally. Use Onda to practice a wave through your own chest, ribs and pelvis. Marking time without a wave is the simpler in-place basic, básico no lugar.</p><a href="https://www.onlinezoukschool.com/onlinetutorials">Tiago &amp; Emilia · beginner syllabus</a></div>
+</div></details>
+<details><summary>Your practice order</summary>
+<div class="guide">
+<div><h3>Keep the pulse</h3><p>1 Passo básico · 2 Viradinha · 3 Lateral. Start a song by moving through all three without losing the pulse.</p></div>
+<div><h3>Change direction</h3><p>12 Balanço · 6 Básico girando · 11 Elástico · 13 Vira-lateral. Watch whether your partner can tell when travel changes before your arms straighten.</p></div>
+<div><h3>Prepare turns</h3><p>Insert a simple turn, giro simples, and an opening, abertura. Then try 14 Giro do condutor · 4 Soltinho · 7 Giro com deslocamento. Separate the invitation to travel from the invitation to turn.</p></div>
+<div><h3>Connect the turns</h3><p>8 Ioiô · 9 Bônus à direita · 16 Bônus à esquerda · 10 Improvisação · 15 Soltinho circular. Practice each exit into a comfortable basic.</p></div>
+<div><h3>Study with a teacher</h3><p>17 Pião · 18 Pião com saída em diagonal. Have a teacher check the connection and exit before adding speed.</p></div>
+<div><h3>Parallel practice</h3><p>5 Onda. Work on your own articulation in place, then over the basic. A partner-led wave is a separate skill.</p></div>
+</div></details>
+<details><summary>Video courses, books and PDFs</summary>
+<div class="guide">
+<div><h3><a href="https://www.districtzouk.com/courses/free-classes">District Zouk · free sampler</a></h3><p>Try a class first. The paid series separates lead and follow mechanics before bringing the partners together. <a href="https://www.districtzouk.com/courses/brazilian-zouk-starting-from-scratch-part-ii">Part II</a> covers opening and turns. <a href="https://www.districtzouk.com/courses/brazilian-zouk-starting-from-scratch-part-iii">Part III</a> covers Ioiô and Bônus.</p></div>
+<div><h3><a href="https://www.rachelandlaura.net/programs">Rachel &amp; Laura · textbooks</a></h3><p>Their <a href="https://www.rachelandlaura.net/challenge-page/ebd68b61-6898-4bf4-a82e-7f8ae5996a42">video course</a> works from the basic through opening, simple turns, Soltinho, Ioiô and Bônus. Separate paid offerings.</p></div>
+<div><h3><a href="https://www.brazilianzoukcouncil.com/educational/movements">Brazilian Zouk Dance Council</a></h3><p>Look up a particular movement in the public collection. Compare the lead’s entry, point of contact and exit on separate passes.</p></div>
+<div><h3><a href="https://zoukinvix.wixsite.com/zouk/livrozoukbrasileiro">Douglas Costa · Zouk Brasileiro</a></h3><p>Portuguese book on history, biomechanics, dance structure and music. The link is the author’s overview.</p></div>
+<div><h3><a href="https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=25">Arthur Santos · hands</a></h3><p>Compare the hand positions on PDF pages 25–26, the footwork on <a href="https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=6">pages 6–7</a> and the Bônus path on pages 35–36.</p></div>
+<div><h3><a href="https://www.peb.ufrj.br/images/Tese0353_2021_11_30.pdf#page=46">Ana Carolina Navarro · turn axes</a></h3><p>PDF pages 46–47 explain the wrist and supporting foot measurement for a specific competition turn. Compare the <a href="https://portalanda.org.br/wp-content/uploads/2020/12/ANDA-2020-EBOOK-5-DAN%C3%87A-E-TECNOLOGIA.pdf#page=84">ANDA motion-capture illustrations</a>.</p></div>
+</div></details>
+</main><footer>Personal study guide · Compasso lesson numbers are preserved for lookup. The sequence is a recommendation. Hold names vary by teacher. Choose contact together and leave room to release.</footer>
+<script src="holds.js"></script>
+</html>

@@ -2,6 +2,14 @@
 
 Use **Practice → Geometry → Studies**. On a phone choose Geometry from the 3D camera menu. Pick a study to open the lesson paused at the teaching moment. Move the slow-motion slider, press Continue to watch the exit or Continuous to repeat the whole figure. Choose Diagonal to hide the guides. [Research and measurement notes](movement-references.md) link directly to the figures and exercises.
 
+## From the basic to a connected turn
+
+Work through **1 → 2 → 3**, then **12 → 6 → 5**. Balanço changes the direction of weight transfer. Onda isolates a body wave over a simple rhythm. Continue through **11 → 13**, **14 → 4 → 7**, **8 → 9 → 16**, **10 → 15**, then **17 → 18**. The number identifies the lesson. Choose the next group when both roles can finish the current one in balance.
+
+In a single lesson, use **Hand view** and pause on a count. The **Hold** menu offers the variations modeled for this figure. In 13, watch the lead’s right palm travel to the follow’s upper back and back to the hand. In 8, the lead’s right stays with the follow’s left. In 9 and 16, look for the moment the hands release before they meet again. Other teachers may use a different entry or return.
+
+The [hold guide](https://zoukdance.vercel.app/holds.html) lets you compare eight positions from the side, overhead or close to the hands. Close embrace and shadow are studies of a position. Practice doesn’t impose them on a moving figure. Dance Mix uses its own transition choreography.
+
 ## What to practice now
 
 Progress by what you can repeat with control. These are practice suggestions for the current 18 lessons. Advanced demonstrations are for observation and instructor review.

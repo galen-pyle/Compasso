@@ -13,6 +13,12 @@ node tools/preview.mjs 4173
 
 The preview listens only on this machine. Use the server for the local model files and camera features. Opening the HTML file directly skips the server. For a hosted release, use HTTPS.
 
+## Practice with a partner
+
+In **Practice**, pause a count and pick **Hand view**. The **Hold** control shows the options for that figure. Compare open embrace and two hands in Passo básico, Balanço or Básico girando. Switch to **Footwork only** to mark the same rhythm apart. The [3D hold guide](https://zoukdance.vercel.app/holds.html) shows eight connection examples, with each contact labeled from the lead’s perspective.
+
+Lesson numbers stay attached to your saved progress. The menus and Next button follow the [practice sequence](docs/practice-waves.md), so Balanço now comes after Lateral.
+
 ## Play a song
 
 Open **Practice → Step game**. **Steps** keeps the original 24-step drill. The two song games also have shareable links. Opening a link leaves the camera off.
