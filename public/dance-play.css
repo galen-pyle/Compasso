@@ -54,6 +54,22 @@
 #matchReadout small { color:var(--soft); font-size:15px; }
 #matchReadout .calling :is(b,small) { color:var(--them); }
 #matchReward { text-align:right; }
+#matchPulse { display:grid; grid-template-columns:2fr 1fr 1fr 2fr 1fr 1fr; gap:4px; margin:4px 0; }
+#matchPulse span { display:grid; grid-template-columns:1fr 21px; align-items:center; background:var(--mat); border:1px solid var(--rule); min-height:28px; border-radius:7px; color:var(--soft); }
+#matchPulse strong { grid-column:1; grid-row:1/span 2; text-align:center; font-size:14px; font-weight:600; }
+#matchPulse .now { color:var(--ink); background:var(--wash); border-color:var(--me); box-shadow:inset 0 -2px var(--me); }
+#matchPulse i { grid-column:2; text-align:center; font:bold 15px/16px var(--body); height:16px; }
+#matchPulse i:only-of-type { grid-row:1/span 2; }
+#matchPulse [data-result=hit] { color:var(--me); }
+#matchPulse [data-result=hit][data-role=follow] { color:var(--them); }
+#matchReport .syncReview { display:grid; gap:5px; padding:12px; border-radius:10px; background:var(--wash); border:1px solid var(--rule); }
+#matchReport .syncReview b { color:var(--me); }
+@media(max-width:540px){
+ #matchPulse { gap:2px; }
+ #matchPulse span { grid-template-columns:1fr 13px; }
+ #matchPulse strong { font-size:12px; }
+ #matchPulse i { font-size:12px; }
+}
 #matchFeedback { transform-origin:right; }
 .earned #matchFeedback,#matchReport>b { color:var(--me); }
 #matchRiver { width:100%; display:block; height:63px; }
@@ -68,6 +84,10 @@
 .roleReview[data-dancer=lead] b { color:var(--me); }
 .roleReview[data-dancer=follow] b { color:var(--them); }
 #matchReport .roleReview p { color:var(--ink); font-size:15px; }
+.rhythmReview { display:grid; grid-template-columns:2fr 1fr 1fr; gap:4px; margin:3px 0; }
+.rhythmReview span { font-size:13px; text-align:center; font-variant-numeric:tabular-nums; border:1px solid var(--rule); border-radius:6px; padding:5px 1px; }
+.rhythmReview .clean { background:var(--wash); color:var(--me); }
+.roleReview[data-dancer=follow] .clean { color:var(--them); }
 .reviewMoves { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:4px; }
 .reviewMoves :is(button,span) { font:550 14px var(--body); text-align:left; }
 .reviewMoves button { min-height:42px; padding:6px 10px; }

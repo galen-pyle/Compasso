@@ -51,11 +51,11 @@ const DanceObserver=(()=>{
    return Math.hypot(dx,dy)/a.torso+.46*Math.abs(Math.log(p.torso/a.torso))+
      (a.yaw!=null&&p.yaw!=null?.12*Math.abs(wrap(p.yaw-a.yaw))/180:0)
  }
- function assign(tracks,poses,t){
+ function assign(tracks,poses,t,leadRight){
    if(tracks.length===1)return poses.length===1?poses:[null];
    if(!tracks[0].body){
      if(poses.length!==2||Math.abs(poses[0].center.x-poses[1].center.x)<.09)return [];
-     return poses.sort((a,b)=>b.center.x-a.center.x)
+     return poses.sort((a,b)=>(leadRight?-1:1)*(b.center.x-a.center.x))
    }
    if(!poses.length)return [];
    const [a,b]=tracks,[p,q]=poses;
@@ -240,7 +240,7 @@ const DanceObserver=(()=>{
    for(const m of [lead,follow]){m.key=key;m.confidence=.76}
    return [lead,follow]
  }
- function create({role='lead',partner=false,pace=1,beat=t=>t}={}){
+ function create({role='lead',partner=false,pace=1,beat=t=>t,leadRight=false}={}){
    const names=partner?['lead','follow']:[role==='follow'?'follow':'lead'];
    let tracks,previous,elapsed,valid,visiblePair;
    function gap(){
@@ -262,7 +262,7 @@ const DanceObserver=(()=>{
      const dt=previous===null?0:t-previous;
      previous=t;elapsed+=dt;
      const poses=(result?.landmarks??[]).map((p,i)=>read(p,result.worldLandmarks?.[i],i)).filter(Boolean);
-     const slow=dt>.27,chosen=assign(tracks,poses,t);
+     const slow=dt>.27,chosen=assign(tracks,poses,t,leadRight);
      let message='';
      for(const [i,track] of tracks.entries()){
        const p=chosen[i],ok=!!p&&!p.issue&&!slow;
@@ -270,7 +270,7 @@ const DanceObserver=(()=>{
        dancers.push({role:track.role,index:p?.index??-1,ok});
        if(!ok){
          message=slow?'Tracking paused. Check the light and keep the camera steady.':
-           p?.issue||(partner?'Keep both dancers visible. Start with the lead on the left.':
+           p?.issue||(partner?'Keep both dancers visible. Start with the lead on the '+(leadRight?'right.':'left.'):
            poses.length>1?'One dancer at a time.':'Keep shoulders, hips and shoes in view.');
          if(!track.swing||!track.seen||t-track.prev.t>.10){
            track.prev=track.swing=null;track.pending=[]

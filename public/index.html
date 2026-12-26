@@ -770,6 +770,7 @@
      <div class="jamKicker">Camera check · Mirrored</div>
      <h1 id="matchReady" tabindex="-1">Find your frame</h1>
      <p id="matchPosition"></p>
+     <button id="matchSwap" hidden>Swap lead and follow</button>
      <button id="matchStart" class="primary" disabled>Start dancing</button>
      <button id="matchBack">Back to setup</button>
     </div>
@@ -833,6 +834,7 @@
     <div id="matchReward"><b id="matchFeedback"></b><small id="matchHint"></small></div>
     <button id="matchCue">Cue again</button>
    </div>
+   <div id="matchPulse" role="img" aria-label="Slow, quick, quick. One slow lasts as long as both quicks together."></div>
    <canvas id="matchRiver" role="img" aria-label="Upcoming steps. Follow your foot letter and travel direction as each symbol reaches the ring."></canvas>
    <div id="matchPads" hidden>
     <button data-dir="left" aria-label="Left">←</button><button data-dir="forward" aria-label="Forward">↑</button><button data-dir="place" aria-label="In place, Space">◎</button><button data-dir="back" aria-label="Back">↓</button><button data-dir="right" aria-label="Right">→</button><button data-dir="turn" aria-label="Turn, T">↻</button>
@@ -878,9 +880,9 @@
     <button data-example="9" data-at="3" data-fraction="87" data-mode="weight"><b>Advanced · Bônus à direita</b><span>Trace the first four lead contacts around an open lane. Think of half a figure eight.</span></button>
     <button data-example="16" data-at="3" data-fraction="87" data-mode="weight"><b>Advanced · Bônus à esquerda</b><span>Mirror the curve. Play a return and follow the same lane back into Basic or Lateral.</span></button>
     <button data-example="10" data-at="3" data-fraction="80" data-mode="axis"><b>Turn analysis · Raised hand</b><span>Drag to see the lead’s wrist from two sides. Watch the line disappear at a change of support.</span></button>
-    <button data-example="18" data-at="5" data-fraction="90" data-mode="rotation"><b>Pro study · Pião</b><span>Find the last pivot and predict the diagonal exit. Replay without the arrows to check your prediction.</span></button>
+    <button data-example="18" data-at="5" data-fraction="90" data-mode="axis"><b>Pro study · Pião</b><span>Compare the shoulder center to the standing foot before the diagonal exit. Switch to Rotation and predict the exit.</span></button>
    </div>
-   <p class="small">These numbers describe the animation. Weight is simulated. Tilt compares the wrist-to-foot line with vertical during a raised hold. X and Z follow the room. There’s no target angle. Study advanced turns with a teacher.</p>
+   <p class="small">Axis compares the lead’s wrist with the follow’s support in a raised turn. For an independent pivot, compare the shoulder center with the standing foot. X runs right on the map, Z down. These are model readings with simulated weight and no target angle. Study advanced turns with a teacher.</p>
    <div class="studyLinks">
     <a href="https://bathzouk.co.uk/library/fundamentals/concepts/stepping/" target="_blank" rel="noopener noreferrer">Bath Zouk · Steps</a>
     <a href="https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=36" target="_blank" rel="noopener noreferrer">Santos · Bônus</a>

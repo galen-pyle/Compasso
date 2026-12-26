@@ -124,6 +124,10 @@ async function run(p,origin,mode){
  await p.waitForSelector('#music[data-match="play"]');
  const waitBeat=b=>p.waitForFunction(target=>Number(document.querySelector('#matchHUD').dataset.beat)>=target,b);
  await waitBeat(.4);
+ assert.equal(await p.locator('#matchPulse span').count(),6);
+ assert.equal(await p.locator('#matchPulse .now').count(),0);
+ const [slow,quick]=await p.locator('#matchPulse span').evaluateAll(cells=>cells.map(c=>c.offsetWidth));
+ assert.ok(Math.abs(slow-2*quick)<3);
  await shot('live');
  assert.equal(await p.evaluate(()=>Number(document.querySelector('#matchScore').textContent.replace(/\D/g,''))),0);
  if(mode==='guided'){
@@ -134,6 +138,7 @@ async function run(p,origin,mode){
    assert.match(await p.innerText('#matchNext'),/básico/i);
    await shot('ready');
    await waitBeat(8.1);
+   assert.equal(await p.locator('#matchPulse .now').count(),1);
    // Force three actual input errors on the outgoing basic. The coach
    // can return after its opening words fade, without restarting the song.
    await p.evaluate(()=>{

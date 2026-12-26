@@ -49,9 +49,11 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
  }
  function options(){
    const both=role()==='both',n=chosen().length,valid=free||n>=2;
+   if(free)set('matchHow',both?'Dance your own mix to music only. Land together for +10 team points. See timing and likely moves for each dancer after the song.':
+     'Dance your own mix to music only. Land six in a row for +50. Review your timing and likely matches across 18 lessons.');
    set('matchTotal',n+' moves · '+(valid?'Choose your mix':'Choose at least two'));
    set('matchAll',n===boxes.length?'Clear all':'Select all');
-   set('matchPrivacy',(both?'Both dancers must agree. Lead starts on the left in the mirror. ':'')+
+   set('matchPrivacy',(both?'Both dancers must agree. Check your role labels in the mirror. ' : '')+
      'Camera analysis stays on this device. No microphone or recording.');
    $('matchCamera').disabled=$('matchTap').disabled=!valid;
    $('matchTap').hidden=free||both
@@ -60,8 +62,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    free=mode==='freestyle';root.dataset.game=mode;
    press('pickMix',!free);press('pickFree',free);
    set('matchHeading',free?'You lead the dance':'Catch the next call');
-   set('matchHow',free?'Dance your own mix to music only. Get timing feedback for each dancer and likely matches across 18 lessons.':
-     'Follow the pair. Hear the next move a few seconds early. Land six in a row for 50 bonus points.');
+   if(!free)set('matchHow','Follow the pair. Hear the next move a few seconds early. Land six in a row for 50 bonus points.');
    $('matchRepertoire').hidden=$('matchCoach').hidden=free;
    back()
  }
@@ -123,15 +124,26 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
  $('matchExit').onclick=exit;
  $('matchAgain').onclick=$('matchBack').onclick=()=>back();
 
+ let leadRight=false;
  function observe(beat){
-   return DanceObserver.create({role:role(),partner:role()==='both',pace:+$('matchPace').value,beat})
+   return DanceObserver.create({role:role(),partner:role()==='both',pace:+$('matchPace').value,beat,leadRight})
  }
+ function align(){
+   stable=0;tracker=observe(t=>t);
+   $('matchStart').disabled=true;
+   set('matchReady','Find your frame');
+   set('matchPosition',(role()==='both'?'Lead on the '+(leadRight?'right':'left')+' in the mirror. Leave space between you through the count-in. ':'')+
+     'Keep shoulders, hips and shoes visible. Start facing the camera.')
+ }
+ $('matchSwap').onclick=()=>{
+   if(state!=='check'||round)return;
+   leadRight=!leadRight;align()
+ };
  $('matchCamera').onclick=async()=>{
    const token=++id;
-   cancelAnimationFrame(raf);stable=0;tracker=observe(t=>t);screen('check');
-   set('matchReady','Find your frame');
-   set('matchPosition',(role()==='both'?'Lead on the left in the mirror. Leave space between you. ':'')+
-     'Keep shoulders, hips and shoes visible. Start facing the camera.');
+   cancelAnimationFrame(raf);screen('check');
+   $('matchSwap').hidden=role()!=='both';
+   $('matchSwap').disabled=false;align();
    set('matchTracking','Opening camera…');
    set('matchStart','Start dancing');$('matchStart').disabled=true;
    $('matchReady').focus({preventScroll:true});
@@ -165,7 +177,13 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    if(!check&&t<round.resumeAt)return;
    const obs=tracker.update(t,result);
    trace(result,obs);
-   set('matchTracking',obs.ok&&!check?'':obs.message);
+   const hidden=obs.dancers.filter(d=>!d.ok);
+   let hint=obs.ok&&!check?'':obs.message;
+   if(!check&&round.role==='both'&&!obs.ok&&hidden.length){
+     hint=hidden.length===2?'Separate a little so both pairs of shoes are visible.':
+       name(hidden[0].role)+' out of view · Show both shoes to the camera.'
+   }
+   set('matchTracking',hint);
    if(check){
      stable=obs.ok?stable+1:0;
      $('matchStart').disabled=stable<4||!!round;
@@ -183,7 +201,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    const {at,beat,offset}=song,pace=+$('matchPace').value;
    const voice=free?'none':$('matchVoice').value;
    const r=round={tap,voice,at,beat,offset,pace,role:role(),t:0,nodes:[],lastRecall:-Infinity};
-   $('matchStart').disabled=true;$('matchSetup').inert=true;
+   $('matchSwap').disabled=$('matchStart').disabled=true;$('matchSetup').inert=true;
    set(tap?'matchTap':'matchStart','Preparing music…');
    try{
      const [,buffer]=await Promise.all([voice==='none'?wakeAudio():prepAudio(),song.load()]);
@@ -210,7 +228,8 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
      set('leadTag','Lead');set('followTag','Follow');
      $('matchPads').hidden=!tap;$('matchCue').hidden=voice==='none';
      $('matchUpcoming').hidden=$('matchRiver').hidden=free;
-     set('matchHelp',free?'Timing only · No calls, no assigned moves':tap?
+     setupPulse(r);
+     set('matchHelp',free?r.role==='both'?'Lead above · Follow below · +10 together · Six hits earn +50 each':'Slow lasts two quicks · Six hits earn +50 · Music only':tap?
        'Match the direction at the ring · Arrow keys · Space to mark · T to turn':
        'Land at the ring · L / R = stepping foot · ◎ mark · ↻ turn');
      $('matchFinish').focus({preventScroll:true});
@@ -327,6 +346,36 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
      }
    }
  }
+ // The six count widths encode duration. The cursor follows the music
+ // while independent verdicts can arrive after the landing.
+ function setupPulse(r){
+   const strip=$('matchPulse'),pair=r.role==='both';
+   strip.replaceChildren();
+   const roles=pair?['lead','follow']:[r.role];
+   r.cells=['1','2','&','3','4','&'].map((label,i)=>{
+     const cell=el('span'),count=el('strong',i%3===0?label+' · Slow':label);
+     const marks=roles.map(role=>{
+       const mark=el('i');mark.dataset.role=role;return mark
+     });
+     cell.append(count,...marks);strip.append(cell);
+     return {cell,marks}
+   });
+   strip.dataset.role=r.role;
+   strip.setAttribute('aria-label','Slow, quick, quick. One slow lasts two quicks. '+(pair?'Lead above, follow below. ':'')+'Check for a hit, dot for a miss, dash for an unrated count.')
+ }
+ function showPulse(r,t,s){
+   const {active,marks}=r.game.pulse(t);
+   if(r.lastPulse===active&&r.lastReport===s)return;
+   r.lastPulse=active;r.lastReport=s;
+   r.cells.forEach(({cell,marks:slots},j)=>{
+     cell.classList.toggle('now',active===j);
+     slots.forEach((mark,n)=>{
+       const result=marks[j]?.[n]||'';
+       mark.dataset.result=result;
+       mark.textContent=({hit:'✓',miss:'•',unseen:'–'})[result]||''
+     })
+   })
+ }
  function draw(){
    if(state==='setup'||state==='results'){
      const basic={...pool[0],home:{closed:true,beats:0}};
@@ -337,6 +386,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    }
    if(state!=='play')return;
    const r=round,t=r.t,b=r.beat(t),s=r.game.summary();
+   showPulse(r,t,s);
    hud.dataset.beat=b.toFixed(3);
    $('matchProgress').value=t/r.end;
    set('matchTime',fmt(Math.ceil(r.end-t)));
@@ -346,7 +396,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    const player=paired&&recent&&recent.role!=='both'?name(recent.role)+' · ':'';
    set('matchFeedback',recent?player+(recent.points?'+'+recent.points+' ':'')+(recent.bonus?'Streak bonus!':recent.text):
      b<8?'Get ready':s.best?'Best streak · '+s.best:'Find the pulse');
-   set('matchHint',paired?s.players.map(p=>name(p.role)+' '+p.points).join(' · '):
+   set('matchHint',recent?.syncBonus?'Includes +'+recent.syncBonus+' together':paired?s.players.map(p=>name(p.role)+' '+p.points).join(' · '):
      s.total?s.hits+' / '+s.total+' in time':'Six hits · +50');
    $('matchReward').classList.toggle('earned',!!recent?.points);
    if(recent?.points&&recent!==r.flash){
@@ -403,6 +453,18 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    const score=el('b',name(p.role)+' · '+p.points+' pts');
    const stats=el('small',p.hits+' / '+p.total+' hits · '+(p.coverage??0)+'% visible'+(p.ms==null?'':' · '+p.ms+' ms median error'));
    section.append(score,stats,el('p',timingLine(p)));
+   if(p.total>=6){
+     const strip=el('div',undefined,'rhythmReview');
+     const counts=['Slow','Quick','&'];
+     p.rhythm.forEach(({hits,total},i)=>{
+       const slot=el('span',counts[i]+' '+(total?hits+'/'+total:'—'));
+       if(total>=2&&hits===total)slot.className='clean';
+       strip.append(slot)
+     });
+     section.append(strip)
+   }
+   if(p.blind||p.unrated)section.append(el('small',(p.blind+p.unrated)+' unrated · '+(p.coverage<70?
+     'Try a diagonal camera angle to separate your shoes on screen.':'Hidden or unclear steps keep your streak.')));
    const seen=moves.filter(m=>m.role===p.role);
    if(seen.length){
      const list=el('div',undefined,'reviewMoves');
@@ -429,13 +491,19 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    const report=$('matchReport');report.replaceChildren();
    const add=(tag,txt)=>report.append(el(tag,txt));
    if(s.total){
-     add('b',s.hits+' / '+s.total+' hits · '+s.best+(s.players.length>1?' best together':' best streak')+(s.bonus?' · +'+s.bonus+' bonus':''));
+     add('b',s.hits+' / '+s.total+' hits · '+s.best+(s.players.length>1?' best together':' best streak')+(s.bonus?' · +'+s.bonus+' streak bonus':''));
+     if(s.sync){
+       const sync=el('section',undefined,'syncReview');
+       sync.append(el('b',s.sync.total?s.sync.hits+' / '+s.sync.total+' in sync · +'+s.sync.bonus+' team points':'Waiting for paired steps'),
+         el('small',s.sync.total?s.sync.ms+' ms median gap on clear pairs. Land on time together for +10.':'Keep both pairs of shoes in frame. Only two clear landings can earn a team bonus.'));
+       report.append(sync)
+     }
      if(r.tap&&s.ms!=null)add('p',s.ms+' ms median distance from the beat');
      if(r.tap&&s.contacts)add('p',s.best>=6?'You held a full six-step phrase. Keep that pulse through the next change.':'Aim for one connected six-step phrase. Let the slow step last twice as long as each quick.')
    }
    if(!s.contacts)add('p',r.tap?'Tap the direction when it reaches the ring.':s.moves.length?
      'I could see a movement pattern but no clear foot contacts to score.':'No clear contacts yet. Try brighter light and keep both shoes in view through the count-in.');
-   if(!r.tap&&s.total){
+   if(!r.tap&&(s.total||s.moves.length||s.blind)){
      add('small','Likely moves · Choose a match to practice it.');
      for(const p of s.players)partnerReport(report,p,s.moves);
      add('small','Camera estimates can miss overlapping dancers. A move name never adds points.');

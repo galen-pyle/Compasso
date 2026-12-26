@@ -33,14 +33,27 @@ async function camera(p,still){
  await p.evaluate(still=>{Object.assign(testDance,{allow:true,both:true,still})},still);
  await p.click('#matchCamera');
  await p.waitForSelector('#matchStart:enabled');
+ if(still){
+   await p.click('#matchSwap');
+   assert.match(await p.innerText('#matchPosition'),/right/);
+   await p.waitForSelector('#matchStart:enabled');
+   await p.click('#matchSwap');
+   assert.match(await p.innerText('#matchPosition'),/left/);
+   await p.waitForSelector('#matchStart:enabled')
+ }
  await p.click('#matchStart');
  await p.waitForSelector('#music[data-match="play"]');
  await p.waitForFunction(b=>Number(document.querySelector('#matchHUD').dataset.beat)>=b,still?9.5:21);
+ assert.equal(await p.locator('#matchPulse span').count(),6);
+ assert.equal(await p.locator('#matchPulse .now').count(),1);
+ assert.equal(await p.locator('#matchPulse i').count(),12);
+ if(still)assert.equal(await p.locator('#matchPulse [data-result=hit]').count(),0);
  await p.click('#matchFinish');
  await p.waitForSelector('#matchResults');
  assert.ok(await p.evaluate(()=>testDance.tracks.every(t=>t.readyState==='ended')&&!testDance.workers));
  const cards=p.locator('#matchReport .roleReview');
  assert.equal(await cards.count(),2);
+ assert.match(await p.innerText('.syncReview'),still?/Waiting for paired steps/:/in sync.*team points/);
  for(const role of ['lead','follow']){
    const card=p.locator('.roleReview[data-dancer="'+role+'"]');
    const text=await card.innerText();
@@ -49,6 +62,7 @@ async function camera(p,still){
      assert.match(text,/no complete pattern/i)
    }else{
      assert.match(text,/[1-9]\d* pts/);
+     assert.equal(await card.locator('.rhythmReview span').count(),3);
      assert.match(text,/\d+ ms median error/i);
      assert.match(await card.locator('p').innerText(),/steady|varies|early|late/i)
    }

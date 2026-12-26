@@ -51,7 +51,7 @@ The six-contact return is an authored exercise based on [Arthur Santos’s Bônu
 
 ## Sprint plan
 
-Waves 1 and 2 are implemented. The alternate starting comparison awaits instructor review. Waves 3 and 4 are proposed work.
+Waves 1 and 2 are implemented. The alternate starting comparison awaits instructor review. Wave 3 now has a pilot, a [recognition audit](recognition-audit.md) and a local video evaluator. The next four waves below are in dependency order.
 
 | Wave | Sprint | Work | Ready when |
 | --- | --- | --- | --- |
@@ -59,14 +59,21 @@ Waves 1 and 2 are implemented. The alternate starting comparison awaits instruct
 | | 1B · Comparison available | Six paired contact diagrams and alternate timing for Passo básico, Viradinha and Lateral. | Starting side changes the free foot, spoken cue and diagram for both roles across two phrases. Teacher review remains open. |
 | 2 · Partner pathways | 2A · Shipped | Both Bônus directions, a six-contact return, mirrored review and Basic or Lateral exits. | Map and model contacts agree. Each side returns to the opening marks. A reviewer can flag a lane by contact. |
 | | 2B · Shipped | Mixed hand-release and rejoin studies, optional opening basic and a basic substitution before a change. | The new route preserves floor contact and count. Solo work draws no paired hold. |
-| 3 · Human motion validation | 3A | Collect permissioned, synchronized front and side instructor takes. Record floor scale, timing, lead and follow, grips, confidence, and rights. | Keep independent dancers aside for validation. Reject clips with unresolved identity swaps or obscured shoes. Ship only cleared material. |
+| 3 · Human motion validation | 3A · Pilot started | Collect consented, synchronized front and side instructor takes. Record floor scale, timing, lead and follow, grips, confidence and rights. | Cover all 36 lesson-role combinations with a separate group of dancers. Have two reviewers label contacts and crossings. Retain difficult cases for a separate visibility test. |
 | | 3B | Compare the reconstructed rig with held-out contacts and wrist, pelvis and foot paths. Report distance, timing and uncertainty separately. | Publish errors by move, role, tempo and view. A teacher reviews the biggest discrepancies before the models change. |
-| 4 · Advanced practice | 4A | Build teacher-led labs for axis changes and Pião exits. Compare repeated takes without treating the thesis as a scoring standard. | Both partners can stop at each preparation, identify their own support, and choose a comfortable exit. No unsupported tilt or force grades. |
-| | 4B | Add musical phrase challenges and optional partner feedback for home practice. Compare an individual’s timing across sessions. | Participants can opt out of recording, review and delete a take locally, and repeat a missed transition at a slower pace. |
+| 4 · Freestyle | 4A | Reacquire both partners after close holds, turns and crossings. | Count identity switches, false contacts and time to recover per camera view. No bonus for a duplicate detection. |
+| | 4B | Freeze the new recognizer and test all 18 lessons on fresh couples. | Publish per-role precision, recall, abstentions and confusions. Include stillness and unfamiliar moves. Keep the test set separate from tuning. |
+| 5 · Musical practice | 5A | Add optional tresillo timing and compare it to slow, quick, quick. | Verify that calls, judgment windows, count widths and landing times use the same chosen subdivision at each speed. |
+| | 5B | Repeat a missed phrase automatically with fewer cues as timing stabilizes. | A couple can slow a transition, repeat it and return to the song with earned points intact. Freestyle stays silent. |
+| 6 · Advanced study | 6A | Build teacher-led labs for axis changes and Pião exits. Compare repeated takes. | Both partners can identify their support and choose a comfortable exit. No unsupported tilt or force grades. |
+| | 6B | Add voluntary local review with side-by-side takes and a progress history. | Both dancers can opt out, inspect their individual results and delete the recording and measurements. |
 
 ## Validation for this release
 
 The source dance suite exercises playback, physical constraints, foot placement, contact timing, all ordered mix joins, and camera failure cases. The release tests cover snapshot integrity and in-browser behavior. The following values describe the rendered pair.
+
+- The grounded brush draws on [Santos, pp. 6–7](https://arthurssantos.com/wp-content/uploads/2020/12/Arthur-TIPS.pdf#page=6) and [Bath Zouk’s stepping sequence](https://bathzouk.co.uk/library/fundamentals/concepts/stepping/). In Lateral, the follow’s mean ball-of-foot clearance at the closest pass decreased from 4.21 to 1.63 cm at 88 BPM. This comparison uses two projections and normalizes for model scale. Tests check planted support, shoe length and landings at 44, 88 and 105 BPM. These values describe a rendering choice.
+- In **Geometry → Axis**, lesson 10 projects the wrist-to-support line onto two room planes. Orbit the pair and verify the readings stay fixed. In lesson 18 the line connects the selected dancer’s shoulder midpoint and standing foot. Use **Rotation** to predict the exit. Both lines disappear during shared support. See [the measurement method and its limits](movement-references.md).
 
 - Bônus regression tests compare 768 samples across the two mirrored loops. They check planted shoe positions, swing trails, shoe mesh clearance and agreement between the song and preview clocks. The exit tests compare joint locations immediately before and after each join at both speeds. These tests check animation continuity. Independent instructor capture and review are still outstanding.
 - Across the lead and follow in the basic at 88 BPM, mean rise between preparation and projection was 2.43 cm. During the middle of the follow's loaded pivot the mean horizontal pelvis offset was 4.58 cm in Lateral and 4.56 cm in Viradinha.

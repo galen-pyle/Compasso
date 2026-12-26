@@ -60,7 +60,8 @@ const DanceScore=(()=>{
  }
  function player(role){
    return {role,points:0,hits:0,total:0,streak:0,best:0,perfect:0,bonus:0,blind:0,
-     contacts:0,errors:[],signed:[],recent:[],taps:-Infinity,seen:new Set(),pending:new Map(),
+     contacts:0,errors:[],signed:[],recent:[],taps:-Infinity,seen:new Map(),pending:new Map(),
+     unrated:0,lastHit:null,rhythm:Array.from({length:3},()=>({hits:0,total:0})),
      patterns:new Map(),recognized:[]}
  }
  function median(values){
@@ -159,6 +160,7 @@ const DanceScore=(()=>{
    const {mode,role='lead',tap=false,moves}=options,free=mode==='freestyle';
    const pad=tap&&!free,roles=role==='both'?['lead','follow']:[role];
    const players=roles.map(player),byRole=new Map(players.map(p=>[p.role,p]));
+   const sync=free&&players.length===2?{hits:0,bonus:0,gaps:[]}:null;
    const chosen=(moves??['basic','lat']).map(m=>normalize(typeof m==='string'?m:
      m.block?.key??m.key??lessons[m.n]));
    let notes=chart(options.rounds,options,roles),i=0,last=null,streak=0,best=0,done=false,cached;
@@ -177,19 +179,47 @@ const DanceScore=(()=>{
      if(k>i&&t-notes[k-1].t<=notes[k-1].late)return k-1;
      return -1
    }
+   // An isolated glimpse cannot establish a miss. In Freestyle require
+   // a view spanning the landing, including a clear central interval.
+   function clearView(p,k){
+     const v=p.seen.get(k);
+     return v&&v.near&&!v.lost&&v.first<=notes[k].t&&v.last>=notes[k].t&&v.last-v.first>=.04
+   }
+   const onTime=(step,n)=>step&&!step.burst&&Math.abs(step.t-n.t)<=n.window;
    function observe(t,data){
+     // A single detection cannot supply both halves of a team hit.
+     if(sync&&data.dancers?.length===2){
+       const [a,b]=data.dancers;
+       if(a.ok&&b.ok&&Number.isInteger(a.index)&&a.index===b.index)return
+     }
      for(const person of data.dancers||[]){
        const p=byRole.get(person.role),k=slot(t);
-       if(p&&person.ok&&k>=0&&Math.abs(t-notes[k].t)<=notes[k].window)p.seen.add(k)
+       if(!p||k<0||Math.abs(t-notes[k].t)>notes[k].window)continue;
+       if(!free){
+         if(person.ok)p.seen.set(k,true);
+         continue
+       }
+       const v=p.seen.get(k)||{first:Infinity,last:-Infinity,lost:false,near:false};
+       const near=Math.abs(t-notes[k].t)<=notes[k].perfect;
+       if(person.ok){
+         v.first=Math.min(t,v.first);v.last=Math.max(t,v.last);
+         if(near)v.near=true
+       }else if(near)v.lost=true;
+       p.seen.set(k,v)
      }
      for(const step of data.steps||[]){
        const p=byRole.get(step.role);
        if(!p||!Number.isFinite(step.t)||step.t>t+.001||![0,1].includes(step.foot)||
          data.dancers?.some(d=>d.role===p.role&&!d.ok)||
+         free&&(step.visible===false||data.dancers&&!data.dancers.some(d=>d.role===p.role&&d.ok))||
          !Number.isFinite(step.confidence)||step.confidence<.5||step.confidence>1||
          !(directions.includes(step.dir)||step.dir==='unknown'))continue;
        const k=slot(step.t);
-       if(k>=0&&!p.pending.has(k))p.pending.set(k,step)
+       if(k<0)continue;
+       const old=p.pending.get(k);
+       // A tentative out-of-window contact must not lock out a real
+       // landing that arrives a frame later. Never replace a scored hit.
+       if(!old||free&&!onTime(old,notes[k])&&onTime(step,notes[k]))p.pending.set(k,free?{...step}:step)
      }
      for(const move of data.moves||[]){
        const p=byRole.get(move.role),{start,end,confidence,coverage}=move;
@@ -200,11 +230,21 @@ const DanceScore=(()=>{
        if(recognize(p,move))cached=null
      }
    }
+   // A soft in-place transfer on & may be invisible. Two observed
+   // landings of the same shoe can bracket it. Do not invent a hit or
+   // break the streak when there is no measurement of the other foot.
+   function quick(p,n){
+     return free&&n.label==='&'&&p.lastHit?.index===i-1&&!p.pending.has(i)&&clearView(p,i)
+   }
    function judge(p,n,t){
      const target=n[p.role],step=p.pending.get(i);
+     const next=p.pending.get(i+1);
+     const skip=quick(p,n)&&next?.confidence>=.7&&next.foot===p.lastHit.foot&&onTime(next,notes[i+1]);
+     const visible=free?clearView(p,i):p.seen.has(i);
      p.pending.delete(i);
-     const visible=p.seen.delete(i);
+     p.seen.delete(i);
      if(!pad&&!step&&!visible){p.blind++;return null}
+     if(skip){p.unrated++;return null}
      p.total++;
      const delta=step?step.t-n.t:null;
      const ms=step?Math.round(1000*delta):null;
@@ -222,6 +262,7 @@ const DanceScore=(()=>{
        text=perfect?'On beat':delta<0?'Just early':'Just late';
        if(perfect)p.perfect++;
        p.hits++;p.streak++;p.best=Math.max(p.best,p.streak);
+       if(free&&step.confidence>=.7)p.lastHit={index:i,foot:step.foot};
        if(p.streak%6===0){bonus=50;p.bonus+=bonus}
      }
      if(!points)p.streak=0;
@@ -231,6 +272,8 @@ const DanceScore=(()=>{
        p.recent.push({t:n.t,miss:!points});
        if(p.recent.length>5)p.recent.shift()
      }
+     const phase=p.rhythm[counts.indexOf(n.label)%3];
+     phase.total++;if(points)phase.hits++;
      p.points+=points+bonus;
      return {role:p.role,text,points:points+bonus,ms,t,bonus}
    }
@@ -239,14 +282,38 @@ const DanceScore=(()=>{
        const n=notes[i];
        // Camera contacts may arrive a few frames after impact. A tap is
        // settled at window close so rapid repeats cannot earn a streak.
-       if(!flush&&t<n.t+n.late+(pad?0:.35)&&(pad||!players.every(p=>p.pending.has(i))))break;
-       const results=players.map(p=>judge(p,n,t)).filter(Boolean);
+       if(!flush){
+         const ready=!pad&&players.every(p=>free?onTime(p.pending.get(i),n):p.pending.has(i));
+         if(!ready&&t<n.t+n.late+(pad?0:.35))break;
+         const next=notes[i+1];
+         if(free&&next&&t<next.t+next.late+.35&&
+           players.some(p=>quick(p,n)&&!onTime(p.pending.get(i+1),next)))break
+       }
+       // Synchrony uses paired camera timestamps, never detection
+       // arrival time or a recognized move. Use the same reliability
+       // threshold as the timing coach and the song's perfect window.
+       let gapMs=null,syncBonus=0;
+       if(sync&&players.every(p=>p.pending.get(i)?.confidence>=.7)){
+         const [a,b]=players.map(p=>p.pending.get(i).t);
+         const gap=Math.abs(a-b);
+         gapMs=Math.round(gap*1000);sync.gaps.push(gapMs);
+         if(gap<=n.perfect+1e-9&&players.every(p=>onTime(p.pending.get(i),n))){
+           sync.hits++;syncBonus=10;sync.bonus+=syncBonus
+         }
+       }
+       const judged=players.map(p=>judge(p,n,t));
+       // Keep the actual verdicts on the song grid. Neither pose matches
+       // nor the playhead alone should ever light a successful landing.
+       n.verdict=judged.map(r=>!r?'unseen':r.points?'hit':'miss');
+       const results=judged.filter(Boolean);
        if(results.some(r=>!r.points))streak=0;
        else if(results.length===players.length){streak++;best=Math.max(best,streak)}
        if(results.length===2&&results.every(r=>r.points)){
          const [a,b]=results;
-         last={role:'both',text:'Together!',points:a.points+b.points,ms:null,t,bonus:a.bonus+b.bonus}
+         const text=sync?(syncBonus?'In sync!':'Both hit!'):'Together!';
+         last={role:'both',text,points:a.points+b.points+syncBonus,ms:null,t,bonus:a.bonus+b.bonus}
        }else if(results.length)last=results.find(r=>r.points)||results[0];
+       if(results.length&&sync)last={...last,syncBonus,gapMs};
        i++;cached=null
      }
      return summary()
@@ -256,12 +323,17 @@ const DanceScore=(()=>{
      const sum=k=>players.reduce((v,p)=>v+p[k],0);
      const view=p=>({role:p.role,points:p.points,streak:p.streak,best:p.best,bonus:p.bonus,
        hits:p.hits,total:p.total,perfect:p.perfect,contacts:p.contacts,blind:p.blind,
-       accuracy:percent(p.hits,p.total),coverage:pad?null:percent(p.total,p.total+p.blind),ms:median(p.errors)});
+       unrated:p.unrated,accuracy:percent(p.hits,p.total),
+       coverage:pad?null:percent(p.total+p.unrated,p.total+p.unrated+p.blind),ms:median(p.errors)});
      const observed=players.flatMap(patterns);
      const suggest=free?suggestions(chosen,players,observed):[];
-     cached={...view({role,streak,best,points:sum('points'),hits:sum('hits'),total:sum('total'),
+     cached={...view({role,streak,best,points:sum('points')+(sync?.bonus||0),hits:sum('hits'),total:sum('total'),
+       unrated:sum('unrated'),
        bonus:sum('bonus'),perfect:sum('perfect'),contacts:sum('contacts'),blind:sum('blind'),
-       errors:players.flatMap(p=>p.errors)}),players:players.map(p=>({...view(p),...timing(p)})),moves:observed,suggest,last};
+       errors:players.flatMap(p=>p.errors)}),players:players.map(p=>({...view(p),...timing(p),
+         rhythm:p.rhythm.map(v=>({...v}))})),moves:observed,suggest,last,
+       sync:sync?{hits:sync.hits,total:sync.gaps.length,accuracy:percent(sync.hits,sync.gaps.length),
+         bonus:sync.bonus,ms:median(sync.gaps)}:null};
      return cached
    }
    function update(t,observation){
@@ -286,6 +358,20 @@ const DanceScore=(()=>{
      const start=first(t-.075);
      return notes.slice(start,start+count).map(n=>n[who])
    }
+   function pulse(t){
+     // Grading can trail the audio by several frames. Find the playing
+     // count independently and keep the previous verdict until its slot
+     // comes around again, including the last quick at a phrase boundary.
+     let k=Math.min(i,notes.length)-1;
+     while(k>=0&&notes[k].t>t)k--;
+     while(k+1<notes.length&&notes[k+1].t<=t)k++;
+     const active=k%6;
+     return {active,marks:counts.map((_,j)=>{
+       if(k<0)return null;
+       const index=k-active+j-(j>active?6:0);
+       return notes[index]?.verdict||null
+     })}
+   }
    function finish(t=Infinity){
      if(done)return summary();
      done=true;return advance(t,true)
@@ -294,10 +380,11 @@ const DanceScore=(()=>{
      if(done||free)return false;
      const next=chart(rounds,options,roles);
      if(next.length<i||next.slice(0,i).some((n,j)=>n.t!==notes[j].t))return false;
+     for(let j=0;j<i;j++)next[j].verdict=notes[j].verdict;
      notes=next;return true
    }
    const needsCue=t=>!done&&players.some(p=>p.recent.filter(r=>r.miss&&r.t<=t&&t-r.t<=6).length>=3);
-   return {update,tap:input,upcoming,finish,summary,replan,needsCue}
+   return {update,tap:input,upcoming,pulse,finish,summary,replan,needsCue}
  }
  return {create}
 })();

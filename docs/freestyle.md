@@ -1,8 +1,12 @@
 # Freestyle camera review
 
-Choose [Freestyle](https://zoukdance.vercel.app/?play=freestyle), set the song and step pace, then check the camera. For two people, start with the lead on the left of the mirrored preview. Keep some visible space between both pairs of shoes. Once the count-in ends, the music plays without a prescribed figure. Choose **Finish** to see each person's timing and likely moves. Select a recognized figure to open the matching lesson.
+Choose [Freestyle](https://zoukdance.vercel.app/?play=freestyle), set the song and step pace, then check the camera. The lead starts on the left of the mirrored preview by default. Use **Swap lead and follow** if the labels are reversed. Keep some visible space between both pairs of shoes through the count-in. The music plays without a prescribed figure. Choose **Finish** to see each person's timing and likely moves. Select a recognized figure to open the matching lesson.
 
 ## How to interpret the report
+
+- **Count strip** follows [slow, quick, quick](https://bathzouk.co.uk/library/fundamentals/concepts/rhythm/). The wide block lasts two short blocks. A check means a hit, a dot a miss and a dash an unrated step. In pairs the lead appears above the follow. Compare your slow, first quick and final & separately after the song.
+- **Team points** add 10 when both dancers land on time and within the tighter perfect window of each other. That window is a quarter of the shorter adjacent interval, capped at 100 ms. The report shows the median difference across reliable paired contacts. Individual scores stay separate.
+- **Unrated counts** preserve the streak. An isolated glimpse cannot establish a miss. A final quick can also be unclear when the same shoe makes two clear landings around it. The game awards no points for the unseen transfer.
 
 - **Points** come from visible contacts relative to the song grid. A recognized turn cannot generate missing contacts. A torso wave can appear in the report without earning footwork points.
 - **Median error** is the middle absolute distance from the target beat. For the separate early or late coaching cue, the direction must be consistent across reliable landings. The cue is withheld below six reliable samples, half the judged steps or 70% camera coverage. The beat grid, frame rate and device latency also influence timing.
@@ -23,6 +27,8 @@ The reference bank has 27 descriptors derived from 17 measured instructor video 
 | 16–18 | [Left Bônus](https://www.youtube.com/watch?v=HizKT5zxnas&t=8s) has a separate study. The [paired Pião study](https://www.youtube.com/watch?v=vBYVQSYL0ZM&t=13s) uses four steps, adapted for the lesson. The diagonal exit relies on observed travel and lesson geometry. |
 
 ## Validation limits
+
+The [current independent audit](recognition-audit.md) separates new human examples from projected models and known references. No lesson has enough independent video coverage for a reliable recognition rate. The following figures come from earlier development tests.
 
 On the six paired reference windows, the previous build retained both dancers on 333 of 362 frames. The revised tracker retained both on 355. An offline comparison selected 18 clear horizontal shoe stops followed by a short plateau. The previous detector placed a same-foot event within 100 ms of six stops, the revised detector within 100 ms of 14. Total detected events increased from 30 to 40, and the 18 stops do not label every transfer. These are tuning diagnostics. They measure neither false-positive rate nor true weight-bearing contact.
 

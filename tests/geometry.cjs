@@ -44,6 +44,9 @@ async function check(p,width,full){
    await activate(n);
    await metrics();await shot(n);
    if(n===3)assert.match(await read(),/Chest vs. hips/);
+   if(n===18)assert.match(await read(),/foot → shoulders/);
+   if(n===10)assert.match(await read(),/foot → lead L wrist/);
+   if(n===10||n===18)assert.match(await read(),/3D [\d.]+° · \d+ cm offset/);
  }
  const before=await read();assert.match(before,/\d+ cm/);assert.match(before,/\d+°/);
  await p.locator('#dance3d').press('ArrowRight');

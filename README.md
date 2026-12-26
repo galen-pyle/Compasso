@@ -22,7 +22,9 @@ Open **Practice → Step game**. **Steps** keeps the original 24-step drill. The
 
 Choose full or half time, then a song. To use a file from your device, select it in Practice before entering the game. Imported tracks use the current beat estimate. Rounds have an eight-beat count-in and stop at a complete phrase within the first 256 beats.
 
-For two people, get both dancers’ agreement before choosing **Both** and **Check camera**. Start with the lead on the left in the mirrored preview. Keep shoulders, hips and shoes in frame. Detection runs locally with no microphone or recording. **Finish**, **Back to setup** and **Exit** release the camera. For solo Dance Mix rounds, taps or keys also work. Match the travel direction at the ring, use Space for a mark and T for a turn.
+For two people, get both dancers’ agreement before choosing **Both** and **Check camera**. Check the labels in the mirror and use **Swap lead and follow** if needed. Keep shoulders, hips and shoes in frame. Detection runs locally with no microphone or recording. **Finish**, **Back to setup** and **Exit** release the camera. For solo Dance Mix rounds, taps or keys also work. Match the travel direction at the ring, use Space for a mark and T for a turn.
+
+Follow the six counts across the strip. The wide intervals are slows and each pair of short intervals takes the same time. In Freestyle, two reliable contacts together on the beat earn an extra 10 team points. The review splits hits into slow, quick and & for each partner. See the [18-lesson camera audit](docs/recognition-audit.md) and [practice waves](docs/practice-waves.md).
 
 An on-time contact earns 100 points, a close one earns 65, and each run of six hits adds 50 per dancer. The two-person streak counts shared hits. A camera blind spot earns no points and is left out of the hit rate. Dance Mix also checks the stepping foot and direction when the camera has a clear reading.
 
