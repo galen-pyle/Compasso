@@ -2,6 +2,12 @@
 
 Compasso is a standalone Brazilian Zouk studio. The browser runs the lessons, 3D dancers, motion comparisons, music controls and step game. The release runs without a Code Fitness checkout, account, API, database or environment variables.
 
+## Practice the three foundations
+
+[Half speed](https://zoukdance.vercel.app/?flow=123) and [full speed](https://zoukdance.vercel.app/?flow=123&pace=1) open a silent partner loop. For spoken cues, choose **Mix moves**, choose a pace and **Coach only**, then select **Practice flow**. The three moves work with an empty repertoire. **Study transition** pauses on the change and gives you a slider. A song ends on its last complete figure.
+
+See [instructor clips and timing notes](docs/flow-sources.md). Run `node tests/flow.cjs` with Playwright available to check both speeds, repeated playback, scrubbing and the coach.
+
 ## Try this release
 
 From this folder, run the commands below with Node.js 22 or newer. Open [the studio](http://127.0.0.1:4173/) and stop the server with Control-C. Keep the same address when revisiting so the browser can find your log.

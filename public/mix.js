@@ -16,6 +16,53 @@ const DanceMix=(()=>{
    result.push({move,link,beat,start,end,call,pace,handsFree:partner===false,pathStudy:path});
    return true
  }
+ // This is a single 18-contact phrase. Adapt the two exits on the
+ // floor, before solving the legs. Every new support inherits the planted
+ // shoe from the previous count in the same world frame.
+ function foundationFlow(options){
+   const [basic,vir,lat]=[1,2,3].map(n=>options.moves.find(m=>m.n===n));
+   if(!basic||!vir||!lat)return [];
+   const home=basic.scene.frames.at(-1);
+   const land=(frames,lead,follow)=>frames.push(frames.at(-1).map((p,i)=>landing(p,i?follow:lead)));
+   // Open the lead's right side on the retreat. During the second triple
+   // the follow walks down the lane while the lead crosses to meet it.
+   const turn=[home];
+   land(turn,[-32,60,0,0,30],[-4,-4,0,0,18]);
+   land(turn,[-15,65,0,0,36],[14,22,0,180,-32]);
+   land(turn,[-36,54,0,0,30],[36,22,0,0,-40]);
+   land(turn,[24,38,0,0,6],[-5,-8,-90,0,-58]);
+   land(turn,[19,15,0,0,-25],[-49,-30,-90,-90,64]);
+   land(turn,[32,38,0,0,-27],[-27,-54,0,0,58]);
+   // Retain the original Lateral crossing. Shorten the return, replacing
+   // its second pivot with a quarter turn to meet the basic face to face.
+   const lane=[turn.at(-1),...lat.scene.frames.slice(1,4)];
+   land(lane,[15,43,0,0,4],[10,-32,0,0,-65]);
+   land(lane,home[0].feet[0],[...home[1].feet[1],-90]);
+   land(lane,home[0].feet[1],home[1].feet[0]);
+   const place=(move,frames,finish)=>{
+     const steps=move.block.steps.map((row,i)=>finish[i]? [row[0],...finish[i]]:row);
+     return {...move,scene:{...move.scene,frames,foundation:true},block:{...move.block,steps}}
+   };
+   const phrase=[basic,place(vir,turn,[
+     ['Left diagonally back','Right forward','Step off the line. Open your right side.','Step forward into the space on your right foot.'],
+     ['Right back','Left, pivot right','Turn your chest toward your partner. Leave room for the pivot.','Land on your left, then turn right over it.'],
+     ['Settle left','Settle right','Settle on the left as the turn finishes.','Collect onto the right before traveling.'],
+     ['Right to the side','Left into the lane','Step right to clear the lane. Let your partner travel.','Step left along the open line.'],
+     ['Left forward','Right, turn to face','Turn your chest left to follow the crossing.','Turn on the right and finish looking across the lane.'],
+     ['Settle right','Left along the lane','Settle right. Leave the left foot free to travel.','Transfer onto the left. Keep the chest toward the lead.']
+   ]),place(lat,lane,{
+     3:['Right toward center','Left toward center','Make the return smaller. Bring your chest back to center.','Shorten the return on your left.'],
+     4:['Left forward','Right back, face lead','Meet your partner squarely over your left.','Turn a quarter left and step back on the right.'],
+     5:['Weight onto right','Weight onto left','Receive the weight on your right. Let the next left travel back.','Settle onto the left. Keep the right free to walk forward.']
+   })];
+   const result=[];
+   if(!(options.pace>0))return [];
+   const count=Number.isFinite(options.limit)?Math.floor(options.limit/(4*options.pace)):9;
+   while(result.length<count&&append(result,phrase[result.length%3],options,true)){
+     result.at(-1).foundation=true
+   }
+   return result
+ }
  function plan(options){
    const {moves,partner,basic,startBasic,limit=Infinity,random=Math.random}=options;
    const pool=moves.filter(m=>eligible(m.n,partner));
@@ -121,6 +168,10 @@ const DanceMix=(()=>{
      if(link)add(link,beat,start,i,true);
      add(move,start,end,i,false)
    });
+   if(rounds[0]?.foundation){
+     const view=bounds({scene:{frames:rounds.slice(0,3).flatMap(r=>r.move.scene.frames)}});
+     for(const part of result)part.view=view
+   }
    return result
  }
  function camera(segments,i,beat){
@@ -153,7 +204,8 @@ const DanceMix=(()=>{
        if(idx===size&&!parts[i+1])f=.5+.5*glide(age,lengthAt(j),.34);
        else{
          const target=idx===size?parts[i+1].score.scene.frames[1]:score.scene.frames[idx+1];
-         stride=DanceFlow.stride(score,idx,target,age);
+         const stop=idx===size-1&&!parts[i+1];
+         stride=DanceFlow.stride(score,idx,target,age,stop?ease((1-age)/.67):1);
          f=dancePhase(score.scene.frames[idx],age,lengthAt(j));
          if(f<.5){
            if(idx===size){pose=parts[i+1].score;idx=1}else idx++
@@ -180,5 +232,5 @@ const DanceMix=(()=>{
      return DanceFlow.probe(pose,idx,f,frame)
    }
  }
- return {eligible,plan,bonusPath,canReplace,basicInstead,calls,segments,position,track}
+ return {eligible,plan,foundationFlow,bonusPath,canReplace,basicInstead,calls,segments,position,track}
 })();

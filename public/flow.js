@@ -546,7 +546,7 @@ const DanceFlow=(()=>{
    }
    return {sample,path:clip.path,curve:clip.curve,strength}
  }
- function planSwing(p,a,b,take,steps,index,role,frames,key){
+ function planSwing(p,a,b,take,steps,index,role,frames,key,linked){
    const source=recording(steps,index,role,frames);
    const foot=b.support,base=a.feet[a.support];
    const start=a.angle-a.pivot,turn=a.pivot+b.pre;
@@ -569,7 +569,11 @@ const DanceFlow=(()=>{
    if(path){
      let peak=100-path[6];
      for(let k=0;k<7;k++)peak=Math.max(peak,path[k]-(path[k-1]||0));
-     fidelity=(source?.strength??1)*(.97-.70*arc)*(1-.30*ease((peak-31)/37))
+     // A heel hidden behind the other dancer can reappear almost at
+     // contact. Ease that jump over the swing, keeping the landing time.
+     const occluded=linked&&(key==='vir'||key==='lat');
+     const penalty=occluded?.67*ease((peak-25)/35):.30*ease((peak-31)/37);
+     fidelity=(source?.strength??1)*(.97-.70*arc)*(1-penalty)
    }
    // Retain quick collections between two holds. A monotone cubic
    // passes through the denoised observations without overshoot. Mix
@@ -672,7 +676,7 @@ const DanceFlow=(()=>{
      const steps=globalThis.CompassoLibrary?.lessons[score.block.key]?.steps;
      const take=sourceStep(score.block.key,index,i,steps?.[index]);
      if(!plan||plan.p!==p||plan.b!==b||plan.take!==take||plan.steps!==steps||plan.index!==index||plan.key!==score.block.key){
-       plan=planSwing(p,a,b,take,steps,index,i,sourceFrames,score.block.key);
+       plan=planSwing(p,a,b,take,steps,index,i,sourceFrames,score.block.key,score.scene.foundation);
        swings.set(a,plan)
      }
      const body=plan.sample(u,continuation);
