@@ -73,6 +73,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    set('mixAdvice',partner?'Choose moves you both know. Solo studies stay saved and sit out this mix.':
      'Keep moving through each change. Tap Study transition to see the handoff step by step.');
    $('soloMix').disabled=loading||cast.role==='both';
+   $('flow123').disabled=loading;
    $('startMix').disabled=loading||n<2;
    $('scoreMix').disabled=loading;
    set('startMix',loading?'Preparing…':n<2?'Check at least two moves':'Start mix');
@@ -149,10 +150,10 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
      return {n,pt,en,block,scene:mapSteps(block.key),nameClip:n===1?'nameBasic':course[n-2].sayName}
    })
  }
- async function start(){
-   if(loading||selected().length<2)return;
+ async function start(flow=false){
+   if(loading||(!flow&&selected().length<2))return;
    const token=++revision,config=options(),pace=+$('mixPace').value,sound=$('mixSound').value;
-   const moves=makeMoves(selected()),withSong=sound==='song',quiet=sound==='quiet';
+   const moves=makeMoves(flow?method.slice(0,3):selected()),withSong=sound==='song',quiet=sound==='quiet';
    const basic=moves.find(m=>m.n===1)??makeMoves([method[0]])[0];
    const language=config.voice==='br'?1:0;
    busy(true);set('mixError','');
@@ -177,11 +178,11 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
        return Math.ceil(boundary-beat(at(boundary)-seconds))
      };
      const plan={moves,pace,partner,limit,notice,basic,startBasic:$('basicFirst').checked};
-     const rounds=DanceMix.plan(plan);
-     if(rounds.length<2){
-       set('mixError','The song is too short for two complete calls. Choose Coach only or a longer track.');return
+     const rounds=flow?DanceMix.foundationFlow(plan):DanceMix.plan(plan);
+     if(rounds.length<(flow?3:2)){
+       set('mixError','The song is too short for this sequence. Choose Coach only or a longer track.');return
      }
-     const s={plan,rounds,pace,at,beat,song,origin,quiet,language,voice};
+     const s={flow,plan,rounds,pace,at,beat,song,origin,quiet,language,voice};
      if(!score(s)){
        set('mixError','These beats leave too little time for the names. Choose a slower song.');return
      }
@@ -195,7 +196,20 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
      console.warn('Dance mix',error)
    }finally{if(token===revision)busy(false)}
  }
- $('startMix').onclick=start;
+ $('startMix').onclick=()=>start();
+ $('flow123').onclick=()=>start(true);
+ // A shared link is a silent partner demonstration. The setup button also
+ // accepts the user's current role, music, live partner and coach options.
+ function watchFlow(pace){
+   if(session||loading)return;
+   pausePractice();
+   const bpm=Number(options().track?.bpm)||88;
+   const plan={moves:makeMoves(method.slice(0,3)),pace,partner:true};
+   const rounds=DanceMix.foundationFlow(plan);
+   const s={flow:true,quiet:true,plan,rounds,pace,at:b=>60*b/bpm,beat:t=>t*bpm/60};
+   score(s);
+   begin(s,'Foundation flow',Math.round(bpm)+' BPM')
+ }
  $('scoreMix').onclick=()=>{
    if(loading)return;
    const settings={selection:selected().map(m=>m.n),pace:+$('mixPace').value,partner,
@@ -210,12 +224,16 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    $('mixBar').hidden=$('mixTimeline').hidden=$('flowCue').hidden=false;
    $('demoInspect').hidden=true;
    $('songTitle').setAttribute('lang','pt-BR');
-   set('endMix',s.path?'End path':'End mix');
+   set('endMix',s.flow?'End flow':s.path?'End path':'End mix');
    set('mixTrack',track);set('songTempo',tempo);
-   focus(true);expand(!s.path,false);
+   if(s.flow){
+     angle('pair');
+     if(s.quiet)session.time=s.at(s.rounds[0].start)
+   }
+   focus(true);expand(!s.path&&!s.flow,false);
    if(s.path)angle('geometry');
    $('pauseMix').focus({preventScroll:true});
-   play()
+   if(s.flow&&s.quiet&&stillSteps())draw();else play()
  }
  function startPath(number,exitNumber){
    if(session||loading||![9,16].includes(number)||![1,3].includes(exitNumber))return;
@@ -233,6 +251,13 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    s.parts=DanceMix.segments(s.rounds);
    s.track=DanceMix.track(s.rounds,s.parts,s.beat);
    s.duration=s.at(s.rounds.at(-1).end);
+   // The middle pass has real incoming and outgoing footfalls. Carry the
+   // clock through identical poses a whole phrase apart, keeping overshoot.
+   // Songs stay finite and follow their recorded beat grid.
+   if(s.flow&&!s.song){
+     const start=s.at(s.rounds[0].start),span=s.at(s.rounds[3].start)-start;
+     s.loop={start,span,wrap:start+2*span}
+   }
    s.events=[];
    if(s.quiet)return true;
    for(const call of DanceMix.calls(s.rounds,s.language,s.song?0:s.pace)){
@@ -311,7 +336,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    if(s.time>=s.duration){
      // A short song can fit two short moves but only one long move.
      // Keep the previous playable order if the new one cannot be narrated.
-     for(let i=0;!s.path&&i<6;i++){
+     for(let i=0;!s.path&&!s.flow&&i<6;i++){
        const candidate={...s,rounds:DanceMix.plan(s.plan)};
        const first=s.plan.startBasic?1:0;
        if(candidate.rounds.length>=2&&candidate.rounds[first].move.n!==s.rounds[first].move.n&&score(candidate)){
@@ -327,6 +352,13 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    function tick(){
      if(session!==s||!s.playing)return;
      s.time=Math.max(s.time,Math.min(s.duration,now(s)-s.base));
+     if(s.loop&&s.time>=s.loop.wrap){
+       const {span,wrap}=s.loop;
+       const shift=span*(1+Math.floor((s.time-wrap)/span));
+       s.time-=shift;s.base+=shift;
+       // Refill the next calls on the same Web Audio clock.
+       if(!s.quiet)coach(s,s.time)
+     }
      if(s.time>=s.duration)stop();
      draw();
      if(s.playing)s.frame=requestAnimationFrame(tick)
@@ -362,7 +394,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
  $('pauseMix').onclick=toggle;
  $('basicInstead').onclick=()=>{
    const s=session;
-   if(!s||s.path)return;
+   if(!s||s.path||s.flow)return;
    const index=s.index+1;
    const time=s.playing?Math.max(s.time,now(s)-s.base):s.time;
    const beat=s.beat(time);
@@ -386,7 +418,10 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    const s=session,next=s.rounds[s.index+1];
    if(next){closeStudy();seek(s.at(s.playing?next.call:next.beat),s.playing)}
  };
- $('repeatCall').onclick=()=>seek(session.at(session.rounds[session.index].call),true);
+ $('repeatCall').onclick=()=>{
+   const r=session.rounds[session.index];
+   seek(session.at(session.flow&&session.quiet?r.start:r.call),true)
+ };
  function closeStudy(){
    const previous=session.study?.previousAngle;
    session.study=null;
@@ -472,7 +507,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
      if(incoming===target&&target.link&&!isLink)action=(lead?'Prepare · ':'Follow · ')+target.link.block.steps[0][lead?3:4];
    }else if(done){
      status='Review';name=s.rounds[index-1].move.pt+' → '+round.move.pt;
-     action=s.path?'Review the exit or replay the path.':'Scrub through the last change or shuffle a new sequence.'
+     action=s.flow?'Review the exit or replay the flow.':s.path?'Review the exit or replay the path.':'Scrub through the last change or shuffle a new sequence.'
    }else if(state.first){
      name=cast.role==='both'?'Both dancers':cast.role==='follow'?'Follow':'Lead';
      status='Role';action=cast.role==='both'?'Mint leads. Amber follows. Keep the pulse as the figures change.':'Keep stepping when you hear the next name.'
@@ -488,7 +523,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    const next=index+1,button=$('basicInstead');
    if(s.exitMessage?.index!==next)s.exitMessage=null;
    const queued=s.exitMessage;
-   const available=!s.path&&!isLink&&!done&&(!s.study||s.study.i===next)&&
+   const available=!s.path&&!s.flow&&!isLink&&!done&&(!s.study||s.study.i===next)&&
      DanceMix.canReplace(s.rounds,next,beat)&&!queued;
    if(button.hidden===available||button.disabled===available){
      button.hidden=!available;button.disabled=!available
@@ -510,8 +545,8 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    const follow=cast.role==='follow',both=cast.role==='both';
    let section='',title=move.pt,cue='',next='';
    if(done){
-     section=s.path?'Path complete':'Mix complete';title=s.path?'Back to A': 'Ready for another?';
-     cue=s.path?'Review the last change or replay the path from A.':'Review the change, shuffle again or end the mix to return to your lesson.';
+     section=s.flow?'Flow complete':s.path?'Path complete':'Mix complete';title=s.path?'Back to A': 'Ready for another?';
+     cue=s.flow?'Replay the sequence or return to your lesson.':s.path?'Review the last change or replay the path from A.':'Review the change, shuffle again or end the mix to return to your lesson.';
      next='Last move · '+move.pt;
      pulse('feet',false,-1,current,s.pace)
    }else if(first){
@@ -527,7 +562,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
      const row=steps[j],label=counts[(j+scene.offset)%6];
      section='Count '+label+' · '+(isLink?'Transition':row[follow?2:1]);
      if(isLink)title='Into '+move.pt;
-     cue=follow?(isLink||block.key==='bonusreturn'?row[4]:row[2]+'. '+followInstruction(scene,j)):row[3];
+     cue=follow?(isLink||block.key==='bonusreturn'||(s.flow&&row[4])?row[4]:row[2]+'. '+followInstruction(scene,j)):row[3];
      next=(follow?'Lead · '+row[1]:'Follow · '+row[2]);
      if(both){
        cue='Lead · '+row[1]+'   /   Follow · '+row[2];
@@ -540,12 +575,15 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    $('songTitle').classList.toggle('longTitle',title.length>18);
    set('musicRound',s.playing||done?'':s.study?'Study':'Paused');
    set('mixRole',both?(s.path?'Both · Solo':'Both · Live'):(follow?'Follow':'Lead')+(s.plan.partner?' · Partner':' · Solo'));
-   set('mixProgress',(index+1)+' / '+s.rounds.length);
-   set('pauseMix',done?(s.path?'Replay path':'Shuffle again'):s.playing?'Pause':'Resume');
+   set('mixProgress',s.loop?(index%3+1)+' / 3':(index+1)+' / '+s.rounds.length);
+   set('pauseMix',done?(s.flow?'Replay flow':s.path?'Replay path':'Shuffle again'):s.playing?'Pause':'Resume');
    const last=index===s.rounds.length-1;
    if($('nextCall').disabled!==last)$('nextCall').disabled=last;
-   set('mixTime',fmt(s.time)+' / '+fmt(s.duration));
-   const fraction=Math.round(s.time/s.duration*1000)/1000;
+   const cycling=s.loop&&s.time>=s.loop.start;
+   const elapsed=cycling?(s.time-s.loop.start)%s.loop.span:s.time;
+   const length=cycling?s.loop.span:s.loop?.start??s.duration;
+   set('mixTime',fmt(elapsed)+' / '+fmt(length));
+   const fraction=Math.round(elapsed/length*1000)/1000;
    if($('mixMeter').value!==fraction)$('mixMeter').value=fraction;
    // Scrub the same weighted pose as playback, including the lead-in.
    if(!reduced)frame.motion={track:s.track,time:s.time};
@@ -562,5 +600,5 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    }
    drawPair(pose.scene,pose.block,idx,f,s.playing,frame)
  }
- return {active:()=>!!session,draw,inspect,toggle,exitView,startPath,makeMoves}
+ return {active:()=>!!session,draw,inspect,toggle,exitView,startPath,watchFlow,makeMoves}
 }

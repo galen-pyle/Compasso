@@ -156,6 +156,14 @@
 #basicStatus:empty { display:none; }
 #handStudy { margin-top:4px; }
 #handAdvice { flex:1 1 180px; }
+#flow123 {
+ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+ width:100%; height:auto; min-height:46px; flex:none; line-height:1.35; white-space:normal; gap:3px 12px; margin-top:6px; padding:10px 14px;
+ border-color:var(--rule); font-size:15px; text-align:left;
+}
+#flow123 span { color:var(--me); font-weight:650; }
+#flow123 b { font-weight:500; }
+#flow123:hover,#flow123:focus-visible { border-color:var(--me); }
 #mixSetup .basicStart {
  width:fit-content; margin:8px 0; min-height:40px; font-size:15px; cursor:pointer;
 }

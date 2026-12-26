@@ -2854,7 +2854,7 @@ function refreshMotion(allow){
 }
 $('smoothDance').onclick=()=>refreshMotion(stillSteps());
 safe.addEventListener('change',()=>refreshMotion(false));
-return {study,play:mode=>game.open(mode),exitFocus(){if(game.active())game.exit();else if(jam.active())jam.exit();else mix.exitView()},baseStep:()=>basicBlock,takeSettings:()=>({index:source===0?trackIndex:0,stretch}),open,stop:()=>stopIt(true),review:()=>spec,number:()=>num,part:()=>route};
+return {study,watchFlow:mix.watchFlow,play:mode=>game.open(mode),exitFocus(){if(game.active())game.exit();else if(jam.active())jam.exit();else mix.exitView()},baseStep:()=>basicBlock,takeSettings:()=>({index:source===0?trackIndex:0,stretch}),open,stop:()=>stopIt(true),review:()=>spec,number:()=>num,part:()=>route};
 })();
 
 
@@ -4905,3 +4905,7 @@ openMusic(firstLesson);
 const playMode=new URLSearchParams(location.search).get('play');
 if(['mix','freestyle'].includes(playMode))rhythmRoom.play(playMode);
 else if(sharedDrill)$('drillOpen').click();
+else if(new URLSearchParams(location.search).get('flow')==='123'){
+ const pace=new URLSearchParams(location.search).get('pace')==='1'?1:2;
+ rhythmRoom.watchFlow(pace)
+}
