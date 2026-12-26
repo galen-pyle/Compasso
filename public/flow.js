@@ -485,7 +485,7 @@ const DanceFlow=(()=>{
  // Keep both tracks on the same clock. A solo study mirrors the
  // asymmetric channels to the other role. Paired takes use each
  // dancer's own motion. Ease out at an edit, never at every count.
- function recording(steps,index,role,frames){
+ function recording(steps,index,role,frames,linked){
    if(!steps?.[index])return null;
    const [id,j,weight]=steps[index];
    const data=globalThis.CompassoLibrary.data[id];
@@ -512,12 +512,24 @@ const DanceFlow=(()=>{
    const connects=d=>steps[index+d]?.[0]===id&&steps[index+d][1]===j+d;
    const start=!connects(-1),end=!connects(1);
    const hands=mirror<0?['R','L']:['L','R'];
+   // The elbow and wrist observations are much noisier than a footfall.
+   // Reconstruct a continuous arm curve in contact time, including the
+   // actual start and end values. Cache its controls once per support.
+   const controls=linked?Object.create(null):null;
+   if(controls)for(const side of hands)for(const name of ['height','reach','elbow','open']){
+     const key=name+side,values=clip.values[key];
+     if(values)controls[key]=values.slice(1,8)
+   }
    function sample(u,continuation){
      const phase=8*clamp(u),k=Math.min(7,Math.floor(phase));
      const fade=continuation*(start?ease(u/.33):1)*(end?ease((1-u)/.33):1);
      const scale=.01*strength*fade;
      const read=key=>{
        const v=clip.values[key];
+       if(controls?.[key]){
+         const x=1-u,initial=v[0]*x**8*(10*u*x+x*x);
+         return scale*(initial+100*channel(controls[key],u,v[8]))
+       }
        return v?scale*blend(v[k],v[k+1],phase-k):0
      };
      // Loading is independent of the edit fade. In a transition it
@@ -547,7 +559,7 @@ const DanceFlow=(()=>{
    return {sample,path:clip.path,curve:clip.curve,strength}
  }
  function planSwing(p,a,b,take,steps,index,role,frames,key,linked){
-   const source=recording(steps,index,role,frames);
+   const source=recording(steps,index,role,frames,linked);
    const foot=b.support,base=a.feet[a.support];
    const start=a.angle-a.pivot,turn=a.pivot+b.pre;
    const from=rot(vsub(p.feet[foot],base),-start);
@@ -578,14 +590,26 @@ const DanceFlow=(()=>{
    // Retain quick collections between two holds. A monotone cubic
    // passes through the denoised observations without overshoot. Mix
    // with the broader curve to soften acceleration in turns.
-   const timed=path&&[0,...path,100].map((v,i,row)=>
+   const timed=!linked&&path&&[0,...path,100].map((v,i,row)=>
      .01*(i>0&&i<8?.60*v+.20*(row[i-1]+row[i+1]):v));
-   const slopes=timed?.map((v,i)=>{
+   const slopes=timed&&timed.map((v,i)=>{
      if(!i||i===8)return 0;
      const a=v-timed[i-1],b=timed[i+1]-v;
      return a*b>0?2*a*b/(a+b):0
    });
+   // Preserve the observed early/late collection, but never let a
+   // hidden shoe's last observation force a rush into the landing.
+   // The observed component uses a degree-ten Bézier with matching
+   // endpoint controls, so it adds no velocity or acceleration on contact.
+   const smoothPath=linked&&path&&path.map((x,i)=>i===0?0:i===6?100:x);
+   const minimumJerk=t=>t*t*t*(10+t*(6*t-15));
    function sweep(u){
+     if(linked){
+       // A pivot sweeps a longer arc. Carry speed through its middle
+       // rather than asking the ankle to catch up in a single frame.
+       const base=blend(ease(u),minimumJerk(u),.45-.22*arc);
+       return smoothPath?blend(base,channel(smoothPath,u,100),.52*fidelity):base
+     }
      const planned=ease(u)+1.4*arc*(u*(1-u))**2*(1-2*u);
      if(!path)return planned;
      const i=Math.min(7,Math.floor(8*u)),t=8*u-i,v=1-t;
@@ -644,6 +668,10 @@ const DanceFlow=(()=>{
      }
      return paths
    }
+   // Hip travel is measured along the line between the two ankle
+   // midpoints. Express this in floor coordinates, preserving sign
+   // when the lead retreats or the follow reverses.
+   const passage=linked?mul(vsub(b.feet[foot],p.feet[foot]),.5):null;
    function sample(u,continuation){
      const x=sweep(u),feet=[],bearings=[],capture=source?.sample(u,continuation);
      feet[a.support]=base;
@@ -661,7 +689,7 @@ const DanceFlow=(()=>{
      const y=ease(u),air=4*blend(y*(1-y),x*(1-x),.38);
      return {feet,support:a.support,angle:start+turn*x,
        chest:blend(chest0,chest1,x),bearings,swing:{u,travel,pivot:a.pivot,trail,
-         air,capture,continuation,
+         air,capture,continuation,passage,
          knee:channel(take?.[1],u),heel:channel(take?.[2],u),carry:channel(take?.[3],u)}}
    }
    return {p,b,take,steps,index,key,sample}

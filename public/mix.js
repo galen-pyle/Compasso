@@ -29,21 +29,23 @@ const DanceMix=(()=>{
    const turn=[home];
    land(turn,[-32,60,0,0,30],[-4,-4,0,0,18]);
    land(turn,[-15,65,0,0,36],[14,22,0,180,-32]);
-   land(turn,[-36,54,0,0,30],[36,22,0,0,-40]);
-   land(turn,[24,38,0,0,6],[-5,-8,-90,0,-58]);
-   land(turn,[19,15,0,0,-25],[-49,-30,-90,-90,64]);
+   land(turn,[-36,54,0,0,30],[33,9,0,0,-40]);
+   // A diagonal landing keeps the left shoe on its own side of the
+   // standing leg. Finish the change of direction over the longer slow.
+   land(turn,[26,43,0,0,6],[-5,-8,-35,-55,-30]);
+   land(turn,[12,15,0,0,-25],[-43,-30,-90,-90,64]);
    land(turn,[32,38,0,0,-27],[-27,-54,0,0,58]);
    // Retain the original Lateral crossing. Shorten the return, replacing
    // its second pivot with a quarter turn to meet the basic face to face.
    const lane=[turn.at(-1),...lat.scene.frames.slice(1,4)];
-   land(lane,[15,43,0,0,4],[10,-32,0,0,-65]);
-   land(lane,home[0].feet[0],[...home[1].feet[1],-90]);
+   land(lane,[15,43,0,0,4],[13,-36,-14,0,-51]);
+   land(lane,home[0].feet[0],[...home[1].feet[1],-76]);
    land(lane,home[0].feet[1],home[1].feet[0]);
    const place=(move,frames,finish)=>{
      const steps=move.block.steps.map((row,i)=>finish[i]? [row[0],...finish[i]]:row);
      return {...move,scene:{...move.scene,frames,foundation:true},block:{...move.block,steps}}
    };
-   const phrase=[basic,place(vir,turn,[
+   const phrase=[place(basic,basic.scene.frames,{}),place(vir,turn,[
      ['Left diagonally back','Right forward','Step off the line. Open your right side.','Step forward into the space on your right foot.'],
      ['Right back','Left, pivot right','Turn your chest toward your partner. Leave room for the pivot.','Land on your left, then turn right over it.'],
      ['Settle left','Settle right','Settle on the left as the turn finishes.','Collect onto the right before traveling.'],
@@ -213,7 +215,7 @@ const DanceMix=(()=>{
        }
      }
    }
-   const frame={...camera(parts,i,beat),link:!!incoming,stride,handsFree:round.handsFree,pathStudy:round.pathStudy};
+   const frame={...camera(parts,i,beat),foundation:!!round.foundation,link:!!incoming,stride,handsFree:round.handsFree,pathStudy:round.pathStudy};
    if(first&&!idx&&!reduce)frame.prepare=ease((beat-.6)/.5)*ease((from-.5*pace-beat)/.75)*Math.sin(beat*Math.PI*.5)**2;
    const boundary=isLink?index:next&&beat>=to-.5*pace?index+1:
      index>0&&beat<from+pace?index:0;
