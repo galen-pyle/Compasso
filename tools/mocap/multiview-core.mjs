@@ -92,19 +92,22 @@ function checkStationary({fixedChecks,check,size},camera,phase){
 }
 
 // Geometry follows the calibrated floor frame (+Z faces the front camera).
-// All four markers in a group must have the same three supporting cameras
-// at this instant. A front view of one partner and a side view of the
-// other do not constitute three-view coverage.
+// A camera only counts if it supports both joints for both people in the
+// same frame. Geometry and clock evidence are separate.
 const groups={pelvis:6,shoulders:0,ankles:10,wrists:4};
-function countAngles(summary,frame,support,cameras){
+const counts=()=>Object.fromEntries(Object.keys(groups).map(key=>[key,{matched:0,fixedChecked:0}]));
+function countAngles(three,four,frame,support,cameras){
+  const front=1,right=2,back=4,left=8,diagonal=16;
+  const cardinal=front|right|back|left;
   const hips=roles.flatMap(role=>frame[role].slice(6,8));
   const [x,z]=[0,2].map(k=>hips.reduce((sum,p)=>sum+p[k],0)/4);
   const views=cameras.map(({center:[cx,,cz]})=>{
-    const angle=Math.abs(Math.atan2(cx-x,cz-z))*180/Math.PI;
-    // Keep a margin between the bands so one nearly duplicated angle
-    // cannot be tallied in two categories.
-    return angle<=18?1:Math.abs(angle-45)<=18?2:Math.abs(angle-90)<=18?4:0;
+    const angle=Math.atan2(cx-x,cz-z)*180/Math.PI;
+    // Non-overlapping front, +X, back, -X and diagonal sectors.
+    return Math.abs(angle)<=18?front:Math.abs(angle-90)<=18?right:Math.abs(angle)>=162?back:
+      Math.abs(angle+90)<=18?left:Math.abs(Math.abs(angle)-45)<=18?diagonal:0;
   });
+  const trio=mask=>(mask&front)&&(mask&diagonal)&&(mask&(right|left));
   for(const [name,j] of Object.entries(groups)){
     let angles=0,checked=0;
     for(const [i,camera] of cameras.entries()){
@@ -114,11 +117,25 @@ function countAngles(summary,frame,support,cameras){
       angles|=views[i];
       if(camera.fixed)checked|=views[i];
     }
-    if(angles===7)summary[name].matched++;
-    if(checked===7)summary[name].fixedChecked++;
+    if(trio(angles))three[name].matched++;
+    if(trio(checked))three[name].fixedChecked++;
+    if((angles&cardinal)===cardinal)four[name].matched++;
+    if((checked&cardinal)===cardinal)four[name].fixedChecked++;
   }
 }
 
+// Opposing lenses can agree on a spurious depth when a time error moves
+// the joint off the camera axis. Such a pair can support an independent
+// solution but cannot seed one. Parallel stereo still uses ray parallax.
+const minParallax=Math.cos(Math.PI/15);
+function weakBaseline(a,b){
+  const axes=dot(a.axis,b.axis);
+  if(axes < -minParallax)return true;
+  if(axes < minParallax)return false;
+  // A second camera immediately behind the first supplies little depth.
+  const line=unit(sub(a.center,b.center));
+  return [a,b].every(c=>Math.abs(dot(c.axis,line))>=minParallax);
+}
 function triangulate(observations){
   if(observations.length<2)return null;
   function estimate(group){
@@ -136,10 +153,11 @@ function triangulate(observations){
   // bad wrist in one view must not displace the entire arm.
   const candidates=[];
   for(let i=1;i<observations.length;i++)for(let j=0;j<i;j++){
+    if(weakBaseline(observations[i].camera,observations[j].camera))continue;
     const pair=[observations[i],observations[j]],x=estimate(pair);
     if(!x)continue;
     const [a,b]=pair.map(p=>unit(sub(x,p.camera.center)));
-    if(!(Math.abs(dot(a,b))<Math.cos(Math.PI/15)))continue; // 12° minimum parallax
+    if(!(Math.abs(dot(a,b))<minParallax))continue; // 12° minimum parallax
     const inliers=observations.filter(p=>error(p.camera.P,x,p.xy)<=p.camera.tolerance);
     if(inliers.length<=observations.length/2||!pair.every(o=>inliers.includes(o)))continue;
     const point=estimate(inliers);
@@ -170,8 +188,7 @@ function validateRows(rows){
     }
   }
 }
-// An affine clock per pair of common time markers handles ordinary clock
-// drift without treating two separately performed demonstrations as a take.
+// The clock map checks supplied markers, not whether two performances match.
 export function checkSync(sync,phase){
   assert(Array.isArray(sync)&&sync.length>=2&&sync.every(p=>tuple(p,2)),'Need two or more sync events');
   assert(sync[0][0]<=phase[0]&&sync.at(-1)[0]>=phase.at(-1),'Sync events must bracket the phrase');
@@ -204,6 +221,85 @@ function observationReader(view,phase){
     };
   };
 }
+// Compare the held-out camera to projections measured using three OTHER
+// cameras. Inlier-only errors from the final solve would hide a mistimed
+// view. Never auto-shift timestamps or certify that a take is authentic.
+function auditTiming(cameras,views,phase,times){
+  const start=phase[0],dt=(phase.at(-1)-start)/times;
+  const stride=Math.max(1,Math.ceil(times/84));
+  const tracks=views.map(()=>({observed:[],predicted:[]}));
+  const readers=views.map(v=>observationReader(v,phase));
+  for(let i=0;i<=times;i++){
+    const obs=readers.map(read=>read(start+i*dt));
+    for(const track of tracks){
+      track.observed[i]=[];
+      if(i%stride===0)track.predicted[i]=[];
+    }
+    for(const role of roles)for(const k of [4,5,6,7,10,11]){
+      const key=(role==='lead'?0:16)+k,seen=[];
+      for(const [j,read] of obs.entries()){
+        const p=read?.(role,k);
+        if(!p)continue;
+        tracks[j].observed[i][key]=p.xy;
+        seen.push({...p,camera:cameras[j]});
+      }
+      if(i%stride||seen.length<4)continue;
+      for(const {camera} of seen){
+        const fit=triangulate(seen.filter(o=>o.camera!==camera));
+        if(!fit||fit.inliers.length<3)continue;
+        const xy=project(camera.P,fit.point.slice(0,3));
+        if(xy)tracks[cameras.indexOf(camera)].predicted[i][key]=xy;
+      }
+    }
+  }
+  const results=tracks.map(({observed,predicted},j)=>{
+    const {tolerance}=cameras[j],id=views[j].id;
+    const delta=stride*Math.max(1,Math.round(.18/(dt*stride)));
+    const moving=[[],[]];
+    predicted.forEach((row,i)=>row.forEach((p,key)=>{
+      // A stationary joint can give a perfect fit at any lag.
+      if([i-delta,i+delta].some(n=>predicted[n]?.[key]&&distance(p,predicted[n][key])>tolerance))
+        moving[key<16?0:1].push({i,key,p});
+    }));
+    const samples=moving[0].length+moving[1].length;
+    const unclear=reason=>({id,status:'inconclusive',reason,samples,offsetMs:null});
+    if(moving.some(points=>new Set(points.map(p=>p.i)).size<9||points.at(-1).i-points[0].i<times/2))
+      return unclear('Insufficient shared motion on both dancers');
+    // Each comparison uses the same visible points at both offsets.
+    // Cap isolated errors and require agreement from both dancers.
+    const radius=Math.min(Math.floor((1+1e-8)/dt),Math.floor(times/3)),scores=[];
+    for(let shift=-radius;shift<=radius;shift++){
+      const scoresByRole=[];
+      for(const points of moving){
+        let count=0,base=0,trial=0;
+        for(const {i,key,p} of points){
+          const xy=observed[i+shift]?.[key];
+          if(!xy)continue;
+          base+=Math.min(4,distance(p,observed[i][key])/tolerance);
+          trial+=Math.min(4,distance(p,xy)/tolerance);
+          count++;
+        }
+        if(count>=points.length*.55)scoresByRole.push({base:base/count,trial:trial/count});
+      }
+      if(scoresByRole.length===2)scores.push({shift,scoresByRole});
+    }
+    const separated=scores.filter(s=>Math.abs(s.shift)*dt>=.08);
+    const wrong=separated.some(s=>s.scoresByRole.every(({trial,base})=>
+      trial<.8&&base>trial*2&&base-trial>.55));
+    // Two opposite cameras can expose the same disagreement. Without a
+    // trusted reference there is no basis for blaming one particular clock.
+    assert(!wrong,'Camera timing mismatch. Check sync markers and confirm the same performance.');
+    if(scores.find(s=>s.shift===0).scoresByRole.some(s=>s.base>.8))
+      return unclear('Held-out projections disagree');
+    if(!separated.length||separated.some(s=>s.scoresByRole.some(({trial,base})=>trial-base<.15))||
+      scores.some(s=>s.scoresByRole.some(({trial,base})=>base-trial>.15)))
+      return unclear('No distinct timing minimum');
+    return {id,status:'consistent',reason:'Motion agrees at supplied times',samples,offsetMs:0};
+  });
+  const checked=results.filter(r=>r.status==='consistent').length;
+  return {status:checked===views.length?'consistent':'inconclusive',checked,total:views.length,views:results};
+}
+
 const missing=()=>Array(16).fill(null);
 function plausible(p,last,t){
   if(!p[6]||!p[7])return missing();
@@ -230,10 +326,14 @@ export function validateManifest(manifest,figures){
   views.forEach(v=>checkSync(v.sync,phase));
   const cameras=views.map(v=>{
     const camera=calibrate(v);
-    return {...camera,residuals:[],fixed:checkStationary(v,camera,phase),observations:0};
+    return {...camera,axis:unit(camera.P[2].slice(0,3)),residuals:[],fixed:checkStationary(v,camera,phase),observations:0};
   });
-  for(let i=1;i<cameras.length;i++)for(let j=0;j<i;j++)
+  let baseline=false;
+  for(let i=1;i<cameras.length;i++)for(let j=0;j<i;j++){
     assert(distance(cameras[i].center,cameras[j].center)>.25,'Duplicate or nearly coincident camera');
+    if(!weakBaseline(cameras[i],cameras[j]))baseline=true;
+  }
+  assert(baseline,'Collinear or opposing cameras alone give unreliable parallax. Include a side or diagonal view');
   return cameras;
 }
 export function reconstruct(manifest,figures){
@@ -241,8 +341,9 @@ export function reconstruct(manifest,figures){
   const cameras=validateManifest(manifest,figures);
   const readers=views.map(v=>observationReader(v,phase));
   const frames=[],previous={},first=phase[0],last=phase.at(-1);
-  const threeView=Object.fromEntries(Object.keys(groups).map(key=>[key,{matched:0,fixedChecked:0}]));
+  const threeView=counts(),fourView=counts();
   const times=Math.ceil((last-first)*fps);
+  const timing=cameras.length>=4?auditTiming(cameras,views,phase,times):undefined;
   for(let i=0;i<=times;i++){
     const t=first+(last-first)*i/times;
     const observations=readers.map(read=>read(t));
@@ -277,7 +378,7 @@ export function reconstruct(manifest,figures){
         for(const {camera,xy} of support[role][k])camera.residuals.push(error(camera.P,xyz,xy));
       });
     }
-    if(cameras.length>=3&&frame.lead[6]&&frame.follow[6])countAngles(threeView,frame,support,cameras);
+    if(cameras.length>=3&&frame.lead[6]&&frame.follow[6])countAngles(threeView,fourView,frame,support,cameras);
     frames.push(frame);
   }
   const paired=frames.filter(f=>f.lead[6]&&f.follow[6]).length;
@@ -294,7 +395,7 @@ export function reconstruct(manifest,figures){
     const distances=frames.filter(f=>f.lead[4+i]&&f.follow[4+j]).map(f=>distance(f.lead[4+i],f.follow[4+j]));
     wristPairs['LR'[i]+'LR'[j]]={frames:distances.length,medianMeters:median(distances)};
   }
-  const report={status:'triangulated, pending review',paired,coverage,wristPairs,threeView,total:frames.length,
+  const report={status:'triangulated, pending review',paired,coverage,wristPairs,threeView,fourView,timing,total:frames.length,
     cameras:views.map((v,i)=>({id:v.id,maxCheckPx:cameras[i].maxCheckPx,sync:v.sync,
       fixedCheck:cameras[i].fixed,observations:cameras[i].observations,
       inliers:cameras[i].residuals.length,p95ReprojectionPx:p95(cameras[i].residuals)}))};

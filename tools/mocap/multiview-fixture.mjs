@@ -17,14 +17,14 @@ export function pose(t,sign){
      y+(part===3?hip*j*.55:0)+(part>=5&&j>0?lift:0),
      z+(part>=5&&j>0?.26*swing:0)]));
 }
-export function view(side,n){
+export function view(side,n,body=pose){
   const mark=(p)=>[...p,...project(p,side)];
   const calibration=[-.81,.81].flatMap(x=>[.1,1.68].flatMap(y=>[-.57,.57].map(z=>mark([x,y,z]))));
   const check=[[.1,1,.1],[-.5,1.5,.27],[.24,.23,.36]].map(mark);
   const clock=(t)=>t+side*.003*t+Math.abs(side)*1.3;
   const rows=Array.from({length:n*10+1},(_,i)=>{
     const t=i/20;
-    const points=(s)=>pose(t,s).map(p=>{
+    const points=(s)=>body(t,s).map(p=>{
       const [x,y]=project(p,side);
       return [x/1280,y/720,.98];
     });
@@ -40,6 +40,23 @@ export function fixture(figure='basic',n=6){
 export function threeCameraFixture(figure='basic',n=6){
   const session=fixture(figure,n);
   session.views.push(view(.5,n));
+  return fixed(session);
+}
+
+// Distinguish matching steps one cycle apart using steady spatial travel.
+// The original pose() is deliberately periodic for the ambiguity test.
+export function travelingPose(t,sign){
+  return pose(t,sign).map(([x,y,z])=>[x+.065*t,y,z+.06*t]);
+}
+export function fourCameraFixture(figure='basic',n=6){
+  const session=fixture(figure,n);
+  session.views=[0,1,2,-1].map(side=>view(side,n,travelingPose));
+  return fixed(session);
+}
+
+/** @param {ReturnType<typeof fixture>} session */
+function fixed(session){
+  const n=session.phase.length-1;
   const views=session.views.map(camera=>({
     ...camera,
     fixedChecks:[0,n/4,n/2].map(t=>

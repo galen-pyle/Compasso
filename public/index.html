@@ -708,6 +708,7 @@
      <select aria-label="3D viewing angle" id="viewAngle">
       <option value="pair">Diagonal</option>
       <option value="trio">Three views</option>
+      <option value="quad">Four views</option>
       <option value="geometry">Geometry</option>
       <option value="studio">Studio cam</option>
       <option value="hands">Hand view</option>
@@ -724,8 +725,12 @@
      </button>
     </div>
     <canvas id="dance3d" tabindex="0" role="img" aria-label="Partner demonstration. Drag or use arrow keys to rotate. Home resets the view. The hands show an example frame."></canvas>
-    <div id="trioLabels" hidden aria-hidden="true">
+    <div id="trioLabels" class="viewLabels" hidden aria-hidden="true">
      <span><b>3D</b> Front</span><span><b>3D</b> Side</span><span><b>3D</b> Diagonal</span>
+    </div>
+    <div id="quadLabels" class="viewLabels" hidden aria-hidden="true">
+     <span><b>3D</b> Front</span><span><b>3D</b> Back</span>
+     <span><b>3D</b> Left</span><span><b>3D</b> Right</span>
     </div>
     <canvas id="studyOverlay" aria-hidden="true" hidden></canvas>
     <div class="stageNote">Drag to rotate</div>
@@ -1235,6 +1240,10 @@
    <div>
     <strong>Lesson footage</strong>
     <ul id="motionSources" aria-label="Recordings for this lesson"></ul>
+    <div class="glossaryCompare">
+     <a id="fourViews" href="https://www.embracezoukonline.com/courses/glossary-fundamentals" target="_blank" rel="noopener noreferrer">Embrace Zouk · Glossary of 13 fundamentals ↗</a>
+     <p class="small" id="glossaryNote" hidden>Compare the four repetitions by eye. The 3D lesson uses separate motion data.</p>
+    </div>
     <details id="motionBrowse">
      <summary>All recordings <span class="small" id="motionCount"></span></summary>
      <ul id="motionRecordings" aria-label="All recordings"></ul>
@@ -1249,7 +1258,7 @@
    </div>
    <div>
     <div id="angleLinks"></div>
-    <a id="fourViews" href="https://www.embracezoukonline.com/courses/glossary-fundamentals" target="_blank" rel="noopener noreferrer">Embrace Zouk · Four views of 13 fundamentals ↗</a>
+
    </div>
   </section>
   <details id="captureStudy">
@@ -1262,6 +1271,7 @@
     <select id="captureAngles">
      <option value="2">Front + side</option>
      <option value="3">Front + side + diagonal</option>
+     <option value="4">Front + back + left + right</option>
     </select>
     <button type="button" id="captureTemplate">Get lesson template</button>
     <button type="button" id="clearCapture" hidden>Restore lesson motion</button>
@@ -1309,7 +1319,7 @@
  </details>
  <details id="mixHelp"><summary>Reading the floor and the beat</summary>
  <p>Check In my repertoire to add moves to Mix moves. Lead and Follow put your foot first. Both shows the lead in mint and the follow in amber. After the opening count, keep moving. The next Portuguese name comes before the change. Follow the chest arrow in 3D and choose Study transition to slow the change down.</p>
- <p>Choose Three views to compare the same step from the front, side and diagonal. Use the expand icon beside the camera angle for immersive 3D. Choose Dancers to set your role and models. Behind you follows your role. Your eyes looks toward your partner. Both uses the lead’s camera. Feet shows the overhead map. You can switch back at any time.</p>
+ <p>Choose Three views for a large diagonal angle, or Four views to see the same 3D step from the front, back and both sides. Use the expand icon beside the camera angle for immersive 3D. Choose Dancers to set your role and models. Behind you follows your role. Your eyes looks toward your partner. Both uses the lead’s camera. Feet shows the overhead map. You can switch back at any time.</p>
  <p>In Hand view, a mint and amber ring marks a pair of joined hands. Watch which elbow softens as the partners close the distance. Drag to see the other side.</p>
  <p>In Hip view, compare the colored waist line with the dashed level line. Watch the hips settle as the free foot passes. Select Follow in Dancers to study the other role.</p>
  <p>Choose Continuous to repeat the whole figure without sound. Paths shows where the free foot is headed. In 3D the dotted line ends at its next landing. Pause steps holds your place. Choose Continuous again to finish the pass. Hands-free hides the menu and loops the steps. Press Escape or choose Exit to bring back navigation. The filled shoe and the ring under a dancer show the supporting foot. The filled marks show where each dancer takes weight. A slow step lasts twice as long as a quick one.</p>

@@ -20,6 +20,20 @@ For each view, supply optional `fixedChecks` rows in the form `[sessionSeconds, 
 
 The offline report includes `threeView` counts for pelvis, shoulders, ankles and wrists. A frame counts as `matched` for a body region only when both left and right joints on both dancers have common accepted observations in all three bands. The `fixedChecked` subset requires cameras that also passed the stability checks in each band. Partial coverage can still supply a two-view reconstruction. Always review role identities, ground contact and timing in the original recordings.
 
+## Check front, back, left and right
+
+Open [Four views](https://zoukdance.vercel.app/?library=vir&view=quad) and select **Calibrated recordings → Get lesson template**. This preselects four separate recordings for the selected figure. The cameras should face into the same dance space. Use the same calibration frame for all four. Orientations come from the measured camera positions relative to the dancers. File names have no influence on coverage.
+
+A split-screen video can show the same choreography on the same beats while each panel shows a different repetition. Compare the background and small differences in the grip and steps first. Confirm that all four sources cover a single performance with continuous time. Never assign different camera positions to repeated takes from a stationary camera.
+
+The report counts a region in `fourView` when the same joints on both dancers agree from all four directions at one instant, using the same 18° tolerance and stability rules as the three-view test. A pair looking directly at one another can corroborate a joint reconstructed from other views. That pair alone cannot provide reliable depth.
+
+For four or more cameras the importer also tests each camera clock independently. It estimates moving wrists, hips and ankles from at least three other views, then compares where those joints appear in the held-out view at different time offsets. The search spans up to one second either way or a third of the phrase, whichever is shorter. A substantial improvement for both dancers at a shift of 80 ms or more rejects the take. Recheck the cue times and whether the cameras recorded the same performance.
+
+- A `consistent` result indicates agreement within this search. It cannot establish common capture by itself.
+- An `inconclusive` result can arise from low visibility, repetitive motion, little movement, or ambiguous timing. The session is available for local inspection. Include a distinctive non-repeating movement and recheck the camera cues before trying again.
+- The local report lists results per camera. The candidate keeps only aggregate timing and coverage. Approval for a take with four or more cameras requires consistent timing plus the usual human review.
+
 ## Try it with numerical data
 
 Run from the repository root with Node 22.18 or later. In the shared source checkout, use `scripts/dance/mocap` for `TOOLS`. The standalone release uses `tools/mocap`. Outputs must be new files. Keep them outside the published folder.

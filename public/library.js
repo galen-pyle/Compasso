@@ -55,9 +55,22 @@
      }
    });
  };
+ // Keep the selected comparison layout when inspecting a single detail.
+ const splitButton=library.querySelector('[data-study-view="trio"]');
+ const picker=node('viewAngle');
+ function useLayout(view){
+   if(view!=='trio'&&view!=='quad')return;
+   splitButton.dataset.studyView=view;
+   splitButton.textContent=view==='quad'?'Four views':'Three views';
+   if(figure)node('shareStudy').href=urlFor(figure)
+ }
+ useLayout(new URLSearchParams(location.search).get('view'));
+ picker.addEventListener('change',()=>useLayout(picker.value));
  function urlFor(key){
    const url=new URL(location.pathname,location.origin);
-   url.searchParams.set('library',key);return url.href
+   url.searchParams.set('library',key);
+   if(splitButton.dataset.studyView==='quad')url.searchParams.set('view','quad');
+   return url.href
  }
  selector.onchange=()=>{
    const key=selector.value;
@@ -135,6 +148,30 @@
    vir:['5w-7yQX5P1c',4,'Dance Council · Joined hands'],
    lat:['9IlAwJ0Wn58',609,'Salka & Charlie · Crossing the lane']
  };
+ // The instructor films show separate repetitions. They are watch links
+ // only and must never be treated as calibrated sources for a lesson.
+ const glossary={
+   basic:['9pXfvmGySn8',0,'Passo básico into Viradinha'],
+   vir:['9pXfvmGySn8',4,'Opening into Viradinha'],
+   lat:['vlCjE6rvCP4',0,'Lateral into Soltinho'],
+   alt:['vlCjE6rvCP4',3,'Soltinho and the return to Lateral']
+ };
+ function cameraEvidence(report){
+   const lines=[];
+   if(report.timing){
+     const {status,checked,total}=report.timing;
+     lines.push(status==='consistent'?'Timing agrees across '+total+' cameras.':
+       'Timing inconclusive. Movement confirms '+checked+' of '+total+' camera clocks.')
+   }
+   for(const [label,stats] of [['Front, back, left and right',report.fourView],['Front, side and diagonal',report.threeView]]){
+     if(!stats||!Object.values(stats).some(v=>v.matched))continue;
+     lines.push(label+' · '+Object.entries(stats).map(([part,v])=>part+' '+v.fixedChecked+'/'+v.matched).join(' · ')+'.')
+   }
+   lines.push(lines.length>(report.timing?1:0)?
+     'Counts show frames with stability checks / matching frames for both dancers.':
+     'No joint group was visible on both dancers across a complete set of directions.');
+   return lines.join(' ')
+ }
  function render(){
    node('partnerStudy').hidden=current.number!==2;
    const [prompt,label,id,start]=study[current.number-1]||[];
@@ -156,14 +193,14 @@
      source.href='https://www.youtube.com/watch?v='+video+'&t='+start+'s';
      source.textContent=title+' ↗'
    }else source.removeAttribute('href');
-   const evidence=node('viewEvidence'),stats=preview?.report.threeView;
-   evidence.hidden=!stats||preview.report.cameras.length<3;
-   if(!evidence.hidden){
-     const counts=Object.entries(stats).map(([part,v])=>part+' '+v.fixedChecked+'/'+v.matched);
-     evidence.textContent='Both dancers visible from the front, side and diagonal. Frames with camera stability checks / matching frames · '+counts.join(' · ');
-     if(!Object.values(stats).some(v=>v.matched))
-       evidence.textContent='No frame has a full joint group for both dancers across the three directions.'
-   }
+   const referencePanel=node('fourViews'),example=glossary[figure];
+   referencePanel.href=example?'https://www.youtube.com/watch?v='+example[0]+'&t='+example[1]+'s':
+     'https://www.embracezoukonline.com/courses/glossary-fundamentals';
+   referencePanel.textContent=example?'Gui Prada · '+example[2]+' ↗':'Embrace Zouk · Glossary of 13 fundamentals ↗';
+   node('glossaryNote').hidden=!example;
+   const evidence=node('viewEvidence');
+   evidence.hidden=!preview||preview.report.cameras.length<3;
+   evidence.textContent=evidence.hidden?'':cameraEvidence(preview.report);
    node('motionNote').textContent=preview?
      preview.teacher+' · '+preview.report.cameras.length+' views · '+preview.report.paired+' of '+preview.report.total+' frames with both partners.':current.note;
    const records=current.takes.map(id=>byId.get(id)).filter(Boolean);

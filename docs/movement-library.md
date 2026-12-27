@@ -2,6 +2,21 @@
 
 Each [lesson](https://zoukdance.vercel.app/?library=basic) links to the relevant footage. Pick a figure, pause with **Footwork**, **Hips** or **Hands**, then switch views to study the same instant. **Lesson link** reopens that figure. The models run locally. The instructor links open separately.
 
+## Compare four views
+
+Open the [four-view foundation loop](https://zoukdance.vercel.app/?flow=123&view=quad). For a lead, start with **Back**. Follow the mint dancer's first step, then watch the same instant from the side to check the distance between partners. **Study transition** lets you scrub all four views on one clock. Across all 20 lessons and 22 routes you can also choose **Four views** in the camera menu, open the movement library and pause on a detail.
+
+### Instructor examples and capture limits
+
+Gui Prada released two public examples from the [Embrace Zouk glossary](https://www.embracezoukonline.com/courses/glossary-fundamentals). Use them as short demonstrations.
+
+- [Passo básico into Viradinha](https://www.youtube.com/watch?v=9pXfvmGySn8&t=6s) shows both dancers opening toward the same direction. Compare the shoulder line in the bottom two panels with the steps in the top two.
+- [Lateral into Soltinho](https://www.youtube.com/watch?v=vlCjE6rvCP4&t=4s) shows the partners changing places. Pick one panel and keep following the same dancer through the crossing.
+
+Around 6.35 seconds in the first example and 4.85 seconds in the second, the wall art, bench and curved counter appear in the same arrangement in every panel. The dancers change orientation relative to that fixed background. This strongly suggests separate repetitions filmed from one viewpoint. A shared edit can align the rhythm without supplying different camera positions on the same physical movement. Those panels contributed no 3D observations to the built-in lessons. The other glossary entries were not verified.
+
+The [capture guide](../tools/mocap/multiview.md) describes the four-camera template and independent timing check. Numerical tests cover all lesson variants, a mistimed camera, weak camera geometry and footage with ambiguous timing. They test the software only.
+
 ## Watch one step from three angles
 
 [Play the slow loop](https://zoukdance.vercel.app/?flow=123&view=trio) or [use full speed](https://zoukdance.vercel.app/?flow=123&pace=1&view=trio). The large diagonal view shows the relationship between the dancers. Look to the side view for distance and the front view for weight changes. All three render the same pose at the same time. Choose **Three views** in the movement library to stop at a teaching moment in any of the 22 variations. You can then change angles without advancing the step.
@@ -57,12 +72,13 @@ The [per-lesson audit](movement-audit.csv) covers the source revision in [the re
 - Hip path is total pelvis travel during the figure. Hip roll range is maximum minus minimum over that same time. Both are animation measurements. Neither is a target for a student.
 - Engine tests also sample 44 and 116 BPM, both roles, transitions, and the interval on either side of the loop boundary. No finite sample grid can rule out every between-frame collision.
 
-Run the standalone checks from the repository root with Node 22.18 or newer. The last three commands use Playwright and Chromium.
+Run the standalone checks from the repository root with Node 22.18 or newer. The browser checks use Playwright and Chromium.
 
 ```sh
 node tools/verify.mjs
-node --test tests/release.test.mjs tests/view-study.test.mjs tests/dance-multiview.test.ts
+node --test tests/release.test.mjs tests/view-study.test.mjs tests/dance-multiview.test.ts tests/dance-four-apply.test.ts
 node tests/dance-multiview-video.mjs
+node tests/four-views.cjs
 node tests/three-views.cjs
 node tests/movement-library.cjs
 node tests/capture.cjs

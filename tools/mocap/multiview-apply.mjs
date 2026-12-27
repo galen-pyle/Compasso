@@ -25,18 +25,34 @@ export function candidate(catalog,raw,review){
   // Keep older two-camera takes readable. A third input alone does not
   // imply that all three angles contributed to a single paired landmark.
   const {report}=take;
-  const threeView=report.threeView&&Object.fromEntries(['pelvis','shoulders','ankles','wrists'].map(key=>{
-    const {matched,fixedChecked}=report.threeView[key];
-    assert(Number.isInteger(matched)&&Number.isInteger(fixedChecked)&&fixedChecked>=0&&
-      fixedChecked<=matched&&matched<=report.paired,'Invalid three-view counts');
-    assert(!matched||report.cameras.filter(c=>c.inliers>0).length>=3,'Missing three-view observations');
-    assert(!fixedChecked||report.cameras.filter(c=>c.fixedCheck?.samples>=3).length>=3,'Missing fixed checks');
-    return [key,{matched,fixedChecked}];
-  }));
+  function counts(data,n,label){
+    if(!data)return;
+    return Object.fromEntries(['pelvis','shoulders','ankles','wrists'].map(key=>{
+      const {matched,fixedChecked}=data[key]||{};
+      assert(Number.isInteger(matched)&&Number.isInteger(fixedChecked)&&fixedChecked>=0&&
+        fixedChecked<=matched&&matched<=report.paired,'Invalid '+label+' counts');
+      assert(!matched||report.cameras.filter(c=>c.inliers>0).length>=n,'Missing '+label+' observations');
+      assert(!fixedChecked||report.cameras.filter(c=>c.inliers>0&&c.fixedCheck?.samples>=3).length>=n,'Missing fixed checks');
+      return [key,{matched,fixedChecked}];
+    }));
+  }
+  const threeView=counts(report.threeView,3,'three-view'),fourView=counts(report.fourView,4,'four-view');
+  let timing;
+  if(report.timing){
+    const {status,checked,total,views}=report.timing;
+    assert(total>=4&&total===report.cameras.length&&views?.length===total,'Invalid camera timing total');
+    assert(views.every((v,i)=>v.id===report.cameras[i].id&&['consistent','inconclusive'].includes(v.status)),
+      'Invalid camera timing evidence');
+    assert(views.filter(v=>v.status==='consistent').length===checked&&
+      status===(checked===total?'consistent':'inconclusive'),'Invalid camera timing summary');
+    timing={status,checked,total};
+  }
+  if(review&&report.cameras.length>=4)
+    assert(timing?.status==='consistent','Confirm timing across all cameras before release');
   // Only retain summary measurements and the take fingerprint. Names of
   // reviewers, local paths, source hashes, camera clocks and joints stay private.
   take.report={status,takeSha256:digest,total:take.report.total,paired:take.report.paired,
-    coverage:take.report.coverage,wristPairs:take.report.wristPairs,threeView,
+    coverage:take.report.coverage,wristPairs:take.report.wristPairs,threeView,fourView,timing,
     cameras:take.report.cameras.map(({maxCheckPx,inliers,p95ReprojectionPx})=>({maxCheckPx,inliers,p95ReprojectionPx}))};
   return blendTake(catalog,take);
 }

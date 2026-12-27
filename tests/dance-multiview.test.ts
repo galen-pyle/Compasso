@@ -10,7 +10,7 @@ import {identify} from '../tools/mocap/multiview-video.mjs';
 import {candidate} from '../tools/mocap/multiview-apply.mjs';
 import {readCatalog} from '../tools/mocap/multiview-paths.mjs';
 
-import {pose,view,fixture,threeCameraFixture} from '../tools/mocap/multiview-fixture.mjs';
+import {pose,view,fixture,threeCameraFixture,fourCameraFixture,travelingPose} from '../tools/mocap/multiview-fixture.mjs';
 
 test('Two clock offsets and drift recover the known metric joint paths for every lesson binding',()=>{
   const covered=new Set();
@@ -146,6 +146,93 @@ test('Camera, clock, role and missing-data gates fail closed',()=>{
   const v=view(1,6);
   for(const p of v.calibration)p[1]=0;
   assert.throws(()=>calibrate(v),/Degenerate/);
+});
+test('All lesson variations support four cardinal cameras and independent timing checks',()=>{
+  const lessons=readCatalog().lessons;
+  assert.equal(Object.keys(lessons).length,22);
+  for(const figure of Object.keys(lessons)){
+    const steps=lessons[figure].steps.length,n=steps*10+1;
+    const take=fourCameraFixture(figure,steps);
+    take.views.reverse(); // The file order is not a geometric label.
+    const {frames,report}=triangulateTake(take);
+    assert.equal(report.paired,n);
+    assert.equal(report.threeView.pelvis.matched,0);
+    for(const group of Object.values(report.fourView))
+      assert.deepEqual(group,{matched:n,fixedChecked:n},figure);
+    const timing=report.timing;
+    assert.ok(timing&&timing.status==='consistent',figure);
+    assert.equal(timing.checked,4);
+    assert.equal(timing.total,4);
+    for(const camera of timing.views)assert.ok(camera.samples>0&&camera.offsetMs===0);
+    for(const [role,sign] of [['lead',1],['follow',-1]] as const){
+      const wrist=frames[12][role][5];
+      assert.ok(wrist);
+      assert.ok(travelingPose(.6,sign)[5].every((x,i)=>Math.abs(wrist[i]-x)<1e-6),figure);
+    }
+  }
+});
+test('A fourth file cannot substitute for a missing direction, landmark or stability check',()=>{
+  const data=fixture();
+  data.views=[0,1,2,1.15].map(a=>view(a,6,travelingPose));
+  const repeated=triangulateTake(data);
+  assert.equal(repeated.report.fourView.pelvis.matched,0);
+  data.views[3]=view(.5,6,travelingPose);
+  const diagonal=triangulateTake(data);
+  assert.equal(diagonal.report.fourView.pelvis.matched,0);
+  assert.equal(diagonal.report.threeView.pelvis.matched,61);
+  data.views[3]=view(-1,6,travelingPose);
+  assert.deepEqual(triangulateTake(data).report.fourView.pelvis,{matched:61,fixedChecked:0});
+  const sparse=fourCameraFixture();
+  sparse.views[3].rows[6].lead[4][2]=.2;
+  sparse.views[1].rows[11].follow[5][0]+=.3;
+  const out=triangulateTake(sparse);
+  assert.deepEqual(out.report.fourView.wrists,{matched:59,fixedChecked:59});
+  assert.equal(out.report.fourView.ankles.matched,61);
+  assert.equal(out.report.coverage.lead.wrists,61);
+  assert.equal(out.report.coverage.follow.wrists,61);
+});
+test('Opposing lenses cannot supply a baseline even if mistiming happens to pass ray parallax',()=>{
+  const opposed=fixture();
+  opposed.views[1]=view(2,6);
+  for(const mark of opposed.views[1].sync)mark[1]+=.4;
+  assert.throws(()=>triangulateTake(opposed),/parallax/);
+  const inline=fixture();
+  inline.views[1]={...view(0,6),id:'behind'};
+  // Move the camera behind the first by scaling its scene around lens height.
+  for(const p of [...inline.views[1].calibration,...inline.views[1].check]){
+    p[0]*=1.25;p[1]=1+(p[1]-1)*1.25;p[2]*=1.25;
+  }
+  assert.throws(()=>triangulateTake(inline),/parallax/);
+  const take=fourCameraFixture();
+  for(const i of [1,3])take.views[i].rows[5].lead[5][2]=0;
+  assert.equal(triangulateTake(take).frames[5].lead[5],null);
+});
+test('A wrong constant clock offset survives rate checks but fails against the other three cameras',()=>{
+  for(const [camera,offset] of [[0,.4],[1,-.2],[2,.2],[3,-.4]]){
+    const data=fourCameraFixture();
+    for(const mark of data.views[camera].sync)mark[1]+=offset;
+    assert.throws(()=>triangulateTake(data),/timing mismatch/);
+  }
+  const small=fourCameraFixture();
+  for(const mark of small.views[3].sync)mark[1]+=.05;
+  assert.equal(triangulateTake(small).report.timing?.status,'inconclusive');
+});
+test('Perfect reprojection does not validate still poses or indistinguishable repeated steps',()=>{
+  const still=fourCameraFixture();
+  for(const v of still.views)for(const row of v.rows){
+    row.lead=v.rows[0].lead;
+    row.follow=v.rows[0].follow;
+  }
+  const flat=triangulateTake(still);
+  assert.equal(flat.report.fourView.ankles.fixedChecked,61);
+  assert.equal(flat.report.timing?.status,'inconclusive');
+  assert.equal(flat.report.timing?.checked,0);
+  for(const result of flat.report.timing!.views)assert.match(result.reason,/Insufficient/);
+  const repeated=fixture();
+  repeated.views=[0,1,2,-1].map(i=>view(i,6));
+  const periodic=triangulateTake(repeated);
+  assert.equal(periodic.report.timing?.status,'inconclusive');
+  for(const result of periodic.report.timing!.views)assert.match(result.reason,/distinct timing/);
 });
 test('Explicit role annotations survive a screen-order reversal and abstain during the overlap',()=>{
   const person=(x:number)=>Array.from({length:16},()=>[x,.5,1]);

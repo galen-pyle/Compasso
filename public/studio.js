@@ -5042,9 +5042,10 @@ const firstLesson=sharedDrill?Number(sharedDrill[0]):lastLesson();
 loadUnit(firstLesson===1?book.lesson:firstLesson);
 openMusic(firstLesson);
 const playMode=new URLSearchParams(location.search).get('play');
-const showTrio=new URLSearchParams(location.search).get('view')==='trio';
-if(showTrio&&!playMode&&!sharedDrill){
- $('viewAngle').value='trio';
+const sharedView=new URLSearchParams(location.search).get('view');
+const showSplit=sharedView==='trio'||sharedView==='quad';
+if(showSplit&&!playMode&&!sharedDrill){
+ $('viewAngle').value=sharedView;
  $('viewAngle').dispatchEvent(new Event('change'))
 }
 if(['mix','freestyle'].includes(playMode))rhythmRoom.play(playMode);
@@ -5059,7 +5060,7 @@ else {
    window.chooseMovement(key);
    $('motionLibrary').open=true;
    window.addEventListener('load',()=>requestAnimationFrame(()=>{
-     $(showTrio?'studioUnit':'motionLibrary').scrollIntoView({block:'start'})
+     $(showSplit?'studioUnit':'motionLibrary').scrollIntoView({block:'start'})
    }),{once:true})
  }
 }

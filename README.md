@@ -14,6 +14,8 @@ Open [Lateral](https://zoukdance.vercel.app/?library=lat) or [Vira-lateral](http
 
 ## Practice the three foundations
 
+[Watch all four directions together](https://zoukdance.vercel.app/?flow=123&view=quad) or [pause Viradinha](https://zoukdance.vercel.app/?library=vir&view=quad) with **Four views**. Follow the mint dancer from behind, then check the step length from the side. See the [recording guide](tools/mocap/multiview.md) for local timing checks on real multi-camera takes.
+
 [Watch the three-angle loop](https://zoukdance.vercel.app/?flow=123&view=trio) to see front, side and diagonal 3D views on one beat. Choose **Three views** in the [movement library](https://zoukdance.vercel.app/?library=vir&view=trio) to pause and inspect a figure. The [source notes](docs/movement-library.md) distinguish video observations from modeled movement.
 
 [Half speed](https://zoukdance.vercel.app/?flow=123) and [full speed](https://zoukdance.vercel.app/?flow=123&pace=1) open a silent partner loop. For spoken cues, choose **Mix moves**, choose a pace and **Coach only**, then select **Practice flow**. The three moves work with an empty repertoire. **Study transition** pauses on the change and gives you a slider. A song ends on its last complete figure.
