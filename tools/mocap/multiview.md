@@ -2,9 +2,21 @@
 
 This offline tool measures the same performance from two to eight calibrated cameras. It never downloads videos or sends frames to a service. A second performance of the same figure, a mirrored copy, a moving camera or a change of angle within one edit does not supply a second synchronized view.
 
-## Try a take in the studio
+## Estimate angles from two videos
 
-Open the [movement library](https://zoukdance.vercel.app/?library=spotbasic), select the exact lesson variation and expand **Calibrated recordings**. **Get lesson template** downloads a blank session for that figure. Replace the null fields with measured values using the guide below. Retain both boundary markers for each marked interval. Adjacent intervals share one boundary.
+[Open a local preview](https://zoukdance.vercel.app/?library=basic&fit=1). Select the matching lesson and use two fixed, upright cameras pointed at the same couple, approximately 45–100° apart. Avoid zoom, digital stabilization that reframes the image, cropped collages, cuts and mirrored video. Use authorized files from one simultaneous performance.
+
+1. Select the two videos. Find the same initial transfer and the corresponding transfer one loop later in both views. Set start and end. The durations should agree within 1.5%. The preview assumes a steady slow, quick, quick pattern.
+2. Choose the lead’s screen side separately for each video at the first clear separation. Press **Estimate motion**. The local model tracks two bodies and leaves unclear frames empty.
+3. Review feet, hips and wrists against both videos. The lesson still supplies ground contacts, the grip and any motion the recordings cannot establish. Clear videos releases the previews of the source files. **Restore lesson motion** or a reload removes the motion overrides. No clip is uploaded.
+
+The two-view fit assumes a centered pinhole lens with square pixels and estimates a separate focal length per camera. It fits the relative orientation and translation direction from joint correspondences and uses the network’s segment ratios to constrain the ambiguity between focal length and yaw. Four time intervals are reserved for checking alignment. These checks detect some mismatches, but cannot prove synchronization or recover scale. An anatomically plausible reconstruction can still be wrong. This preview has no metric measurements and cannot enter the publication tool.
+
+For batch previews the browser can also read a session JSON with `mode` set to `pose-pair`. Supply two views, the ordinary timing fields and either local video names with `leadSide` set to `left` or `right`, or paired pose rows with a per-frame `shape` from `bodyShape` in `auto-angles.mjs`. The numerical tests use synthetic poses with deliberately perturbed segment ratios. No provider recordings have been verified for these lessons.
+
+## Try a measured take in the studio
+
+Open the [movement library](https://zoukdance.vercel.app/?library=spotbasic), select the exact lesson variation and expand **Use your own recordings**. Under **Calibrated recordings**, **Get lesson template** downloads a blank session for that figure. Replace the null fields with measured values using the guide below. Retain both boundary markers for each marked interval. Adjacent intervals share one boundary.
 
 Choose **Open recordings** and select the completed JSON together with every named file. For browser use, enter file names without folder paths. You can select one session per figure in the same import. Give files unique names. A malformed session leaves the previous set active. Video processing uses the local pose model and presentation timestamps. If your browser cannot decode a file, export a supported clip with its original timing or use timestamped landmarks.
 

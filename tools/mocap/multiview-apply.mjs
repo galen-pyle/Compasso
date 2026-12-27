@@ -9,6 +9,7 @@ import {readCatalog} from './multiview-paths.mjs';
 
 export function candidate(catalog,raw,review){
   const take=JSON.parse(raw),digest=createHash('sha256').update(raw).digest('hex');
+  assert(!take.report?.estimate,'Estimated cameras are restricted to local previews');
   assert(Object.hasOwn(catalog.lessons,take.figure)&&take.report?.cameras?.length>=2,'Missing source views or figure');
   assert(take.frames.length===take.report.total&&take.report.paired>=take.frames.length*.55,'Incomplete paired take');
   assert(take.inputs?.length===take.report.cameras.length&&new Set(take.inputs.map(i=>i.sha256)).size===take.inputs.length,'Missing source fingerprints');

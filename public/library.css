@@ -293,14 +293,44 @@
  #music #drillBar [data-start-foot] { padding-inline:6px; font-size:12px; }
 }
 
-#captureStudy {margin:0; border:0; border-top:1px solid var(--rule); padding:0}
+#captureStudy {margin:0; border:0; border-top:1px solid var(--rule); padding:0;scroll-margin-top:72px}
 #captureStudy summary, #captureStudy a {color:var(--me)}
 #captureStudy .captureTools {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 #captureStudy .captureTools :is(a,button) {display:inline-flex;align-items:center;min-height:44px}
 #captureStudy .captureTools [hidden] {display:none}
 #captureAngles {min-height:44px;max-width:100%;font-size:16px;}
-#captureMessage {overflow-wrap:anywhere}
+#captureMessage {overflow-wrap:anywhere;color:var(--me);padding:0 0 16px}
 .glossaryCompare {margin-block:6px 12px;}
 .glossaryCompare p {margin:0 0 6px;}
 #fourViews {display:inline-flex;align-items:center;color:var(--me);min-height:44px;font-weight:650}
 #captureStatus {margin:4px auto;text-align:center;color:var(--me)}
+#angleFit {
+ padding:8px 0 16px; margin-bottom:16px; border-bottom:1px solid var(--rule);
+ container-type:inline-size;
+}
+#fitLesson, #fitMessage {color:var(--me)}
+#fitMessage:empty,#captureMessage:empty {display:none}
+#angleFit>small {display:block; margin-top:8px}
+.fitViews {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.fitViews fieldset {min-width:0;margin:0;padding:0;border:0;font-variant-numeric:tabular-nums}
+.fitViews .fitPick {width:100%;background:var(--wash);justify-content:space-between;gap:10px}
+.fitPick span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fitPick strong {flex:none;color:var(--me);font-size:14px}
+.fitViews video {
+ display:block; width:100%; height:clamp(155px,34vh,290px); object-fit:contain;
+ border-radius:10px;background:#091221;margin-top:10px;
+}
+.fitViews label, .fitMarks {display:flex;align-items:center;gap:10px;justify-content:space-between}
+.fitViews input[type=range] {flex:1;min-height:44px}
+.fitViews select {font-size:16px;min-height:44px;padding-inline:8px}
+.fitMarks {margin-bottom:8px;gap:6px}
+.fitMarks button {flex:1;min-height:44px;padding-inline:5px;font-size:14px;gap:5px;flex-wrap:wrap}
+.fitMarks button:last-child {flex:0 1 auto}
+#fitActions {padding-top:12px}
+#angleFit #fitHelp {padding-top:0}
+#angleFit input:focus-visible {outline:2px solid var(--me);outline-offset:2px}
+@container (max-width:620px) {
+ .fitViews {grid-template-columns:1fr;gap:10px}
+ .fitViews video {height:clamp(155px,26vh,220px)}
+ .fitViews .fitPick {padding-inline:10px}
+}

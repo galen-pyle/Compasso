@@ -6,7 +6,9 @@ Compasso is a standalone Brazilian Zouk studio. The browser runs the lessons, 3D
 
 Begin with [Básico no lugar](https://zoukdance.vercel.app/?library=spotbasic), then travel and turn. The [curriculum](docs/practice-waves.md) is in teaching order. Old notes, video tags and deep links stay attached to their original figure.
 
-In **Movement library → Calibrated recordings**, use **Get lesson template** for the exact number of transfers in a figure. [Camera setup](tools/mocap/multiview.md) explains the two to eight views, timing and control points needed for local 3D reconstruction. Professional recordings with metric calibration are still missing. Bundled playback uses instructor timing with modeled depth and holds.
+With two simultaneous videos from different fixed cameras, [try a local 3D estimate](https://zoukdance.vercel.app/?library=basic&fit=1). Mark the same loop in both views. Choose the lead’s initial side in each and select **Estimate motion**. The pose model and camera fit run locally. The preview uses relative distances and clears on reload.
+
+For measured recordings open **Movement library → Use your own recordings → Calibrated recordings**. Choose **Get lesson template** for the exact number of transfers. [Camera setup](tools/mocap/multiview.md) explains the two to eight views, timing and control points. Professional recordings with metric calibration are still missing. Bundled playback uses instructor timing with modeled depth and holds.
 
 ## Study a movement
 

@@ -1262,8 +1262,22 @@
    </div>
   </section>
   <details id="captureStudy">
-   <summary>Calibrated recordings <span class="small" id="captureCount">On this device</span></summary>
-   <p>Preview the same performance from two or more fixed cameras. Choose the session JSON and its videos or landmark files together. Everything stays in this tab.</p>
+   <summary>Use your own recordings <span class="small" id="captureCount">On this device</span></summary>
+   <section id="angleFit" aria-labelledby="fitHeading" hidden>
+    <strong id="fitHeading">Estimate 3D motion for <span id="fitLesson"></span></strong>
+    <p>Use two fixed cameras about 45–100° apart filming one full lesson loop at the same time. Keep both dancers in frame, head to toe. Your videos stay in this tab.</p>
+    <p id="fitHelp" class="small" hidden>Use the sliders to mark the same first and last weight transfers in both videos. Pick the lead’s side of the screen in the first clear frame.</p>
+    <div class="fitViews"></div>
+    <div class="captureTools" id="fitActions" hidden>
+     <button type="button" class="primary" id="fitRun" disabled>Estimate motion</button>
+     <button type="button" id="fitClear">Clear videos</button>
+    </div>
+    <p id="fitMessage" class="small" role="status"></p>
+    <small>Camera angles are estimates. The preview uses relative distances and assumes a steady slow, quick, quick rhythm.</small>
+   </section>
+   <p id="captureMessage" class="small" role="status" aria-live="polite"></p>
+   <strong>Calibrated recordings</strong>
+   <p>Already measured your cameras? Open the session JSON and matching videos or landmark files together. Include reference points, shared timing and labels for both dancers.</p>
    <div class="captureTools">
     <input id="captureFiles" hidden type="file" accept=".json,video/*" multiple>
     <button type="button" id="chooseCapture">Open recordings</button>
@@ -1277,7 +1291,6 @@
     <button type="button" id="clearCapture" hidden>Restore lesson motion</button>
     <a href="https://github.com/galen-pyle/Compasso/blob/main/tools/mocap/multiview.md" target="_blank" rel="noopener noreferrer">Camera setup ↗</a>
    </div>
-   <p id="captureMessage" class="small" role="status" aria-live="polite">Each camera needs measured reference points, a shared timing signal and labels for both dancers.</p>
   </details>
   <details id="theoryShelf">
    <summary>Books and technique guides</summary>

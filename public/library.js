@@ -208,7 +208,9 @@
    const adapted=current.type==='shared'?'Some steps use a related move. ':'';
    const count=paired?paired+' of '+current.steps.length+' intervals use separate lead and follow tracks. ':'One dancer’s timing guides both roles. ';
    const grip=['wave','alt','leaderturn','pairturn'].includes(figure)?'This drill keeps the hands free.':'The 3D hold illustrates one way to connect.';
-   node('motionBasis').textContent=preview?
+   node('motionBasis').textContent=preview?.report.estimate?
+     'Relative 3D preview. The lesson supplies foot contacts, the hold and any missing joint paths. '+
+     'The estimated camera angle is '+Math.round(preview.report.estimate.angleDeg)+'°.':preview?
      'Local preview. The lesson keeps its foot contacts and fills any missing joint paths. '+grip:adapted+count+grip;
    node('motionSources').replaceChildren(...records.map(recording))
  }

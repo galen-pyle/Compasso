@@ -197,7 +197,7 @@ export function checkSync(sync,phase){
     assert(dt>0&&Math.abs(scale-1)<=.015,'Bad sync or retimed video');
   }
 }
-function observationReader(view,phase){
+export function observationReader(view,phase){
   const {sync,rows,size}=view;
   checkSync(sync,phase);
   validateRows(rows);
@@ -315,7 +315,7 @@ function plausible(p,last,t){
   return p;
 }
 
-export function validateManifest(manifest,figures){
+export function validateInput(manifest,figures){
   const {id,figure,teacher,phase,fps,views}=manifest;
   assert(typeof figure==='string'&&Object.hasOwn(figures,figure)&&typeof id==='string'&&/^[\w-]{1,64}$/.test(id)&&typeof teacher==='string'&&teacher.trim(),'Missing take ID, teacher or unknown lesson figure');
   const steps=figures[figure].steps.length;
@@ -324,6 +324,11 @@ export function validateManifest(manifest,figures){
   assert(Array.isArray(views)&&views.length>=2&&views.length<=8,'Need two to eight views');
   assert(new Set(views.map(v=>v.id)).size===views.length&&views.every(v=>typeof v.id==='string'&&v.id.trim()),'Each camera needs a unique ID');
   views.forEach(v=>checkSync(v.sync,phase));
+  for(const {size} of views)assert(tuple(size,2)&&size.every(n=>Number.isInteger(n)&&n>=240),'Invalid camera dimensions');
+}
+export function validateManifest(manifest,figures){
+  validateInput(manifest,figures);
+  const {views,phase}=manifest;
   const cameras=views.map(v=>{
     const camera=calibrate(v);
     return {...camera,axis:unit(camera.P[2].slice(0,3)),residuals:[],fixed:checkStationary(v,camera,phase),observations:0};
@@ -337,8 +342,13 @@ export function validateManifest(manifest,figures){
   return cameras;
 }
 export function reconstruct(manifest,figures){
-  const {id,figure,teacher,phase,fps,views}=manifest;
   const cameras=validateManifest(manifest,figures);
+  return solveCameras(manifest,cameras);
+}
+// Both import paths share exactly the same ray tests, role checks and
+// interpolation. Only the measured route may proceed to a metric review.
+export function solveCameras(manifest,cameras){
+  const {id,figure,teacher,phase,fps,views}=manifest;
   const readers=views.map(v=>observationReader(v,phase));
   const frames=[],previous={},first=phase[0],last=phase.at(-1);
   const threeView=counts(),fourView=counts();
