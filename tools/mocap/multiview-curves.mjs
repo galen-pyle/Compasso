@@ -74,6 +74,7 @@ function shoes(ankles){
   return out;
 }
 export function compilePair(frames,phase){
+  /** @type {Record<string,{values:Record<string,number[]>,path?:number[],lift?:number[],curve?:number[],support?:0|1}[]>} */
   const pair={};
   for(const role of roles){
     const rows=frames.map(f=>({t:f.t,...measure(f[role])}));

@@ -1,10 +1,11 @@
 import {writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-// Numerical fixtures only. Three pinhole cameras observe the same moving
-// landmarks from the front and each side with independent media clocks.
+// Numerical fixtures only. A quarter turn is one unit of camera azimuth.
+// The clock drifts independently in each view.
 function project([x,y,z],side){
-  const u=side?-side*z:x,depth=4-(side?side*x:z);
+  const angle=side*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle);
+  const u=c*x-s*z,depth=4-(s*x+c*z);
   return [640+860*u/depth,360-860*(y-1)/depth];
 }
 export function pose(t,sign){
@@ -34,6 +35,17 @@ export function view(side,n){
 export function fixture(figure='basic',n=6){
   return {id:'synthetic',synthetic:true,figure,teacher:'Test fixture',fps:20,
     phase:Array.from({length:n+1},(_,i)=>i/2),views:[view(0,n),view(1,n)]};
+}
+
+export function threeCameraFixture(figure='basic',n=6){
+  const session=fixture(figure,n);
+  session.views.push(view(.5,n));
+  const views=session.views.map(camera=>({
+    ...camera,
+    fixedChecks:[0,n/4,n/2].map(t=>
+      /** @type {[number,number[][]]} */ ([t,camera.check.map(row=>row.slice(3))]))
+  }));
+  return {...session,views};
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

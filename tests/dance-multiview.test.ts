@@ -4,13 +4,13 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {triangulateTake,calibrate,blendTake} from '../tools/mocap/multiview.mjs';
 import {identify} from '../tools/mocap/multiview-video.mjs';
 import {candidate} from '../tools/mocap/multiview-apply.mjs';
 import {readCatalog} from '../tools/mocap/multiview-paths.mjs';
 
-import {pose,view,fixture} from '../tools/mocap/multiview-fixture.mjs';
+import {pose,view,fixture,threeCameraFixture} from '../tools/mocap/multiview-fixture.mjs';
 
 test('Two clock offsets and drift recover the known metric joint paths for every lesson binding',()=>{
   const covered=new Set();
@@ -26,6 +26,7 @@ test('Two clock offsets and drift recover the known metric joint paths for every
     assert(out.curves.follow[0].values.heightR.some(Boolean));
     const actual=out.frames[5].follow[11];
     const expected=pose(.25,-1)[11];
+    assert.ok(actual);
     assert(expected.every((v,j)=>Math.abs(v-actual[j])<.00001));
     covered.add(number);
   }
@@ -48,7 +49,89 @@ test('A third view can recover an occlusion and reject an outlying measurement',
   data.views[1].rows[5].lead[4][1]+=.3;
   data.views[1].rows[6].lead[4][2]=0;
   const out=triangulateTake(data);
-  for(const i of [5,6])assert(Math.abs(out.frames[i].lead[4][1]-pose(i/20,1)[4][1])<.00001);
+  for(const i of [5,6]){
+    const wrist=out.frames[i].lead[4];
+    assert.ok(wrist&&Math.abs(wrist[1]-pose(i/20,1)[4][1])<.00001);
+  }
+});
+test('Front, side and diagonal coverage counts accepted observations on both partners in every lesson',()=>{
+  for(const [figure,lesson] of Object.entries(readCatalog().lessons)){
+    const steps=(lesson as {steps:unknown[]}).steps.length;
+    const data=threeCameraFixture(figure,steps);
+    const out=triangulateTake(data);
+    const n=steps*10+1;
+    for(const group of Object.values(out.report.threeView)){
+      assert.deepEqual(group,{matched:n,fixedChecked:n},figure);
+    }
+    assert.ok(out.report.cameras.every((c:{inliers:number;fixedCheck?:{samples:number}})=>c.inliers===32*n&&c.fixedCheck?.samples===3));
+    for(const [role,sign] of [['lead',1],['follow',-1]] as const){
+      const point=out.frames[7][role][10];
+      assert.ok(point);
+      assert.ok(pose(.35,sign)[10].every((x,i)=>Math.abs(point[i]-x)<1e-6),figure);
+    }
+  }
+});
+test('Camera count, geometry and stability are distinct. A moving marker cannot pass as a fixed take',()=>{
+  const opposed=fixture();
+  opposed.views.push(view(-1,6));
+  assert.equal(triangulateTake(opposed).report.threeView.pelvis.matched,0);
+  const three=fixture();
+  three.views.push(view(.5,6));
+  const body=triangulateTake(three).report.threeView.pelvis;
+  assert.deepEqual(body,{matched:61,fixedChecked:0});
+  const shifted=threeCameraFixture();
+  shifted.views[1].fixedChecks[1][1][0][0]+=15;
+  assert.throws(()=>triangulateTake(shifted),/fixed check reprojection/);
+  const outside=threeCameraFixture();
+  outside.views[2].fixedChecks[0][0]=.1;
+  assert.throws(()=>triangulateTake(outside),/span the phrase/);
+});
+test('A bad view drops its own credit while the reliable pair still recovers the wrist',()=>{
+  const data=threeCameraFixture();
+  data.views[2].rows[5].lead[4][1]+=.21;
+  data.views[2].rows[10].lead[4][2]=.3;
+  const out=triangulateTake(data);
+  assert.equal(out.report.coverage.lead.wrists,61);
+  assert.deepEqual(out.report.threeView.wrists,{matched:59,fixedChecked:59});
+  assert.equal(out.report.threeView.ankles.fixedChecked,61);
+  const diagonal=out.report.cameras[2];
+  assert.equal(diagonal.observations-diagonal.inliers,1);
+  const wrist=out.frames[5].lead[4];
+  assert.ok(wrist&&pose(.25,1)[4].every((x,i)=>Math.abs(wrist[i]-x)<1e-6));
+  const stamp={...out,synthetic:true,inputs:['a','b','c'].map(sha256=>({sha256}))};
+  const preview=candidate(readCatalog(),Buffer.from(JSON.stringify(stamp)),null);
+  const report=preview.lessons.basic.multiview.report;
+  assert.deepEqual(report.threeView,out.report.threeView);
+  assert.ok(!report.cameras[2].fixedCheck&&!report.cameras[2].sync);
+  stamp.report.threeView.wrists.fixedChecked=60;
+  assert.throws(()=>candidate(readCatalog(),Buffer.from(JSON.stringify(stamp)),null),/three-view counts/);
+});
+test('Interpolation across two offscreen detections cannot supply evidence for a hidden joint',()=>{
+  const data=fixture();
+  data.fps=40;
+  // Even though the interpolated midpoint is exact, both endpoints
+  // in both cameras are offscreen and cannot support a measurement.
+  for(const v of data.views){
+    const a=v.rows[5].lead[4],b=v.rows[6].lead[4];
+    a[0]-=1;b[0]+=1;
+  }
+  const out=triangulateTake(data);
+  assert.equal(out.frames[11].lead[4],null);
+  assert.ok(out.frames[11].follow[4]);
+});
+test('Competing pairs on one epipolar line abstain independent of input order',()=>{
+  const data=threeCameraFixture();
+  // Each camera sees the same wrist at lens height. A horizontal error
+  // allows three exact two-camera fits with inconsistent depths.
+  for(const v of data.views)v.rows[5].lead[4][1]=.5;
+  data.views[2].rows[5].lead[4][0]+=.035;
+  for(let i=0;i<2;i++){
+    const out=triangulateTake(data);
+    assert.equal(out.frames[5].lead[4],null);
+    assert.ok(out.frames[5].follow[4]);
+    assert.equal(out.report.threeView.wrists.matched,60);
+    data.views.reverse();
+  }
 });
 test('Camera, clock, role and missing-data gates fail closed',()=>{
   const change=(f:(m:ReturnType<typeof fixture>)=>void)=>{
@@ -109,7 +192,7 @@ test('The offline command sequence round trips a sample manifest without touchin
     command('multiview','session.json','take.json');
     command('multiview-apply','take.json','--preview','trial.js');
     const path=join(dir,'trial.js'),raw=readFileSync(path);
-    assert(readCatalog(path).lessons.basic.steps[0][3].lead);
+    assert(readCatalog(pathToFileURL(path)).lessons.basic.steps[0][3].lead);
     assert.match(raw.toString().split('\n')[0],/synthetic/);
     assert.throws(()=>command('multiview-apply','take.json','--preview','trial.js'),/EEXIST/);
     assert.deepEqual(readFileSync(path),raw);

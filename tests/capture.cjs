@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const {join}=require('node:path');
 (async()=>{
- const {fixture}=await import('../tools/mocap/multiview-fixture.mjs');
+ const {fixture,threeCameraFixture}=await import('../tools/mocap/multiview-fixture.mjs');
  const {readCatalog}=await import('../tools/mocap/multiview-paths.mjs');
  const {preview}=await import('../tools/preview.mjs');
  const server=process.env.COMPASSO_URL?null:preview();
@@ -31,6 +31,12 @@ const {join}=require('node:path');
    assert.equal(template.phase.length,7);
    assert.equal(template.views.length,2);
    assert.ok(template.phase.every(x=>x===null));
+   await p.selectOption('#captureAngles','3');
+   const third=p.waitForEvent('download');
+   await p.click('#captureTemplate');
+   const triple=JSON.parse(require('node:fs').readFileSync(await (await third).path(),'utf8'));
+   assert.deepEqual(triple.views.map(view=>view.id),['front','side','diagonal']);
+   assert(triple.views.every(view=>view.fixedChecks.length===3));
    const catalog=readCatalog(),list=Object.entries(catalog.lessons);
    const json=(object,name)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(object))});
    const importFiles=async items=>{
@@ -57,6 +63,21 @@ const {join}=require('node:path');
      assert.ok(sample.roles,key);
      assert.deepEqual(sample.tracked,[[true,true,true],[true,true,true]],key+' '+l.name);
    }
+   const three=list.map(([key,l])=>threeCameraFixture(key,l.steps.length));
+   assert.match(await importFiles(three.map(s=>json(s,s.figure+'.json'))),/Synthetic preview/);
+   assert.equal(await count(),22);
+   for(const [key] of list){
+     await p.selectOption('#sourceLesson',key);
+     await p.waitForSelector('#viewEvidence:visible');
+     assert.match(await p.innerText('#viewEvidence'),/ankles [1-9]/);
+     const summary=await p.evaluate(k=>window.CompassoLibrary.lessons[k].multiview.report,key);
+     assert.equal(summary.cameras.length,3);
+     for(const group of Object.values(summary.threeView))assert.equal(group.fixedChecked,summary.total);
+   }
+   const drift=threeCameraFixture('basic');
+   drift.views[2].fixedChecks[1][1][0][0]+=25;
+   assert.match(await importFiles([json(drift,'drift.json')]),/Camera moved/);
+   assert.equal(await count(),22);
    const broken=fixture();
    broken.views[1].check[0][3]+=80;
    assert.match(await importFiles([json(broken,'broken.json')]),/independent reprojection check/);
@@ -116,6 +137,6 @@ const {join}=require('node:path');
    await p.reload();await p.waitForSelector('#dance3d[data-ready=true]');
    assert.equal(await count(),0);
    assert.deepEqual(errors,[]);
-   console.log(base+' · 22 synthetic stereo reconstructions, both roles, calibration and clock failures, local reset and privacy OK');
+   console.log(base+' · 22 synthetic stereo and 22 three-view reconstructions, both roles, calibration and clock failures, local reset and privacy OK');
  }finally{await browser.close();server?.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

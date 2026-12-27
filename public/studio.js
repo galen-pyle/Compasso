@@ -851,7 +851,9 @@ function renderFloor(scene,view,idx,frac,isPlaying,whichBlock=null,target='map',
    const center=[anchor[0]*.01,anchor[1]*.01];
    const extent=Math.max(1.29,...pts.map(([x,z])=>2*Math.hypot(x*.01-center[0],z*.01-center[1])));
    const index=scene.practiceSource?DanceFlow.rigIndex(scene,n):n;
-   window.lastDanceFrame={...settings.flow,characters,role,paths,pair:pose,from:a,to:b,index,t:ready?0:t,key,musical:true,center,extent:flow?.extent??extent};
+   const footprint=flow?[flow.width*.01,flow.height*.01]:
+     [Math.max(anchor[0]-x0,x1-anchor[0])*.02,Math.max(anchor[1]-y0,y1-anchor[1])*.02];
+   window.lastDanceFrame={...settings.flow,characters,role,paths,pair:pose,from:a,to:b,index,t:ready?0:t,key,musical:true,center,footprint,extent:flow?.extent??extent};
    study=window.showDancers?.(window.lastDanceFrame)
  }
  // The plan supplies footprints. In Geometry the displayed chest and hip
@@ -5040,6 +5042,11 @@ const firstLesson=sharedDrill?Number(sharedDrill[0]):lastLesson();
 loadUnit(firstLesson===1?book.lesson:firstLesson);
 openMusic(firstLesson);
 const playMode=new URLSearchParams(location.search).get('play');
+const showTrio=new URLSearchParams(location.search).get('view')==='trio';
+if(showTrio&&!playMode&&!sharedDrill){
+ $('viewAngle').value='trio';
+ $('viewAngle').dispatchEvent(new Event('change'))
+}
 if(['mix','freestyle'].includes(playMode))rhythmRoom.play(playMode);
 else if(sharedDrill)$('drillOpen').click();
 else if(new URLSearchParams(location.search).get('flow')==='123'){
@@ -5052,7 +5059,7 @@ else {
    window.chooseMovement(key);
    $('motionLibrary').open=true;
    window.addEventListener('load',()=>requestAnimationFrame(()=>{
-     $('motionLibrary').scrollIntoView({block:'start'})
+     $(showTrio?'studioUnit':'motionLibrary').scrollIntoView({block:'start'})
    }),{once:true})
  }
 }

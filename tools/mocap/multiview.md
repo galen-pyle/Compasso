@@ -10,6 +10,16 @@ Choose **Open recordings** and select the completed JSON together with every nam
 
 The player shows the number of frames with both partners and the largest per-camera 95th percentile reprojection error in pixels. A small error measures agreement with the supplied camera geometry. It cannot certify a professional dancer or confirm a particular grip. Keep synthetic examples marked as synthetic. Try the three views and use **Restore lesson motion** or reload to clear all previews. Clips, joint data and local previews stay in this tab. A shared link opens the built-in lesson.
 
+## Check three fixed views
+
+Open [Three views](https://zoukdance.vercel.app/?library=basic&view=trio) and select **Front + side + diagonal** in **Calibrated recordings** before downloading the lesson template. The three 3D panels are virtual cameras. They let you inspect a take and cannot substitute for the three original recordings.
+
+A frontal camera looks back from +Z. Place a second camera to either side and a third at a diagonal. The importer computes each camera's angle from the centre of the couple at every sample. The front, diagonal and side bands extend 18° either side of 0°, 45° and 90° respectively, with left and right treated alike.
+
+For each view, supply optional `fixedChecks` rows in the form `[sessionSeconds, [[u,v], ...]]`. Remeasure every static target from `check` in the same order. Include a sample at or before the start, at least one during the phrase and one at or after the end. The importer rejects a deviation greater than the larger of 2 pixels or 0.25% of the image diagonal. Omitting these checks leaves camera stability unverified. Sparse checks cannot detect a camera moving between samples.
+
+The offline report includes `threeView` counts for pelvis, shoulders, ankles and wrists. A frame counts as `matched` for a body region only when both left and right joints on both dancers have common accepted observations in all three bands. The `fixedChecked` subset requires cameras that also passed the stability checks in each band. Partial coverage can still supply a two-view reconstruction. Always review role identities, ground contact and timing in the original recordings.
+
 ## Try it with numerical data
 
 Run from the repository root with Node 22.18 or later. In the shared source checkout, use `scripts/dance/mocap` for `TOOLS`. The standalone release uses `tools/mocap`. Outputs must be new files. Keep them outside the published folder.

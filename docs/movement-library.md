@@ -2,6 +2,20 @@
 
 Each [lesson](https://zoukdance.vercel.app/?library=basic) links to the relevant footage. Pick a figure, pause with **Footwork**, **Hips** or **Hands**, then switch views to study the same instant. **Lesson link** reopens that figure. The models run locally. The instructor links open separately.
 
+## Watch one step from three angles
+
+[Play the slow loop](https://zoukdance.vercel.app/?flow=123&view=trio) or [use full speed](https://zoukdance.vercel.app/?flow=123&pace=1&view=trio). The large diagonal view shows the relationship between the dancers. Look to the side view for distance and the front view for weight changes. All three render the same pose at the same time. Choose **Three views** in the movement library to stop at a teaching moment in any of the 22 variations. You can then change angles without advancing the step.
+
+The new timing cues come from five separate demonstrations. We aligned each observation with the lesson's steps. These clips cannot establish 3D positions by triangulation.
+
+| Lesson | What to watch | Evidence used |
+| --- | --- | --- |
+| [Básico](https://zoukdance.vercel.app/?library=basic&view=trio) | See how the torso moves over the hips and the gap changes on the return. | 80 lead torso observations in [Tiago's profile demonstration](https://www.youtube.com/watch?v=V15sPwJbNOU&t=582s) and 16 manually marked waist separations in [the Council demonstration](https://www.youtube.com/watch?v=wzmGQByK74M&t=4s). |
+| [Viradinha](https://zoukdance.vercel.app/?library=vir&view=trio) | Watch the lead's shoulder line early in the turn and the height of the connected hands. | 89 shoulder observations in [Tiago's demonstration](https://www.youtube.com/watch?v=dUU53J3KgQc&t=195s) and 15 manually marked hand heights relative to the shoulder in [the Council demonstration](https://www.youtube.com/watch?v=5w-7yQX5P1c&t=4s). |
+| [Lateral](https://zoukdance.vercel.app/?library=lat&view=trio) | Follow the change in distance as the partners cross the lane. | 23 frames with both torsos visible during the second half of [Salka and Charlie's demonstration](https://www.youtube.com/watch?v=9IlAwJ0Wn58&t=609s). |
+
+All 20 lessons share the updated knee and arm motion, timing interpolation and option to try a calibrated take locally. The sample counts describe the additional observations for the three foundations only. The other figures still use their own lesson paths and available evidence.
+
 ## Three comparisons worth trying
 
 - [Viradinha](https://zoukdance.vercel.app/?library=vir) · Watch the hips, then the shoulder line. Look for the hand connection as the partners turn side by side.
@@ -49,6 +63,7 @@ Run the standalone checks from the repository root with Node 22.18 or newer. The
 node tools/verify.mjs
 node --test tests/release.test.mjs tests/view-study.test.mjs tests/dance-multiview.test.ts
 node tests/dance-multiview-video.mjs
+node tests/three-views.cjs
 node tests/movement-library.cjs
 node tests/capture.cjs
 ```

@@ -24,7 +24,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    map(on&&innerWidth>=960);
    if(on){
      focus(true);
-     if(!['eyes','followLead','custom','studio','hips','hands','geometry'].includes(picker.value))angle('followLead')
+     if(!['eyes','followLead','custom','studio','hips','hands','geometry','trio'].includes(picker.value))angle('followLead')
    }else if(restore){
      if(!session)focus(previousView.focus);
      if(picker.value==='followLead')angle(previousView.angle)
@@ -228,7 +228,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
    set('endMix',s.flow?'End flow':s.path?'End path':'End mix');
    set('mixTrack',track);set('songTempo',tempo);
    if(s.flow){
-     angle('pair');
+     if(picker.value!=='trio')angle('pair');
      if(s.quiet)session.time=s.at(s.rounds[0].start)
    }
    focus(true);expand(!s.path&&!s.flow,false);
@@ -434,7 +434,7 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
  // camera chosen by the learner, even after the transition study closes.
  $('handJump').addEventListener('click',()=>{
    const study=session?.study;
-   if(!study||study.previousAngle||['custom','hands'].includes(picker.value))return;
+   if(!study||study.previousAngle||['custom','hands','trio'].includes(picker.value))return;
    study.previousAngle=picker.value;
    angle('hands')
  });

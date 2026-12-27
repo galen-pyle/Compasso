@@ -4,7 +4,10 @@
 }
 #motionLibrary .sourcePicker label {font-weight:650;}
 #motionLibrary .sourcePicker select {max-width:100%; min-width:0; font-size:16px; min-height:44px;}
-#motionLibrary .studyAngles button {min-height:44px; flex:1; padding-inline:8px;}
+#motionLibrary .studyAngles button {min-height:44px; flex:1 1 92px; padding-inline:8px;}
+#motionLibrary .studyAngles {container-type:inline-size}
+@container (max-width:420px) {#motionLibrary .studyAngles button {flex-basis:42%}}
+#studioSource:not([hidden]) {display:inline-flex;align-items:center;min-height:44px;}
 #motionLibrary .studyAngles button:hover {border-color:var(--me);}
 #angleStudy {
  display:grid; grid-template-columns:minmax(0,3fr) minmax(0,4fr);
@@ -67,7 +70,7 @@
 }
 #motionLibrary .watchMotion p {margin:4px 0 8px;padding:0;}
 #partnerStudy a {display:inline-flex; align-items:center; min-height:44px; margin-right:16px;}
-#partnerStudy a, #motionReference {color:var(--me);font-weight:650;text-underline-offset:3px;}
+#studioSource, #partnerStudy a, #motionReference {color:var(--me);font-weight:650;text-underline-offset:3px;}
 #theoryShelf {margin:0;padding:0;border:0;border-top:1px solid var(--rule);}
 #theoryShelf summary {color:var(--me);}
 
@@ -295,6 +298,7 @@
 #captureStudy .captureTools {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 #captureStudy .captureTools :is(a,button) {display:inline-flex;align-items:center;min-height:44px}
 #captureStudy .captureTools [hidden] {display:none}
+#captureAngles {min-height:44px;max-width:100%;font-size:16px;}
 #captureMessage {overflow-wrap:anywhere}
 #fourViews {display:inline-flex;align-items:center;color:var(--me);min-height:44px;font-weight:650}
 #captureStatus {margin:4px auto;text-align:center;color:var(--me)}

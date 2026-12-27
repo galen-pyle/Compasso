@@ -68,6 +68,57 @@ export function calibrate(view){
   assert(maxCheckPx<=Math.max(2,scale*.0025),'Camera failed independent reprojection check');
   return {P,center,maxCheckPx,size,tolerance:Math.max(3,scale*.005)};
 }
+// A good calibration at one instant cannot tell us if the operator panned
+// mid-take. Optionally remeasure the independent scene markers in the
+// original check order at several session times. No moving body landmarks
+// or camera filenames count as evidence of a stationary camera.
+function checkStationary({fixedChecks,check,size},camera,phase){
+  if(fixedChecks===undefined)return null;
+  assert(Array.isArray(fixedChecks)&&fixedChecks.length>=3,'Need start, interior and end fixed checks');
+  let last=-Infinity,interior=false,worst=0;
+  for(const [time,pixels] of fixedChecks){
+    assert(Number.isFinite(time)&&time>last,'Unordered fixed check time');
+    last=time;
+    if(time>phase[0]&&time<phase.at(-1))interior=true;
+    assert(Array.isArray(pixels)&&pixels.length===check.length,'Missing fixed check marker');
+    pixels.forEach((xy,k)=>{
+      assert(tuple(xy,2)&&xy.every((x,i)=>x>=0&&x<size[i]),'Invalid fixed check pixel');
+      worst=Math.max(worst,error(camera.P,check[k].slice(0,3),xy));
+    });
+  }
+  assert(fixedChecks[0][0]<=phase[0]&&last>=phase.at(-1)&&interior,'Fixed checks must span the phrase');
+  assert(worst<=Math.max(2,norm(size)*.0025),'Camera moved or failed fixed check reprojection');
+  return {samples:fixedChecks.length,maxErrorPx:worst};
+}
+
+// Geometry follows the calibrated floor frame (+Z faces the front camera).
+// All four markers in a group must have the same three supporting cameras
+// at this instant. A front view of one partner and a side view of the
+// other do not constitute three-view coverage.
+const groups={pelvis:6,shoulders:0,ankles:10,wrists:4};
+function countAngles(summary,frame,support,cameras){
+  const hips=roles.flatMap(role=>frame[role].slice(6,8));
+  const [x,z]=[0,2].map(k=>hips.reduce((sum,p)=>sum+p[k],0)/4);
+  const views=cameras.map(({center:[cx,,cz]})=>{
+    const angle=Math.abs(Math.atan2(cx-x,cz-z))*180/Math.PI;
+    // Keep a margin between the bands so one nearly duplicated angle
+    // cannot be tallied in two categories.
+    return angle<=18?1:Math.abs(angle-45)<=18?2:Math.abs(angle-90)<=18?4:0;
+  });
+  for(const [name,j] of Object.entries(groups)){
+    let angles=0,checked=0;
+    for(const [i,camera] of cameras.entries()){
+      const both=roles.every(role=>[j,j+1].every(k=>
+        frame[role][k]&&support[role][k].some(o=>o.camera===camera)));
+      if(!both)continue;
+      angles|=views[i];
+      if(camera.fixed)checked|=views[i];
+    }
+    if(angles===7)summary[name].matched++;
+    if(checked===7)summary[name].fixedChecked++;
+  }
+}
+
 function triangulate(observations){
   if(observations.length<2)return null;
   function estimate(group){
@@ -83,7 +134,7 @@ function triangulate(observations){
   }
   // With >2 cameras, choose a supported pair before refitting. A single
   // bad wrist in one view must not displace the entire arm.
-  let best=null;
+  const candidates=[];
   for(let i=1;i<observations.length;i++)for(let j=0;j<i;j++){
     const pair=[observations[i],observations[j]],x=estimate(pair);
     if(!x)continue;
@@ -96,12 +147,16 @@ function triangulate(observations){
     const residuals=inliers.map(o=>error(o.camera.P,point,o.xy)/o.camera.tolerance);
     if(residuals.some(e=>!(e<=1)))continue;
     const score=inliers.length-.5*Math.max(...residuals);
-    if(!best||score>best.score)best={point,score,inliers};
+    candidates.push({point,score,inliers});
     if(inliers.length===observations.length)break;
   }
-  if(!best)return null;
-  for(const {camera,xy} of best.inliers)camera.residuals.push(error(camera.P,best.point,xy));
-  return [...best.point,Math.min(...best.inliers.map(o=>o.confidence))];
+  if(!candidates.length)return null;
+  const [best,...others]=candidates.sort((a,b)=>b.score-a.score);
+  // A bad horizontal detection can lie on an epipolar line. If equally
+  // plausible pairs disagree by over 5 cm, abstain rather than let camera
+  // order decide where a wrist or ankle went.
+  if(others.some(c=>best.score-c.score<.03&&distance(c.point,best.point)>.05))return null;
+  return {point:[...best.point,Math.min(...best.inliers.map(o=>o.confidence))],inliers:best.inliers};
 }
 
 function validateRows(rows){
@@ -141,6 +196,9 @@ function observationReader(view,phase){
     return (role,k)=>{
       const a=lo[role]?.[k],b=hi[role]?.[k];
       if(!a||!b||Math.min(a[2],b[2])<.63)return null;
+      // Interpolation between detections outside the crop can invent a
+      // visible joint between two frames in which it was never visible.
+      if([a,b].some(v=>v[0]<0||v[0]>=1||v[1]<0||v[1]>=1))return null;
       const xy=size.map((s,i)=>s*(a[i]+u*(b[i]-a[i])));
       return xy.every((v,i)=>v>=0&&v<size[i])?{xy,confidence:Math.min(a[2],b[2])}:null;
     };
@@ -170,7 +228,10 @@ export function validateManifest(manifest,figures){
   assert(Array.isArray(views)&&views.length>=2&&views.length<=8,'Need two to eight views');
   assert(new Set(views.map(v=>v.id)).size===views.length&&views.every(v=>typeof v.id==='string'&&v.id.trim()),'Each camera needs a unique ID');
   views.forEach(v=>checkSync(v.sync,phase));
-  const cameras=views.map(v=>({...calibrate(v),residuals:[]}));
+  const cameras=views.map(v=>{
+    const camera=calibrate(v);
+    return {...camera,residuals:[],fixed:checkStationary(v,camera,phase),observations:0};
+  });
   for(let i=1;i<cameras.length;i++)for(let j=0;j<i;j++)
     assert(distance(cameras[i].center,cameras[j].center)>.25,'Duplicate or nearly coincident camera');
   return cameras;
@@ -180,42 +241,62 @@ export function reconstruct(manifest,figures){
   const cameras=validateManifest(manifest,figures);
   const readers=views.map(v=>observationReader(v,phase));
   const frames=[],previous={},first=phase[0],last=phase.at(-1);
+  const threeView=Object.fromEntries(Object.keys(groups).map(key=>[key,{matched:0,fixedChecked:0}]));
   const times=Math.ceil((last-first)*fps);
   for(let i=0;i<=times;i++){
     const t=first+(last-first)*i/times;
     const observations=readers.map(read=>read(t));
-    const frame={t};
+    /** @type {{t:number,lead:(number[]|null)[],follow:(number[]|null)[]}} */
+    const frame={t},support={};
     for(const role of roles){
+      support[role]=missing();
       const points=missing().map((_,k)=>{
         const seen=[];
         observations.forEach((read,i)=>{
           const point=read?.(role,k);
-          if(point)seen.push({...point,camera:cameras[i]});
+          if(point){
+            cameras[i].observations++;
+            seen.push({...point,camera:cameras[i]});
+          }
         });
-        return triangulate(seen);
+        const match=triangulate(seen);
+        if(!match)return null;
+        support[role][k]=match.inliers;
+        return match.point;
       });
       frame[role]=plausible(points,previous[role],t);
     }
     // Never give both roles the same detection, even with plausible depths.
     if(frame.lead[6]&&frame.follow[6]&&[6,7].every(j=>distance(frame.lead[j],frame.follow[j])<.09))
       frame.lead=frame.follow=missing();
-    for(const role of roles)if(frame[role][6])previous[role]={p:frame[role],t};
+    for(const role of roles)if(frame[role][6]){
+      previous[role]={p:frame[role],t};
+      frame[role].forEach((point,k)=>{
+        if(!point)return;
+        const xyz=point.slice(0,3);
+        for(const {camera,xy} of support[role][k])camera.residuals.push(error(camera.P,xyz,xy));
+      });
+    }
+    if(cameras.length>=3&&frame.lead[6]&&frame.follow[6])countAngles(threeView,frame,support,cameras);
     frames.push(frame);
   }
   const paired=frames.filter(f=>f.lead[6]&&f.follow[6]).length;
   assert(paired>=Math.max(9,frames.length*.55),'Insufficient paired pelvis observations. Check parallax, identities and synchronization');
+  /** @type {Record<string,{pelvis:number,ankles:number,wrists:number}>} */
   const coverage={};
   for(const role of roles){
     const counts=indices=>frames.filter(f=>indices.every(i=>f[role][i])).length;
     coverage[role]={pelvis:counts([6,7]),ankles:counts([10,11]),wrists:counts([4,5])};
   }
+  /** @type {Record<string,{frames:number,medianMeters:number|null}>} */
   const wristPairs={};
   for(const i of [0,1])for(const j of [0,1]){
     const distances=frames.filter(f=>f.lead[4+i]&&f.follow[4+j]).map(f=>distance(f.lead[4+i],f.follow[4+j]));
     wristPairs['LR'[i]+'LR'[j]]={frames:distances.length,medianMeters:median(distances)};
   }
-  const report={status:'triangulated, pending review',paired,coverage,wristPairs,total:frames.length,
+  const report={status:'triangulated, pending review',paired,coverage,wristPairs,threeView,total:frames.length,
     cameras:views.map((v,i)=>({id:v.id,maxCheckPx:cameras[i].maxCheckPx,sync:v.sync,
+      fixedCheck:cameras[i].fixed,observations:cameras[i].observations,
       inliers:cameras[i].residuals.length,p95ReprojectionPx:p95(cameras[i].residuals)}))};
   return {id,figure,teacher,phase,fps,report,frames,curves:compilePair(frames,phase)};
 }

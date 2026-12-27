@@ -130,6 +130,11 @@
    ['See the weight arrive over the standing shoe. Then follow the same change through the opposite hip.', 'Arthur & Layssa · Weight in place','80WfM_puzJg',118],
    ['Follow the single joined hand. Look for room above the follow and a quiet hand as the turn finishes.', 'Helen Avelar · Simple turn','TQiK0sWkErk',0]
  ];
+ const references={
+   basic:['wzmGQByK74M',4,'Dance Council · Partner spacing'],
+   vir:['5w-7yQX5P1c',4,'Dance Council · Joined hands'],
+   lat:['9IlAwJ0Wn58',609,'Salka & Charlie · Crossing the lane']
+ };
  function render(){
    node('partnerStudy').hidden=current.number!==2;
    const [prompt,label,id,start]=study[current.number-1]||[];
@@ -144,6 +149,21 @@
    node('shareStudy').href=urlFor(figure);
    node('motionCoverage').textContent=current.multiview?.report?.status||coverage[current.type];
    const preview=current.multiview;
+   const referenceClip=references[figure],source=node('studioSource');
+   source.hidden=!referenceClip||!!preview;
+   if(!source.hidden){
+     const [video,start,title]=referenceClip;
+     source.href='https://www.youtube.com/watch?v='+video+'&t='+start+'s';
+     source.textContent=title+' ↗'
+   }else source.removeAttribute('href');
+   const evidence=node('viewEvidence'),stats=preview?.report.threeView;
+   evidence.hidden=!stats||preview.report.cameras.length<3;
+   if(!evidence.hidden){
+     const counts=Object.entries(stats).map(([part,v])=>part+' '+v.fixedChecked+'/'+v.matched);
+     evidence.textContent='Both dancers visible from the front, side and diagonal. Frames with camera stability checks / matching frames · '+counts.join(' · ');
+     if(!Object.values(stats).some(v=>v.matched))
+       evidence.textContent='No frame has a full joint group for both dancers across the three directions.'
+   }
    node('motionNote').textContent=preview?
      preview.teacher+' · '+preview.report.cameras.length+' views · '+preview.report.paired+' of '+preview.report.total+' frames with both partners.':current.note;
    const records=current.takes.map(id=>byId.get(id)).filter(Boolean);

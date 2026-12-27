@@ -22,10 +22,21 @@ export function candidate(catalog,raw,review){
       ['samePerformance','roles','transfers','visualComparison'].every(k=>review[k]===true),'Incomplete evidence review');
   }
   const status=review?'reviewed synchronized take':take.synthetic?'synthetic test only':'preview, pending review';
+  // Keep older two-camera takes readable. A third input alone does not
+  // imply that all three angles contributed to a single paired landmark.
+  const {report}=take;
+  const threeView=report.threeView&&Object.fromEntries(['pelvis','shoulders','ankles','wrists'].map(key=>{
+    const {matched,fixedChecked}=report.threeView[key];
+    assert(Number.isInteger(matched)&&Number.isInteger(fixedChecked)&&fixedChecked>=0&&
+      fixedChecked<=matched&&matched<=report.paired,'Invalid three-view counts');
+    assert(!matched||report.cameras.filter(c=>c.inliers>0).length>=3,'Missing three-view observations');
+    assert(!fixedChecked||report.cameras.filter(c=>c.fixedCheck?.samples>=3).length>=3,'Missing fixed checks');
+    return [key,{matched,fixedChecked}];
+  }));
   // Only retain summary measurements and the take fingerprint. Names of
   // reviewers, local paths, source hashes, camera clocks and joints stay private.
   take.report={status,takeSha256:digest,total:take.report.total,paired:take.report.paired,
-    coverage:take.report.coverage,wristPairs:take.report.wristPairs,
+    coverage:take.report.coverage,wristPairs:take.report.wristPairs,threeView,
     cameras:take.report.cameras.map(({maxCheckPx,inliers,p95ReprojectionPx})=>({maxCheckPx,inliers,p95ReprojectionPx}))};
   return blendTake(catalog,take);
 }

@@ -465,6 +465,19 @@ const DanceFlow=(()=>{
      210*samples[2]*a*b*b+252*samples[3]*(u*v)**3+210*samples[4]*a*a*b+
      120*samples[5]*a*a*u*v+45*samples[6]*a**3)+end*a**4*(10*u*v+a))
  }
+ // Each studio cue has its own source coverage. Never restart at a
+ // contact. Taper once as we enter and leave the observed passage.
+ function studioCue(signal,step,u){
+   if(!signal)return 0;
+   const {first,values}=signal;
+   const end=values.length-1,x=8*(step-first+u);
+   if(x<=0||x>=end)return 0;
+   const i=Math.floor(x),f=x-i,g=1-f;
+   const ramp=Math.min(1,x/6,(end-x)/6);
+   const fade=ramp**3*(10-15*ramp+6*ramp*ramp);
+   return .001*fade*(g**3*values[Math.max(0,i-1)]+(4-6*f*f+3*f**3)*values[i]+
+     (4-6*g*g+3*g**3)*values[i+1]+f**3*values[Math.min(end,i+2)])/6
+ }
  // Reconstruct the reliable camera axis in the *placed* lesson.
  // The two far contacts encode both scale and orientation even after
  // a mixed move has rotated the entire phrase. A partial take or the
@@ -502,6 +515,10 @@ const DanceFlow=(()=>{
    const measured=base.observation;
    const views=globalThis.CompassoLibrary.views;
    const root=travelAxis(frames,steps,index,role);
+   // Require the entire source phrase. A three-step excerpt borrowed
+   // by a different lesson has its own exit and hand change.
+   const studio=!extra&&steps[index-j]?.[0]===id&&steps[index-j+5]?.[0]===id
+     ?globalThis.CompassoLibrary.studio?.[id]:null;
    // Anatomical left and right are opposite in partner practice.
    const loads=globalThis.CompassoLibrary.data.spot?.[role?'follow':'lead'];
    const side=frames[index+1][role].support;
@@ -524,14 +541,14 @@ const DanceFlow=(()=>{
    const start=!connects(-1),end=!connects(1);
    const hands=mirror<0?['R','L']:['L','R'];
    const local={};
-   for(const name of ['over','level','palmL','palmR']){
+   for(const name of ['over','level','palmL','palmR','flexL','flexR']){
      if(measured?.[name])local[name]=measured[name].slice(1,8)
    }
    // The elbow and wrist observations are much noisier than a footfall.
    // Reconstruct a continuous arm curve in contact time, including the
    // actual start and end values. Cache its controls once per support.
-   const controls=linked?Object.create(null):null;
-   if(controls)for(const side of hands)for(const name of ['height','reach','elbow','open']){
+   const controls=Object.create(null);
+   for(const side of hands)for(const name of ['height','reach','elbow','open']){
      const key=name+side,values=clip.values[key];
      if(values)controls[key]=values.slice(1,8)
    }
@@ -562,7 +579,15 @@ const DanceFlow=(()=>{
      const arms=hands.map(side=>({
        height:read('height'+side)+(extra?.values?.['height'+side]?0:.22*accent('palm'+side)),
        reach:read('reach'+side),open:read('open'+side),elbow:read('elbow'+side)}));
+     // Preserve a reviewed transfer exactly. In the teaching tracks
+     // the stance and free legs bend at different times during a pass.
+     const compression=extra?0:accent('flex'+(freeShoe==='L'?'R':'L'));
+     const release=extra?0:accent('flex'+freeShoe);
      return {id,sourceIndex:j,mirror,strength:strength*fade,load:pressure,drive:read('drive'),arms,
+       compression,release,reviewed:!!extra,
+       profile:!role&&studio?.trunk?strength*fade*studioCue(studio.trunk,j,u):0,
+       shoulder:!role&&studio?.shoulder?strength*fade*studioCue(studio.shoulder,j,u):0,
+       distance:studioCue(studio?.distance,j,u),clasp:studioCue(studio?.clasp,j,u),
        shift:extra?.values?.sway?0:mirror*accent('over'),level:extra?.values?.settle||id==='basic'?0:accent('level'),
        twoView:views&&!extra?views:undefined,
        inclination:residual('roll'),sink:residual('settle'),coil:residual('twist'),
@@ -720,7 +745,8 @@ const DanceFlow=(()=>{
    // Hip travel is measured along the line between the two ankle
    // midpoints. Express this in floor coordinates, preserving sign
    // when the lead retreats or the follow reverses.
-   const passage=linked?mul(vsub(b.feet[foot],p.feet[foot]),.5):null;
+   const responseVector=source?mul(vsub(b.feet[foot],p.feet[foot]),.5):null;
+   const passage=linked?responseVector:null;
    function sample(u,continuation){
      const x=sweep(u),feet=[],bearings=[],capture=source?.sample(u,continuation);
      if(capture&&sideTravel){
@@ -746,7 +772,7 @@ const DanceFlow=(()=>{
      const y=ease(u),air=4*blend(y*(1-y),x*(1-x),.38);
      return {feet,support:a.support,angle:start+turn*x,
        chest:blend(chest0,chest1,x),bearings,swing:{u,travel,pivot:a.pivot,trail,
-         air,capture,continuation,passage,
+         air,capture,continuation,passage,responseVector,
          knee:channel(take?.[1],u),heel:channel(take?.[2],u),carry:channel(take?.[3],u)}}
    }
    return {p,b,take,steps,index,key,sample}
