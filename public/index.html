@@ -1195,7 +1195,12 @@
  <p id="challengeBody"></p>
  </details>
  <details id="motionLibrary" hidden>
-  <summary>Motion library <span class="small" id="motionName"></span></summary>
+  <summary>Movement library <span class="small" id="motionName"></span></summary>
+  <div class="sourcePicker">
+   <label for="sourceLesson">Study a move</label>
+   <select id="sourceLesson"></select>
+   <a id="shareStudy" href="?library=basic">Lesson link ↗</a>
+  </div>
   <div class="motionContent">
    <div>
     <strong id="motionCoverage"></strong>
@@ -1205,9 +1210,22 @@
      <p id="motionExercise"></p>
      <a id="motionReference" target="_blank" rel="noopener noreferrer"></a>
     </div>
-    <p class="small">Video gives us timing and movement paths. The 3D models estimate depth and illustrate one possible handhold. A ring shows where two hands meet. It cannot show pressure.</p>
+    <strong>Pause the 3D dancers</strong>
+    <div class="studyAngles" role="group" aria-label="Inspect this movement">
+     <button data-study-view="side">Footwork</button>
+     <button data-study-view="hips">Hips</button>
+     <button data-study-view="hands">Hands</button>
+    </div>
+    <p id="motionBasis" class="small"></p>
+    <div id="partnerStudy" class="watchMotion" hidden>
+     <strong>Viradinha · Hip and shoulder timing</strong>
+     <p>Watch William and Paloma’s hips, then their shoulders. Their timing shapes the turn here. The six steps come from the lesson.</p>
+     <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=75p-VtkLgyg&amp;t=92s">Lihi Dinai · 1:32 ↗</a>
+     <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=rATfcVprcQs&amp;t=89s">moffy.digital · 1:29 ↗</a>
+    </div>
    </div>
    <div>
+    <strong>Lesson footage</strong>
     <ul id="motionSources" aria-label="Recordings for this lesson"></ul>
     <details id="motionBrowse">
      <summary>All recordings <span class="small" id="motionCount"></span></summary>
@@ -1215,6 +1233,14 @@
     </details>
    </div>
   </div>
+  <section id="angleStudy" aria-labelledby="angleTitle" hidden>
+   <div>
+    <strong id="angleTitle">One performance, two cameras</strong>
+    <p id="angleCredit"></p>
+    <p class="small" id="angleDescription"></p>
+   </div>
+   <div id="angleLinks"></div>
+  </section>
   <details id="theoryShelf">
    <summary>Books and technique guides</summary>
    <ul>

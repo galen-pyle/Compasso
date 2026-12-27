@@ -1,0 +1,62 @@
+# Reconstruct a synchronized Zouk take
+
+This offline tool measures the same performance from two to eight calibrated cameras. It never downloads videos or sends frames to a service. A second performance of the same figure, a mirrored copy, a moving camera or a change of angle within one edit does not supply a second synchronized view.
+
+## Try it with numerical data
+
+Run from the repository root with Node 22.18 or later. In the shared source checkout, use `scripts/dance/mocap` for `TOOLS`. The standalone release uses `tools/mocap`. Outputs must be new files. Keep them outside the published folder.
+
+```sh
+TOOLS=tools/mocap
+WORK=$(mktemp -d)
+node "$TOOLS/multiview-fixture.mjs" "$WORK/session.json"
+node "$TOOLS/multiview.mjs" "$WORK/session.json" "$WORK/take.json"
+node "$TOOLS/multiview-apply.mjs" "$WORK/take.json" --preview "$WORK/trial.js"
+```
+
+`session.json` is a complete working example. The fixture projects mathematical joints into ideal cameras. It represents no person or lesson performance. It cannot be marked reviewed. Use the fixture to check file format and units only. For real sessions, measure the camera setup, calibration, timestamps and identities again.
+
+## Prepare professional footage
+
+1. Obtain the dancers’ permission for the intended use. Record both partners, including their full shoes and raised hands. Keep the cameras fixed with some separation, preferably from directions about 60–90° apart. Avoid zoom, mirroring and digital stabilization. Use undistorted files with the same crop and resolution as the calibration. A third view helps during wraps.
+2. Establish a shared right-handed coordinate system in metres. Y points up, X to the right of the front camera and Z toward that camera. Mark a common origin on the floor. Include a measured vertical pole or grid at multiple positions. For each camera measure at least eight noncoplanar targets distributed over the space and three separate targets for checks. Use the same scene and camera positions throughout.
+3. Create a brief visible cue at the beginning and end, such as a light pulse. Record each cue’s actual presentation time separately in each file. For longer takes use more cues. Cropping the time span is fine if the cues remain. Use the same real-time playback rate.
+4. Isolate one complete figure. Mark each interval boundary including both endpoints. Check which dancer starts on which foot against the actual lesson. Use the lesson variation that matches the footage.
+
+## Fields in the session file
+
+- `id` is a short public take identifier with letters, digits, hyphens or underscores. `teacher` is the approved public credit. Set `synthetic` to true for a test.
+- `figure` is the lesson key. In order, the keys are `basic`, `vir`, `lat` or `open`, `alt`, `wave`, `orbit`, `travel`, `yo`, `bonus`, `choice` or `move`, `elastic`, `balanco`, `viralat`, `leaderturn`, `pairturn`, `bonusleft`, `piao`, `transition`.
+- `phase` contains increasing session seconds, including start and end. Use 13 boundaries for `choice`, `move`, `pairturn` and `transition`. Use seven for the others. `fps` is the sampling rate, 12–60 Hz. Frame interpolation adds no new evidence.
+- Each item in `views` has its own `id`, `size` as [width, height] in pixels, and `sync` as [[sessionSeconds, fileSeconds], …] bracketing the phrase. Both clocks advance in seconds. Drift above 1.5% is rejected.
+- `calibration` and `check` each use rows [X, Y, Z, u, v]. World coordinates are metres. Pixel coordinates start at the top left. You may supply a 3×4 pinhole `projection` matrix instead of fitting calibration points. It maps [X,Y,Z,1] into homogeneous image coordinates with positive visible depth. Independent checks are required in both cases.
+
+Supply exactly one data source per view. Paths are relative to the session file.
+
+- `video` points to a local browser-decodable recording. Also supply `labels` as [[fileSeconds, [leadX, leadY], [followX, followY]], …]. Mark normalized hip midpoints at the beginning and end and wherever directions change or dancers cross. Extra anchors improve identity assignment. Use a clear view or add a camera when partners obscure each other. Local video needs Playwright and its installed Chromium. This uses the same offline MediaPipe model as Coach and reads no audio.
+- `landmarks` points to a JSON file of timestamped rows. Alternatively embed these as `rows`. Each row is {t, lead, follow} where t is in file seconds. Each role is null or an array of 16 points, alternating anatomical left and right for shoulders, elbows, wrists, hips, knees, ankles, heels and toes. A point is null or [x, y, confidence] in [0,1]. Coordinates are fractions of image width and height. Keep physical role identities through crossings. Do not submit the depth or world coordinates estimated by a single camera.
+
+## Inspect and review
+
+Use `multiview.mjs` and `multiview-apply.mjs --preview` as above with your own paths. Keep the original files, session and private take together. The take contains metric joints, source fingerprints, fitted curves and a report. Inspect synchronization and left/right labels against the actual clips. The tool interpolates only between adjacent observations at most 76 ms apart. It rejects weak visibility, inadequate parallax, failed calibration checks, duplicate camera positions and insufficient paired hip coverage. A low pixel error does not prove correct timing or anatomy.
+
+Check `report.coverage` separately for both roles. Wrist distances are a proximity measure. They cannot establish pressure, consent, palm contact or a particular hold. The existing grip solver still controls intentional connections and releases. Missing channels retain their original lesson curves. The preview stores these optional overrides per step so that a reused take cannot change another lesson.
+
+Review the preview in a local test player by substituting the trial catalog for the motion-catalog.js request. Compare every transfer and exit against both source views and inspect uncertain or missing frames. The preview command prints a SHA-256 fingerprint of the exact take. When a reviewer has checked the same performance, role assignments, lesson transfers and visual comparison, save their private record as `review.json`.
+
+```json
+{
+  "takeSha256": "paste the printed fingerprint here",
+  "reviewer": "reviewer name",
+  "samePerformance": true,
+  "roles": true,
+  "transfers": true,
+  "visualComparison": true
+}
+```
+
+```sh
+node "$TOOLS/multiview-apply.mjs" take.json review.json candidate.js
+```
+
+The optional fourth argument is a previous candidate catalog for adding another figure. The program writes a fresh file and preserves the original. Public metadata includes the credit, take ID, fingerprint, phase times and quality summaries. Source video, reviewer, local paths and joints stay out of the candidate. A review record is a human attestation, not independent proof. Re-run the movement, camera, hand and playback tests before changing the source release.

@@ -44,9 +44,9 @@ const DanceFlow=(()=>{
 
  // Correct a free shoe in the dancer's local frame. A previous landing
  // is already carrying weight and must never move to make room.
- function clearLane(point,base,angle,side){
+ function clearLane(point,base,angle,side,minimum=11){
    const width=side*rot(vsub(point,base),-angle)[0];
-   return width>=11?point:vadd(point,rot([side*(11-width),0],angle))
+   return width>=minimum?point:vadd(point,rot([side*(minimum-width),0],angle))
  }
 
  // Three transfers change the free side. Six preserve it. Walk through
@@ -114,7 +114,7 @@ const DanceFlow=(()=>{
  // footprints must stay exactly where the next figure expects them.
  // Approach those footprints *along* its first stride instead of
  // finishing an unrelated rock and then reversing on the downbeat.
- function approach(frames,outgoing,entry){
+ function approach(frames,outgoing,entry,returning=false){
    const count=frames.length-1;
    const start=frames[0],end=frames[count];
    // Outgoing momentum, setup for the next stride, shared rock in cm.
@@ -151,9 +151,13 @@ const DanceFlow=(()=>{
              feet[foot]=vadd(path,bend);
              if(j===count-2&&mag(arrival)>6)feet[foot]=lerp2(feet[foot],end[i].feet[foot],strength*.84)
            }
-           feet[foot]=clearLane(vadd(feet[foot],mul(offset,strength)),feet[1-foot],target.angle,foot?1:-1);
+           // On a return the old heel is still at its previous angle.
+           // Allow for the sideways projection of the 19 cm ball-to-heel
+           // segment. This leaves straight walks and mixed joins alone.
+           const lane=returning?11+19*Math.abs(Math.sin((target.angle-old.angle)*rad)):11;
+           feet[foot]=clearLane(vadd(feet[foot],mul(offset,strength)),feet[1-foot],target.angle,foot?1:-1,lane);
            if(j===count-2)
-             feet[foot]=clearLane(feet[foot],end[i].feet[1-foot],frames[j+1][i].angle,foot?1:-1)
+             feet[foot]=clearLane(feet[foot],end[i].feet[1-foot],frames[j+1][i].angle,foot?1:-1,lane)
          }
          return {...target,feet}
        });
@@ -317,14 +321,15 @@ const DanceFlow=(()=>{
        return {...p,angle,chest:angle+(p.chest-p.angle)}
      });
      const path=bridge(last,home,count);
-     return {frames:approach(path.frames,scene.frames.at(-3),scene.frames[1]),
+     return {frames:approach(path.frames,scene.frames.at(-3),scene.frames[1],!!scene.clearReturn),
        offset:scene.offset,scope:scene.scope||scene.frames}
    }
    // Keep the free shoe on its side of the supporting ball when
    // approaching a pivot. All coordinates here are in centimetres.
    function beside(target,base,angle,side){
      const width=side*rot(vsub(target,base),-angle)[0];
-     return vadd(target,rot([side*Math.max(0,12-width),0],angle))
+     const lane=12+(scene.clearReturn?19*Math.abs(Math.sin(arc*rad/(2*count))):0);
+     return vadd(target,rot([side*Math.max(0,lane-width),0],angle))
    }
    for(let j=1;j<=count;j++){
      const u=j/count;
@@ -489,7 +494,13 @@ const DanceFlow=(()=>{
    if(!steps?.[index])return null;
    const [id,j,weight]=steps[index];
    const data=globalThis.CompassoLibrary.data[id];
-   const clip=(data.study||data[role?'follow':'lead'])[j];
+   const person=role?'follow':'lead';
+   const base=(data.study||data[person])[j],extra=steps[index][3]?.[person];
+   // A reviewed take is scoped to this figure and interval. An absent
+   // marker keeps the original track, never the other dancer's override.
+   const clip=extra?{...base,...extra,values:{...base.values,...extra.values}}:base;
+   const measured=base.observation;
+   const views=globalThis.CompassoLibrary.views;
    const root=travelAxis(frames,steps,index,role);
    // Anatomical left and right are opposite in partner practice.
    const loads=globalThis.CompassoLibrary.data.spot?.[role?'follow':'lead'];
@@ -512,6 +523,10 @@ const DanceFlow=(()=>{
    const connects=d=>steps[index+d]?.[0]===id&&steps[index+d][1]===j+d;
    const start=!connects(-1),end=!connects(1);
    const hands=mirror<0?['R','L']:['L','R'];
+   const local={};
+   for(const name of ['over','level','palmL','palmR']){
+     if(measured?.[name])local[name]=measured[name].slice(1,8)
+   }
    // The elbow and wrist observations are much noisier than a footfall.
    // Reconstruct a continuous arm curve in contact time, including the
    // actual start and end values. Cache its controls once per support.
@@ -543,9 +558,13 @@ const DanceFlow=(()=>{
        const m=transfer?.[key];
        return m?.length===9 ? .01*(blend(m[k],m[k+1],t)-blend(m[0],m[8],u)):0
      };
-     const arms=hands.map(side=>({height:read('height'+side),reach:read('reach'+side),
-       open:read('open'+side),elbow:read('elbow'+side)}));
+     const accent=key=>strength*fade*channel(local[key],u);
+     const arms=hands.map(side=>({
+       height:read('height'+side)+(extra?.values?.['height'+side]?0:.22*accent('palm'+side)),
+       reach:read('reach'+side),open:read('open'+side),elbow:read('elbow'+side)}));
      return {id,sourceIndex:j,mirror,strength:strength*fade,load:pressure,drive:read('drive'),arms,
+       shift:extra?.values?.sway?0:mirror*accent('over'),level:extra?.values?.settle||id==='basic'?0:accent('level'),
+       twoView:views&&!extra?views:undefined,
        inclination:residual('roll'),sink:residual('settle'),coil:residual('twist'),
        root:clip.values.travel?root:null,travel:read('travel'),
        sway:mirror*read('sway'),settle:read('settle'),
@@ -556,7 +575,8 @@ const DanceFlow=(()=>{
        shoeYaw:shoeYaw?mirror*strength*channel(shoeYaw,u):undefined,
        lift:strength*channel(clip.lift,u)}
    }
-   return {sample,path:clip.path,curve:clip.curve,strength}
+   return {sample,path:clip.path,curve:extra?.path?null:clip.curve,strength,
+     projection:extra?.path?null:measured?.step,views:extra?null:views,calibrated:!!extra?.path}
  }
  function planSwing(p,a,b,take,steps,index,role,frames,key,linked){
    const source=recording(steps,index,role,frames,linked);
@@ -573,7 +593,18 @@ const DanceFlow=(()=>{
    const image=take?.[0],world=source?.path;
    // A profile or rear view has a reliable screen-space travel axis.
    // Fuse it with the relative ankle projection when both were visible.
-   const path=image&&world?image.map((x,i)=>blend(x,world[i],.75)):image??world;
+   const prior=source?.calibrated?world:image&&world?image.map((x,i)=>blend(x,world[i],.75)):image??world;
+   const screen=source?.projection;
+   const path=prior&&screen?prior.map((x,i)=>blend(x,screen[i],.32*(1-arc))):prior??screen;
+   // The Warsaw step opens sideways then collects. Transfer only its
+   // timing, weighted by how lateral this actual step is. The teaching
+   // map, rotation, opposite role and support contacts remain authoritative.
+   const change=Math.abs(to[0])-Math.abs(from[0]);
+   const sideTravel=key==='wave'||!source?.views?0:travel*(1-.82*arc)*clamp(Math.abs(change)/28);
+   const study=source?.views;
+   const timedSide=sideTravel?(change>0?study.opening:study.collection):null;
+   const hipCurve=sideTravel?study.hips.slice(1,8):null;
+   const armCurve=sideTravel?study.wrists.slice(1,8):null;
    // Use the contact-to-contact timing from the clear camera axis. A
    // large single-frame displacement means an occluded shoe or a turn.
    // Reduce its influence to avoid snapping into the last few samples.
@@ -603,7 +634,7 @@ const DanceFlow=(()=>{
    // endpoint controls, so it adds no velocity or acceleration on contact.
    const smoothPath=linked&&path&&path.map((x,i)=>i===0?0:i===6?100:x);
    const minimumJerk=t=>t*t*t*(10+t*(6*t-15));
-   function sweep(u){
+   function originalSweep(u){
      if(linked){
        // A pivot sweeps a longer arc. Carry speed through its middle
        // rather than asking the ankle to catch up in a single frame.
@@ -615,6 +646,16 @@ const DanceFlow=(()=>{
      const i=Math.min(7,Math.floor(8*u)),t=8*u-i,v=1-t;
      const observed=blend(timed[i],timed[i+1],ease(t))+t*v*(v*slopes[i]-t*slopes[i+1]);
      return blend(planned,blend(channel(path,u,100),observed,.4*(1-arc)),fidelity)
+   }
+   function sweep(u){
+     const x=originalSweep(u);
+     if(!timedSide)return x;
+     // Bézier controls with duplicated endpoints. A detected crossing
+     // cannot reverse travel, or change the velocity at either contact.
+     const v=1-u;
+     const y=u*u*(15*v**4*timedSide[1]+20*u*v**3*timedSide[2]+
+       15*u*u*v*v*timedSide[3]+100*u**3*(6*v+u))*.01;
+     return blend(x,y,.34*sideTravel*study.agreement.span)
    }
    // The ankle curves out of the straight line between contacts. Work
    // perpendicular to that line in the rotating support frame, limiting
@@ -674,6 +715,14 @@ const DanceFlow=(()=>{
    const passage=linked?mul(vsub(b.feet[foot],p.feet[foot]),.5):null;
    function sample(u,continuation){
      const x=sweep(u),feet=[],bearings=[],capture=source?.sample(u,continuation);
+     if(capture&&sideTravel){
+       const w=sideTravel*capture.strength;
+       // The filmed lead travels toward his right. Reflect the hip
+       // delay when the dancer is traveling the other way.
+       capture.shift-=Math.sign(to[0]-from[0])*w*study.agreement.center*channel(hipCurve,u);
+       const carriage=.36*w*study.agreement.spread*channel(armCurve,u);
+       for(const arm of capture.arms)arm.open+=carriage;
+     }
      feet[a.support]=base;
      feet[foot]=location(u,x);
      bearings[a.support]=start+a.pivot*x;

@@ -539,11 +539,16 @@ function mapSteps(key){
   add([12,34],[6,-48,0,90,0]);
   add([-12,34],[-13,-48]);
  };
+ // Share one revolution between the slow and both quicks. Leaving 90°
+ // for the last approach pointed the old heel into the new support.
+ // Start opening earlier, keep the ball planted through the pivot and
+ // leave 30° to complete. The landing coordinates stay the same.
+ const middleTurn=[-30,-210],finishTurn=-30;
  function turn(travel){
   let y=travel?32:0;
   add([12,34+y,0,0,24,24,0,travel?.24:0],[6,-48+y,0,-90]);
-  add([-12,34+y*1.8,0,0,13],[-6,-30+y*1.5,-10,-170,0,18]);
-  add([12,34+y*2.35],[16,-40+y*2.35,-90,0]);
+  add([-12,34+y*1.8,0,0,13],[-6,-30+y*1.5,...middleTurn,0,18]);
+  add([12,34+y*2.35],[16,-40+y*2.35,finishTurn,0]);
  }
  if(key==='basic'){
   travellingBasic(add,[0,46],[7,-40]);
@@ -592,11 +597,11 @@ function mapSteps(key){
    }
  }else if(key==='alt'){
    add([null,null,0,-90],stay());
-   add([1,24,-10,-170,0,19],stay());
-   add([-22,44,-90,0,-5],stay());
+   add([1,24,...middleTurn,0,19],stay());
+   add([-22,44,finishTurn,0,-5],stay());
    add(stay(20),[null,null,0,-90]);
-   add(stay(12),[-1,-24,-10,-170,0,19]);
-   add(stay(),[22,-44,-90,0,5]);
+   add(stay(12),[-1,-24,...middleTurn,0,19]);
+   add(stay(),[22,-44,finishTurn,0,5]);
  }else if(key==='wave'){
    for(let i=0;i<6;i++)add();
  }else if(key==='orbit'){
@@ -683,6 +688,9 @@ function mapSteps(key){
  }else if(key==='piao'||key==='transition'){
    const delta=key==='piao'?30:20;
    a=stand(0,36,0,1);b=stand(0,-36,180,0);
+   // Offset both opening supports together. Leave the follow's right
+   // heel room for the first 30° while keeping the same shared axis.
+   if(key==='piao'){a.feet[1][0]+=10;b.feet[0][0]+=10}
    for(let i=1;i<=6;i++){
      const theta=i*delta,dx=i%2?-20:20;
      add([...rot([dx,36],theta),delta],[...rot([dx,-36],theta),delta])
@@ -695,7 +703,7 @@ function mapSteps(key){
  }else throw Error('Unknown pattern '+key);
  let frames=[[a,b]];
  for(let [x,y] of steps){a=landing(a,x);b=landing(b,y);frames.push([a,b])}
- return {frames,offset};
+ return {frames,offset,clearReturn:['open','travel','choice','move','piao'].includes(key)};
 }
 
 const floorTheme=()=>[col('me'),col('them')];
@@ -2813,6 +2821,33 @@ $('songlesson').onchange=()=>{
 // Jump through the normal lesson and count controls. Resume and the
 // slow-motion slider therefore share one clock with the chosen example.
 window.redrawStudy=()=>paintNow(true);
+window.chooseMovement=key=>{
+ if(page!=='music'||mix.active()||jam.active()||game.active())return;
+ const n=window.CompassoLibrary?.lessons[key]?.number;
+ if(!n)return;
+ const list=n===1?[basicBlock]:course[n-2].blocks;
+ const i=list.findIndex(b=>b.key===key);
+ if(i<0)return;
+ if(drill){stopIt(true);resetDrill(null)}
+ if(n!==1)loadUnit(n);
+ open(n,i);
+};
+window.inspectMovement=(view,step,fraction)=>{
+ if(page!=='music'||mix.active()||jam.active()||game.active())return;
+ if(drill){stopIt(true);resetDrill(null)}
+ // Changing the camera on a manual study keeps its time, hold and exit.
+ if(preview?.manual==null){
+   inspectBeat(step,false);
+   $('demoSeek').value=fraction;
+   $('demoSeek').oninput()
+ }
+ const selector=$('viewAngle');
+ selector.value=view;
+ selector.dispatchEvent(new Event('change'));
+ paintNow(true);
+ selector.focus({preventScroll:true});
+ $('studioUnit').scrollIntoView({block:'start'})
+};
 window.studyCount=(number,j,fraction,back=false)=>{
  if(page!=='music'||mix.active()||jam.active()||game.active())return;
  if(drill){stopIt(true);resetDrill(null)}
@@ -4975,4 +5010,14 @@ else if(sharedDrill)$('drillOpen').click();
 else if(new URLSearchParams(location.search).get('flow')==='123'){
  const pace=new URLSearchParams(location.search).get('pace')==='1'?1:2;
  rhythmRoom.watchFlow(pace)
+}
+else {
+ const key=new URLSearchParams(location.search).get('library');
+ if(key&&Object.hasOwn(window.CompassoLibrary?.lessons||{},key)){
+   window.chooseMovement(key);
+   $('motionLibrary').open=true;
+   window.addEventListener('load',()=>requestAnimationFrame(()=>{
+     $('motionLibrary').scrollIntoView({block:'start'})
+   }),{once:true})
+ }
 }

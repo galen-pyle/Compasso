@@ -5,7 +5,7 @@
  const byId=new Map(catalog.takes.map(take=>[take.id,take]));
  const node=id=>document.getElementById(id);
  const library=node('motionLibrary');
- const coverage={measured:'Measured movement',partial:'Partial capture',shared:'Shared movement'};
+ const coverage={measured:'Single-camera study',partial:'Partial movement study',shared:'Combined movement study'};
  const roles={lead:'Lead',follow:'Follow',both:'Lead and follow',study:'Single track'};
  function timestamp(time){
    const ticks=Math.round(time*100);
@@ -45,11 +45,54 @@
 
  // Practice and Mix draw every frame. Only redraw the sources on an
  // actual figure change, keeping the same lesson through recovery steps.
- let current;
+ let current,figure;
+ const selector=node('sourceLesson');
+ for(const [key,lesson] of Object.entries(catalog.lessons)){
+   selector.add(new Option(lesson.number+' · '+lesson.name,key))
+ }
+ function urlFor(key){
+   const url=new URL(location.pathname,location.origin);
+   url.searchParams.set('library',key);return url.href
+ }
+ selector.onchange=()=>{
+   const key=selector.value;
+   window.chooseMovement(key);
+   selector.value=figure;
+   if(new URLSearchParams(location.search).has('library')&&key===figure)
+     history.replaceState(null,'',urlFor(key))
+ };
+ // Zero-based transfer and percent through the interval. Start close to
+ // a visible lead, then keep the same instant when switching cameras.
+ const moments={basic:[1,73],vir:[2,60],lat:[0,80],open:[3,66],alt:[1,60],
+   wave:[2,35],orbit:[1,60],travel:[1,46],yo:[2,85],bonus:[1,38],choice:[3,80],
+   move:[4,62],elastic:[2,83],balanco:[0,68],viralat:[2,68],leaderturn:[2,45],
+   pairturn:[4,68],bonusleft:[1,38],piao:[3,55],transition:[6,63]};
+ for(const button of library.querySelectorAll('[data-study-view]')){
+   button.onclick=()=>window.inspectMovement(button.dataset.studyView,...(moments[figure]||[0,50]))
+ }
+ const pairStudy=catalog.views;
+ if(pairStudy){
+   node('angleStudy').hidden=false;
+   node('angleCredit').textContent=pairStudy.title+' · '+pairStudy.event;
+   node('angleDescription').textContent='Compare how the lead opens and collects the feet, then watch the inside hands rise before a turn. The cameras moved. We matched the timing by eye and checked the video landmarks. Depth and grip are modeled.';
+   for(const [kind,label] of [['travel','Traveling step'],['turn','Hand lift']]){
+     const row=document.createElement('div'),name=document.createElement('strong');
+     name.textContent=label;row.append(name);
+     pairStudy.cameras.forEach((camera,i)=>{
+       const a=document.createElement('a'),start=camera[kind][0];
+       a.href='https://www.youtube.com/watch?v='+camera.video+'&t='+Math.max(0,Math.floor(start)-1)+'s';
+       a.textContent=(i?'B':'A')+' · '+timestamp(start)+' ↗';
+       a.title=camera.credit+' · '+label;
+       a.setAttribute('aria-label',a.title+' at '+timestamp(start));
+       a.target='_blank';a.rel='noopener noreferrer';row.append(a)
+     });
+     node('angleLinks').append(row)
+   }
+ }
  function show(key){
    const lesson=catalog.lessons[key];
    if(!lesson||current===lesson)return;
-   current=lesson;
+   current=lesson;figure=key;
    library.hidden=false;
    node('motionName').textContent=lesson.name;
    if(library.open)render()
@@ -77,6 +120,7 @@
    ['Watch the direction of the last pivot, then trace the first diagonal step.']
  ];
  function render(){
+   node('partnerStudy').hidden=current.number!==2;
    const [prompt,label,id,start]=study[current.number-1]||[];
    node('motionExercise').textContent=prompt||'Compare the supporting leg and the direction of the chest.';
    const reference=node('motionReference');
@@ -85,9 +129,16 @@
      reference.href='https://www.youtube.com/watch?v='+id+'&t='+start+'s';
      reference.textContent='Compare with '+label+' ↗'
    }else reference.removeAttribute('href');
-   node('motionCoverage').textContent=coverage[current.type];
+   selector.value=figure;
+   node('shareStudy').href=urlFor(figure);
+   node('motionCoverage').textContent=current.multiview?.report?.status||coverage[current.type];
    node('motionNote').textContent=current.note;
    const records=current.takes.map(id=>byId.get(id)).filter(Boolean);
+   const paired=current.steps.filter(([id])=>byId.get(id)?.roles.includes('follow')).length;
+   const adapted=current.type==='shared'?'Some steps use a related move. ':'';
+   const count=paired?paired+' of '+current.steps.length+' intervals use separate lead and follow tracks. ':'One dancer’s timing guides both roles. ';
+   const grip=['wave','alt','leaderturn','pairturn'].includes(figure)?'This drill keeps the hands free.':'The 3D hold illustrates one way to connect.';
+   node('motionBasis').textContent=adapted+count+grip;
    node('motionSources').replaceChildren(...records.map(recording))
  }
  library.addEventListener('toggle',()=>{

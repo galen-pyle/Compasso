@@ -2,6 +2,10 @@
 
 Compasso is a standalone Brazilian Zouk studio. The browser runs the lessons, 3D dancers, motion comparisons, music controls and step game. The release runs without a Code Fitness checkout, account, API, database or environment variables.
 
+## Study a movement
+
+Open [Lateral](https://zoukdance.vercel.app/?library=lat) or [Vira-lateral](https://zoukdance.vercel.app/?library=viralat). In the movement library, choose **Footwork**, **Hips** or **Hands** to pause on a teaching moment. Switch views to keep that instant. The [source and testing notes](docs/movement-library.md) distinguish filmed observations, shared timing and modeled contact.
+
 ## Practice the three foundations
 
 [Half speed](https://zoukdance.vercel.app/?flow=123) and [full speed](https://zoukdance.vercel.app/?flow=123&pace=1) open a silent partner loop. For spoken cues, choose **Mix moves**, choose a pace and **Coach only**, then select **Practice flow**. The three moves work with an empty repertoire. **Study transition** pauses on the change and gives you a slider. A song ends on its last complete figure.

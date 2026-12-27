@@ -1,4 +1,34 @@
-#motionLibrary { overflow-wrap:anywhere; }
+#motionLibrary { overflow-wrap:anywhere; scroll-margin-top:72px; }
+#motionLibrary .sourcePicker,#motionLibrary .studyAngles {
+ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:8px 0;
+}
+#motionLibrary .sourcePicker label {font-weight:650;}
+#motionLibrary .sourcePicker select {max-width:100%; min-width:0; font-size:16px; min-height:44px;}
+#motionLibrary .studyAngles button {min-height:44px; flex:1; padding-inline:8px;}
+#motionLibrary .studyAngles button:hover {border-color:var(--me);}
+#angleStudy {
+ display:grid; grid-template-columns:minmax(0,3fr) minmax(0,4fr);
+ gap:clamp(16px,4vw,60px); border-top:1px solid var(--rule); padding:16px 0;
+}
+#angleStudy[hidden] {display:none}
+#angleTitle {font-size:18px;}
+#angleStudy p {margin:4px 0 0; padding:0;}
+#angleLinks>div {display:grid; grid-template-columns:minmax(112px,1fr) 1fr 1fr; gap:8px; align-items:center;}
+#angleLinks>div+div {border-top:1px solid var(--rule);}
+#angleLinks a,#shareStudy {
+ display:flex; align-items:center; color:var(--me); min-height:44px;
+ text-underline-offset:4px; font-weight:600; font-size:15px; font-variant-numeric:tabular-nums;
+}
+#motionLibrary :is(a,button,select):focus-visible {outline:2px solid var(--me);outline-offset:2px;}
+@media(max-width:920px) {
+ #angleStudy {grid-template-columns:1fr;gap:12px;}
+}
+@media(max-width:580px) {
+ #motionLibrary .sourcePicker {display:grid;grid-template-columns:1fr auto;gap:0 8px;}
+ #sourceLesson {grid-column:1/-1;grid-row:2;width:100%;}
+ #angleLinks>div {grid-template-columns:1fr 1fr;gap:0 8px;}
+ #angleLinks strong {grid-column:1/-1;padding-top:8px;}
+}
 #motionLibrary summary { min-height:44px; }
 #motionLibrary summary span { margin-left:8px; }
 #motionLibrary .motionContent {
@@ -36,7 +66,8 @@
   background:var(--wash); border-radius:0 10px 10px 0;
 }
 #motionLibrary .watchMotion p {margin:4px 0 8px;padding:0;}
-#motionReference {color:var(--me);font-weight:650;text-underline-offset:3px;}
+#partnerStudy a {display:inline-flex; align-items:center; min-height:44px; margin-right:16px;}
+#partnerStudy a, #motionReference {color:var(--me);font-weight:650;text-underline-offset:3px;}
 #theoryShelf {margin:0;padding:0;border:0;border-top:1px solid var(--rule);}
 #theoryShelf summary {color:var(--me);}
 
