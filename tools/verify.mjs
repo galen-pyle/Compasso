@@ -25,6 +25,8 @@ export function verify(root=here){
  assert.deepEqual(paths.sort(),Object.keys(files).sort(),'Release contents differ from the manifest');
  assert.deepEqual(paths.filter(x=>x.startsWith('music/')),['5.mp3','6.mp3','7.mp3','basic.m4a','pulse.m4a'].map(f=>'music/'+f));
  for(const path of ['index.html','studio.js','stage.js','compasso.svg','manifest.webmanifest'])assert(files[path],path);
+ if(readFileSync(join(site,'index.html'),'utf8').includes('id="studyGuide"'))
+   for(const path of ['guide.html','guide.js','guide.css'])assert(files[path],path);
  return {sourceCommit,count:paths.length};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

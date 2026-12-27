@@ -33,6 +33,8 @@ export function page(html) {
   one('stay in this browser, separate from Code Fitness workout sync.', 'stay in this browser.');
   section('<section id="ytArea"', '<div id="flowCue"', '</div>\n  ');
   one('<button id="online">YouTube</button>','');
+  one('<button data-nav="names">Names</button>',`<button data-nav="names">Names</button>
+  <a id="studyGuide" href="guide.html" aria-label="Study guide and classes">Study guide</a>`);
   section('<p>Coach uses the seven included tracks', html.includes('<p>Coach estimates motion')?'<p>Coach estimates motion':'<p>The app estimates motion',
     '<p>Coach uses the three practice instrumentals for recording. If you selected your own audio, Coach switches to Maré Mansa.</p>\n  ');
   section('<p>Local music softens', '<p id="mapDetail"',
@@ -52,6 +54,27 @@ export function studio(js) {
   one('if(on){showSiteNav(false);videoReview.stop()}','if(on)videoReview.stop();');
   one('window.frameElement?.ownerDocument.documentElement.dataset.theme||','');
   one('Open Code Fitness in Chrome','Open Compasso in Chrome');
+  one("else if(sharedDrill)$('drillOpen').click();",`else if(sharedDrill)$('drillOpen').click();
+else if(new URLSearchParams(location.search).get('lessons')==='1')toLesson(firstLesson);`);
+  // A cached lesson page may predate a change in the guide. Re-read the
+  // saved checks before the studio can write its stale copy of the log.
+  one('function saveBook(){',`function refreshRepertoire(){
+ let saved;
+ try{saved=cleanLog(JSON.parse(localStorage.getItem(profileKey+logsKey)))}catch{return}
+ if(!saved||saved.checks.every((v,i)=>v===book.checks[i]))return;
+ book.checks=saved.checks;
+ $('basicInMix').checked=book.checks[0];
+ $('passbox').checked=book.checks[unit+1];
+ if(page==='music')$('saveMove').checked=book.checks[rhythmRoom.number()-1];
+ if(page==='plan'){practicePlan();renderPath()}
+ if(page==='log'){
+   $('ledger').querySelectorAll('input[type=checkbox]').forEach((box,i)=>box.checked=book.checks[practiceOrder[i]-1]);
+   set('statusCount',book.checks.filter(Boolean).length+' of '+book.checks.length+' lessons · '+book.skills.filter(Boolean).length+' of '+book.skills.length+' drills');
+ }
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshRepertoire()});
+window.addEventListener('storage',e=>{if(e.key===profileKey+logsKey)refreshRepertoire()});
+function saveBook(){`);
 
   // Publish only the three original study tracks. Retain stable song IDs
   // in exported coach filenames so older videos never silently change song.

@@ -53,6 +53,8 @@ for(const [i,name] of allowed.entries()){
 }
 assert.equal(pos,blobs.length);
 for(const name of ['compasso.svg','manifest.webmanifest','robots.txt'])output.set(name,readFileSync(join(here,'branding',name)));
+for(const name of ['guide.html','guide.js','guide.css'])output.set(name,readFileSync(join(here,'guide',name)));
+output.set('fitness.css',Buffer.concat([output.get('fitness.css'),readFileSync(join(here,'guide','navigation.css'))]));
 const site=join(here,'public'),meta=join(here,'release.json');
 const manifest={sourceCommit:sha,files:{}};
 for(const [name,b] of output){

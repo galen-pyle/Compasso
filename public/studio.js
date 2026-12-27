@@ -1079,6 +1079,22 @@ function cleanLog(x){
  return {...cleanSkill(x),rounds:validRounds(x.rounds),notes:Array.from({length:course.length+1},(_,i)=>(x.notes[i]||'').slice(0,6000)),checks:Array.from({length:course.length+1},(_,i)=>x.checks[i]===true),lesson:Number.isInteger(x.lesson)&&x.lesson>=2&&x.lesson<=course.length+1?x.lesson:2}
 }
 try{book=cleanLog(JSON.parse(localStorage.getItem(profileKey+logsKey)))||book}catch{}
+function refreshRepertoire(){
+ let saved;
+ try{saved=cleanLog(JSON.parse(localStorage.getItem(profileKey+logsKey)))}catch{return}
+ if(!saved||saved.checks.every((v,i)=>v===book.checks[i]))return;
+ book.checks=saved.checks;
+ $('basicInMix').checked=book.checks[0];
+ $('passbox').checked=book.checks[unit+1];
+ if(page==='music')$('saveMove').checked=book.checks[rhythmRoom.number()-1];
+ if(page==='plan'){practicePlan();renderPath()}
+ if(page==='log'){
+   $('ledger').querySelectorAll('input[type=checkbox]').forEach((box,i)=>box.checked=book.checks[practiceOrder[i]-1]);
+   set('statusCount',book.checks.filter(Boolean).length+' of '+book.checks.length+' lessons · '+book.skills.filter(Boolean).length+' of '+book.skills.length+' drills');
+ }
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshRepertoire()});
+window.addEventListener('storage',e=>{if(e.key===profileKey+logsKey)refreshRepertoire()});
 function saveBook(){
  try{localStorage.setItem(profileKey+logsKey,JSON.stringify(book));set('saveText','Saved in this browser. Save a copy to carry your notes to another browser or a future lesson file.')}
  catch{set('saveText','Local storage is unavailable. Save a copy before closing the lesson.')}
@@ -5050,6 +5066,7 @@ if(showSplit&&!playMode&&!sharedDrill){
 }
 if(['mix','freestyle'].includes(playMode))rhythmRoom.play(playMode);
 else if(sharedDrill)$('drillOpen').click();
+else if(new URLSearchParams(location.search).get('lessons')==='1')toLesson(firstLesson);
 else if(new URLSearchParams(location.search).get('flow')==='123'){
  const pace=new URLSearchParams(location.search).get('pace')==='1'?1:2;
  rhythmRoom.watchFlow(pace)

@@ -4,6 +4,10 @@ Compasso is a standalone Brazilian Zouk studio. The browser runs the lessons, 3D
 
 ## Start the 20-lesson path
 
+Open **Lessons → [Study guide](https://zoukdance.vercel.app/guide.html)**. Choose a figure, review instructor classes or try one of four weekly recording exercises. The 20 checkboxes use the studio’s existing repertoire. A choice updates Dance Mix on this browser. Two figures also offer an alternate variation.
+
+The standalone guide source is in `guide/`. The release tool includes it alongside the pinned studio snapshot. Edit the source and run the release process below to update it.
+
 Begin with [Básico no lugar](https://zoukdance.vercel.app/?library=spotbasic), then travel and turn. The [curriculum](docs/practice-waves.md) is in teaching order. Old notes, video tags and deep links stay attached to their original figure.
 
 With two simultaneous videos from different fixed cameras, [try a local 3D estimate](https://zoukdance.vercel.app/?library=basic&fit=1). Mark the same loop in both views. Choose the lead’s initial side in each and select **Estimate motion**. The pose model and camera fit run locally. The preview uses relative distances and clears on reload.
@@ -92,6 +96,8 @@ node --test tests/release.test.mjs
 npm install --no-save --no-package-lock playwright@1.63.0
 npx playwright install chromium
 node tests/browser.cjs
+node tests/guide.cjs
+node tests/guide-log.cjs
 node tests/dance-play.cjs
 node tests/freestyle.cjs
 ```
