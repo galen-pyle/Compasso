@@ -2,6 +2,12 @@
 
 Compasso is a standalone Brazilian Zouk studio. The browser runs the lessons, 3D dancers, motion comparisons, music controls and step game. The release runs without a Code Fitness checkout, account, API, database or environment variables.
 
+## Start the 20-lesson path
+
+Begin with [Básico no lugar](https://zoukdance.vercel.app/?library=spotbasic), then travel and turn. The [curriculum](docs/practice-waves.md) is in teaching order. Old notes, video tags and deep links stay attached to their original figure.
+
+In **Movement library → Calibrated recordings**, use **Get lesson template** for the exact number of transfers in a figure. [Camera setup](tools/mocap/multiview.md) explains the two to eight views, timing and control points needed for local 3D reconstruction. Professional recordings with metric calibration are still missing. Bundled playback uses instructor timing with modeled depth and holds.
+
 ## Study a movement
 
 Open [Lateral](https://zoukdance.vercel.app/?library=lat) or [Vira-lateral](https://zoukdance.vercel.app/?library=viralat). In the movement library, choose **Footwork**, **Hips** or **Hands** to pause on a teaching moment. Switch views to keep that instant. The [source and testing notes](docs/movement-library.md) distinguish filmed observations, shared timing and modeled contact.
@@ -33,18 +39,18 @@ Lesson numbers stay attached to your saved progress. The menus and Next button f
 
 Open **Practice → Step game**. **Steps** keeps the original 24-step drill. The two song games also have shareable links. Opening a link leaves the camera off.
 
-- [Dance Mix](https://zoukdance.vercel.app/?play=mix) draws from up to ten partner figures. Choose at least two. The coach names the next figure before its first transition step. Rhythm words fade to the slows, then move names only. Three recent input errors can bring the rhythm back. **Cue again** requests the next available entry without interrupting a call. Choose **Geometry** on the 3D view to examine the models’ weight, rotation or axes.
+- [Dance Mix](https://zoukdance.vercel.app/?play=mix) draws from up to twelve partner figures. Choose at least two. The coach names the next figure before its first transition step. Rhythm words fade to the slows, then move names only. Three recent input errors can bring the rhythm back. **Cue again** requests the next available entry without interrupting a call. Choose **Geometry** on the 3D view to examine the models’ weight, rotation or axes.
 - [Freestyle](https://zoukdance.vercel.app/?play=freestyle) plays the music and scores the timing of visible steps. There is no assigned figure, direction or spoken cue. Finish to see likely patterns and a suggestion for the next round when enough evidence is available.
 
 Choose full or half time, then a song. To use a file from your device, select it in Practice before entering the game. Imported tracks use the current beat estimate. Rounds have an eight-beat count-in and stop at a complete phrase within the first 256 beats.
 
 For two people, get both dancers’ agreement before choosing **Both** and **Check camera**. Check the labels in the mirror and use **Swap lead and follow** if needed. Keep shoulders, hips and shoes in frame. Detection runs locally with no microphone or recording. **Finish**, **Back to setup** and **Exit** release the camera. For solo Dance Mix rounds, taps or keys also work. Match the travel direction at the ring, use Space for a mark and T for a turn.
 
-Follow the six counts across the strip. The wide intervals are slows and each pair of short intervals takes the same time. In Freestyle, two reliable contacts together on the beat earn an extra 10 team points. The review splits hits into slow, quick and & for each partner. See the [18-lesson camera audit](docs/recognition-audit.md) and [practice waves](docs/practice-waves.md).
+Follow the six counts across the strip. The wide intervals are slows and each pair of short intervals takes the same time. In Freestyle, two reliable contacts together on the beat earn an extra 10 team points. The review splits hits into slow, quick and & for each partner. See the [historical 18-lesson camera audit](docs/recognition-audit.md) and [practice waves](docs/practice-waves.md).
 
 An on-time contact earns 100 points, a close one earns 65, and each run of six hits adds 50 per dancer. The two-person streak counts shared hits. A camera blind spot earns no points and is left out of the hit rate. Dance Mix also checks the stepping foot and direction when the camera has a clear reading.
 
-Freestyle checks all 18 lessons and the alternate blocks in lessons 3 and 10. Select a likely move in the report to practice it. Each dancer gets a separate timing estimate, visibility percentage and score. Suggestions need at least 12 reliable contacts, enough coverage for each dancer and a recognizable phrase. The coach considers your checked repertoire when suggesting more advanced moves.
+Freestyle checks all 20 lessons and the alternate blocks in lessons 5 and 17. Select a likely move in the report to practice it. Each dancer gets a separate timing estimate, visibility percentage and score. Suggestions need at least 12 reliable contacts, enough coverage for each dancer and a recognizable phrase. The coach considers your checked repertoire when suggesting more advanced moves.
 
 Move names are estimates. Similar exits, small steps, crossed paths and hidden shoes make them harder to distinguish. The model combines video measurements and projected lesson geometry. See [what the camera can recognize and how it was tested](docs/freestyle.md).
 
@@ -119,6 +125,6 @@ For a rollback, restore the previously verified deployment in the Compasso proje
 
 Use the Geometry camera for weight, rotation, turn-axis and Bônus path studies. In a partner mix, open Study transition to inspect the release and rejoin. See the [practice guide and sprint plan](docs/practice-waves.md) and [linked technique references](docs/movement-references.md).
 
-Use **Rhythm drill** in lessons 1–3 to compare six paired landings, change the starting foot and practice as the coach fades. Shared links with `?rhythm=1`, `?rhythm=2` and `?rhythm=3` open paused.
+Use **Rhythm drill** in lessons 2, 4 and 5 to compare six paired landings, change the starting foot and practice as the coach fades. Shared links with `?rhythm=1`, `?rhythm=2` and `?rhythm=3` open paused.
 
 Run `node tests/foundation.cjs`, `node tests/geometry.cjs` and `node tests/pathways.cjs` alongside the existing browser suite. These use a local preview by default. To verify a public release, set `COMPASSO_URL` to the site origin without a trailing slash. Set `COMPASSO_SHOTS` to an existing directory for screenshots.

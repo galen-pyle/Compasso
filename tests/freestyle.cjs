@@ -73,11 +73,12 @@ async function camera(p,still){
    await p.waitForSelector('#matchSetup')
  }else{
    const match=p.locator('[data-dancer="lead"] .reviewMoves button').filter({hasText:/Lateral/}).first();
-   assert.match(await match.getAttribute('aria-label'),/Practice lesson 3/);
+   assert.match(await match.getAttribute('aria-label'),/Practice lesson 5$/);
    assert.match(await p.innerText('#matchPractice'),/básico/i);
    await match.click();
    await p.waitForSelector('#matchResults',{state:'hidden'});
-   assert.equal(await p.inputValue('#songlesson'),'3')
+   assert.equal(await p.inputValue('#songlesson'),'3');
+   assert.match(await p.locator('#songlesson option:checked').textContent(),/5 · Lateral/)
  }
 }
 
@@ -120,6 +121,12 @@ async function verifyTake(p){
    const res=await p.goto(origin+'/?play=freestyle');
    assert.equal(res.status(),200);
    await p.waitForSelector('#matchRole');
+   assert.equal(await p.locator('#songlesson option').count(),20);
+   const bank=await p.evaluate(()=>['spotbasic','simple'].map(key=>[
+     key,DanceRecognition.number(key),lessonNumber(DanceRecognition.number(key)),
+     FreestyleReferences.filter(r=>r.source==='model'&&r.key===key).map(r=>r.role)
+   ]));
+   assert.deepEqual(bank,[['spotbasic',19,1,['lead','follow']],['simple',20,6,['lead','follow']]]);
    assert.equal((await p.textContent('#pickMix')).trim(),'Dance Mix');
    assert.equal((await p.textContent('#openCalled')).trim(),'Dance Mix');
    await camera(p,true);

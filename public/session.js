@@ -82,7 +82,8 @@ function createDanceSession({options,pausePractice,focus,inFocus,redraw,drawPair
  function checklist(){
    const list=$('repertoire');
    list.replaceChildren();
-   for(const m of method){
+   for(const id of practiceOrder){
+     const m=method[id-1];
      const label=el('label'),box=el('input'),text=el('span');
      box.type='checkbox';box.value=m.n;
      box.disabled=!DanceMix.eligible(m.n,partner);

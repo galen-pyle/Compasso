@@ -289,3 +289,12 @@
  #music #drillPlay,#music #drillExit { padding-inline:6px; font-size:13px; }
  #music #drillBar [data-start-foot] { padding-inline:6px; font-size:12px; }
 }
+
+#captureStudy {margin:0; border:0; border-top:1px solid var(--rule); padding:0}
+#captureStudy summary, #captureStudy a {color:var(--me)}
+#captureStudy .captureTools {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#captureStudy .captureTools :is(a,button) {display:inline-flex;align-items:center;min-height:44px}
+#captureStudy .captureTools [hidden] {display:none}
+#captureMessage {overflow-wrap:anywhere}
+#fourViews {display:inline-flex;align-items:center;color:var(--me);min-height:44px;font-weight:650}
+#captureStatus {margin:4px auto;text-align:center;color:var(--me)}

@@ -1,0 +1,380 @@
+{
+  "cases": [
+    [
+      -42,
+      18
+    ],
+    [
+      -22,
+      15
+    ],
+    [
+      0,
+      12
+    ],
+    [
+      22,
+      15
+    ],
+    [
+      42,
+      18
+    ]
+  ],
+  "result": [
+    {
+      "lesson": 1,
+      "key": "basic",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 2,
+      "key": "vir",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 3,
+      "key": "lat",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 4,
+      "key": "alt",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 5,
+      "key": "wave",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 6,
+      "key": "orbit",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 7,
+      "key": "travel",
+      "correct": [
+        4,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        1,
+        0
+      ]
+    },
+    {
+      "lesson": 8,
+      "key": "yo",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 9,
+      "key": "bonus",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 10,
+      "key": "choice",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 11,
+      "key": "elastic",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 12,
+      "key": "balanco",
+      "correct": [
+        4,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        1,
+        0
+      ]
+    },
+    {
+      "lesson": 13,
+      "key": "viralat",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 14,
+      "key": "leaderturn",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 15,
+      "key": "pairturn",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 16,
+      "key": "bonusleft",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 17,
+      "key": "piao",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 18,
+      "key": "transition",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 19,
+      "key": "spotbasic",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 20,
+      "key": "simple",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    }
+  ],
+  "alternates": [
+    {
+      "lesson": 3,
+      "key": "open",
+      "correct": [
+        5,
+        5
+      ],
+      "wrong": [
+        0,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    },
+    {
+      "lesson": 10,
+      "key": "move",
+      "correct": [
+        4,
+        5
+      ],
+      "wrong": [
+        1,
+        0
+      ],
+      "abstain": [
+        0,
+        0
+      ]
+    }
+  ]
+}

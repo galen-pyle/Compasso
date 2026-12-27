@@ -29,7 +29,7 @@ test('Two clock offsets and drift recover the known metric joint paths for every
     assert(expected.every((v,j)=>Math.abs(v-actual[j])<.00001));
     covered.add(number);
   }
-  assert.equal(covered.size,18);
+  assert.equal(covered.size,20);
 });
 test('An obscured hand remains missing while the body and other hand still contribute',()=>{
   const data=fixture();

@@ -37,7 +37,7 @@ module.exports=async function motion(p){
   await p.click('#mixSetup [data-practice-role=both]');
   await p.selectOption('#mixSound','quiet');
   await p.selectOption('#mixPace','1');
-  for(const i of [0,2])await p.locator('#repertoire input').nth(i).check();
+  for(const id of [1,3])await p.locator('#repertoire input[value="'+id+'"]').check();
   await p.click('#startMix');
   await p.waitForFunction(()=>/^Next ·/.test(document.querySelector('#flowStatus').textContent)
     &&document.querySelector('#dance3d').dataset.link==='true',null,{timeout:18000});

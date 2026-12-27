@@ -63,8 +63,18 @@ export function replay(engine,{t:duration,frames},beats,lead){
     predictions:roles.map(role=>[...new Set(s.moves.filter(m=>m.role===role).map(m=>m.lesson??m.key))])}
 }
 export function evaluate(engine,clips,read){
-  const used=new Set(engine.CompassoLibrary.takes.map(t=>new URL(t.url).searchParams.get('v')));
-  const rows=Array.from({length:18},(_,i)=>({lesson:i+1,lead:null,follow:null}));
+  const catalog=engine.CompassoLibrary;
+  const used=new Set(catalog.takes.map(t=>new URL(t.url).searchParams.get('v')));
+  // Exclude the moving cameras and supplementary torso studies, even
+  // when another part of the same source recording has a different label.
+  for(const camera of catalog.views?.cameras??[])used.add(camera.video);
+  for(const id of ['V15sPwJbNOU','dUU53J3KgQc','XkEBBvEtzdA'])used.add(id);
+  for(const lesson of Object.values(catalog.lessons)){
+    const digest=lesson.multiview?.report?.takeSha256;
+    if(digest)used.add('local-'+digest)
+  }
+  // Stable IDs preserve the comparison with older, shorter courses.
+  const rows=Array.from(engine.DanceRecognition.keys,(_,i)=>({lesson:i+1,lead:null,follow:null}));
   const seen=new Set();
   const runs=clips.map(({video,file,beats,lead,lesson,challenge})=>{
     assert.match(video,/^(?:[\w-]{11}|local-[a-f0-9]{64})$/);

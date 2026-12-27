@@ -451,7 +451,7 @@ const DanceFlow=(()=>{
    if(key==='lat')return measuredSteps.lat[index];
    if(key==='vir')return (role?measuredSteps.response:measuredSteps.vir)[index];
    const turn=key==='travel'?index:index-3;
-   if(['open','choice','move','travel'].includes(key)&&turn>=0&&turn<3)
+   if(['simple','open','choice','move','travel'].includes(key)&&turn>=0&&turn<3)
      return (role?measuredSteps.turn:measuredSteps.opening)[turn];
    return null
  }
@@ -575,7 +575,11 @@ const DanceFlow=(()=>{
        shoeYaw:shoeYaw?mirror*strength*channel(shoeYaw,u):undefined,
        lift:strength*channel(clip.lift,u)}
    }
-   return {sample,path:clip.path,curve:extra?.path?null:clip.curve,strength,
+   // The measured bend is signed along the free ankle's travel, so
+   // rotating or reversing a step needs no special case. Reflect it
+   // exactly once when the planned support is the opposite shoe.
+   const ankleCurve=extra?.curve&&extra.support!==side?extra.curve.map(v=>-v):extra?.curve;
+   return {sample,path:clip.path,curve:extra?.path?ankleCurve:clip.curve,strength,
      projection:extra?.path?null:measured?.step,views:extra?null:views,calibrated:!!extra?.path}
  }
  function planSwing(p,a,b,take,steps,index,role,frames,key,linked){
@@ -662,11 +666,15 @@ const DanceFlow=(()=>{
    // depth inferred from a single camera and retiring it during pivots.
    const delta=vsub(to,from),span=mag(delta);
    const across=span>0?[-delta[1]/span,delta[0]/span]:[0,0];
+   // Keep the photographed curve out of the turn itself. The support
+   // frame already describes that arc. For calibrated footage, replace
+   // the generic inward pass rather than adding it to the observed bend.
    const bend=source?.curve?fidelity*(1-arc):0;
+   const collection=source?.calibrated&&source.curve?1-bend:1-.55*bend;
    const width=Math.min(11,side*from[0],side*to[0]);
    // Pass closer when travelling along the lane. Keep the full
    // sideways stride for Lateral and space for the heel on a pivot.
-   const gather=travel*(.065+.50*across[0]**2)*(1-.55*bend)*(1-.72*arc);
+   const gather=travel*(.065+.50*across[0]**2)*collection*(1-.72*arc);
    // In Bônus the follow turns through the lane. Collect the outside of
    // the long pivot in lane coordinates, not screen x, then let the heel
    // clear the other shoe on release. Both corrections vanish at contact.

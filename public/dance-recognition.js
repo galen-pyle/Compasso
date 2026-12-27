@@ -2,7 +2,8 @@
 // Only normalized measurements are retained, and only for the current phrase.
 const DanceRecognition=(()=>{
  const keys=['basic','vir','lat','alt','wave','orbit','travel','yo','bonus','choice',
-   'elastic','balanco','viralat','leaderturn','pairturn','bonusleft','piao','transition'];
+   'elastic','balanco','viralat','leaderturn','pairturn','bonusleft','piao','transition',
+   'spotbasic','simple'];
  const number=key=>key==='move'?10:key==='open'?3:keys.indexOf(key)+1;
  const rad=Math.PI/180,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
  const avg=(a,b)=>(a+b)/2;
@@ -116,11 +117,28 @@ const DanceRecognition=(()=>{
    }
    return [...best.values()].sort((a,b)=>a.d-b.d)
  }
+ function reversals(trace,column){
+   // Relative ankle and hip heights cancel camera bounce. Ignore small
+   // reversals around the same point. No contact points are awarded here.
+   let edge=trace[0][column],direction=0,changes=0;
+   for(const row of trace){
+     const delta=row[column]-edge;
+     if(Math.abs(delta)<.018&&delta*direction<=0)continue;
+     if(delta*direction<0)changes++;
+     direction=Math.sign(delta);edge=row[column]
+   }
+   return changes
+ }
  function identify(trace,refs,role,beats){
    if(!trace)return null;
    const f=stats(trace);
    const bodyWave=f.lean>=.07&&f.swing>=.32&&f.hands>=12;
-   if(!bodyWave&&f.arc<15&&f.side<.18&&f.forward<.23&&f.rise<.1&&f.lean<.16)return null;
+   // Short weight shifts in place can leave very little horizontal travel.
+   // Stillness, hand gestures or a single lean cannot supply this evidence.
+   const shifts=beats===4&&f.rise>=.055&&f.travel>=.05&&f.travel<.52&&
+     f.arc<35&&f.forward<.45&&f.side<.4;
+   const quiet=!bodyWave&&f.arc<15&&f.side<.18&&f.forward<.23&&f.rise<.1&&f.lean<.16;
+   if(quiet&&!shifts)return null;
    const [first,second]=rank(trace,refs,role,beats);
    if(!first)return null;
    const {key,d}=first;
@@ -128,7 +146,20 @@ const DanceRecognition=(()=>{
    // A three-transfer fragment is much less distinctive than a full
    // figure. A loose match here could mislabel half a basic as travel.
    if(d>(beats===2?.24:.39)||margin<Math.max(.04,.17*d)||key==='leaderturn'&&role!=='lead')return null;
-   if(key==='spot'&&(f.travel>.52||f.arc>45||f.forward>.55||f.side>.5))return null;
+   if(quiet&&key!=='spotbasic')return null;
+   if(key==='spotbasic'){
+     // Pelvic tilt can reveal the return when a shoe barely leaves the floor.
+     const ankles=reversals(trace,4);
+     if(!shifts||f.lean>.42||!ankles||ankles<2&&reversals(trace,8)<2)return null;
+   }
+   if(key==='simple'){
+     // The filmed three-step turn is a fragment. A complete simple turn
+     // needs the preparation and the return in the same four-beat window.
+     const hand=trace.map(frame=>frame[role==='lead'?9:10]).filter(Number.isFinite);
+     const top=Math.max(...hand);
+     if(beats!==4||hand.length<7||top<.08||top-hand[0]<.4||top-hand.at(-1)<.22)return null;
+     if(role==='follow'?(Math.abs(f.turn)<235||f.arc-Math.abs(f.turn)>80):f.arc>55)return null;
+   }
    if(key==='wave'&&!bodyWave&&f.lean<.13)return null;
    if(['alt','yo','bonus','bonusleft','leaderturn','open'].includes(key)&&f.hands<8)return null;
    // No match probability is inferred from this score. It is a gate for
@@ -189,7 +220,11 @@ const DanceRecognition=(()=>{
          const pair=traces.length===2&&traces.every(Boolean);
          const joint=pair&&(beats===4?rotation(...traces):beats===8&&circular(...traces)?'pairturn':null);
          const matches=traces.map((trace,i)=>identify(trace,refs,streams[i].role,beats));
-         if(pair&&beats===4&&matches[0]?.key==='leaderturn'&&!matches[1]){
+         // A lead can raise a hand without inviting a turn. With both
+         // partners visible, reject a conflicting stationary follow.
+         if(pair&&beats===4&&matches[0]?.key==='simple'&&Math.abs(stats(traces[1]).turn)<235)
+           matches[0]=null;
+         if(pair&&beats===4&&matches[0]?.key==='leaderturn'&&(!matches[1]||matches[1].key==='spotbasic')){
            const follow=stats(traces[1]);
            // Marking in place by itself is never evidence of the lead's turn.
            if(follow.arc<42&&follow.travel<.52&&follow.forward+follow.rise>.16)

@@ -1,0 +1,95 @@
+{
+  "offsetMs": 2890,
+  "matchedFrames": 65,
+  "maxFrameGapMs": 20,
+  "rotationDeg": [
+    18.3125,
+    0.125,
+    -0.5625
+  ],
+  "quarterRotationsDeg": [
+    [
+      15.5625,
+      -1.0625,
+      -2.8125
+    ],
+    [
+      24.25,
+      0,
+      -4
+    ],
+    [
+      11.1875,
+      1.4375,
+      3.125
+    ],
+    [
+      11.8125,
+      0.625,
+      1.6875
+    ]
+  ],
+  "viewAngleDeg": 18.3129,
+  "depthGain": 3.1826,
+  "heldOut": {
+    "arms": {
+      "points": 279,
+      "median": 0.1577,
+      "p90": 0.3938,
+      "noRotationMedian": 0.1865,
+      "noRotationP90": 0.4608
+    },
+    "legs": {
+      "points": 396,
+      "median": 0.192,
+      "p90": 0.466,
+      "noRotationMedian": 0.1983,
+      "noRotationP90": 0.4464
+    }
+  },
+  "axisPriorError": {
+    "comparisons": 520,
+    "medianDeg": 14.8619,
+    "p90Deg": 44.322
+  },
+  "calibrated": false,
+  "usable": false,
+  "reasons": [
+    "arms reprojection",
+    "legs reprojection",
+    "axis disagreement",
+    "yaw drift"
+  ],
+  "sensitivity": [
+    {
+      "offsetMs": 2810,
+      "arms": 0.1656,
+      "legs": 0.2037,
+      "usable": false
+    },
+    {
+      "offsetMs": 2850,
+      "arms": 0.1647,
+      "legs": 0.1892,
+      "usable": false
+    },
+    {
+      "offsetMs": 2890,
+      "arms": 0.1577,
+      "legs": 0.192,
+      "usable": false
+    },
+    {
+      "offsetMs": 2930,
+      "arms": 0.163,
+      "legs": 0.2008,
+      "usable": false
+    },
+    {
+      "offsetMs": 2970,
+      "arms": 0.1901,
+      "legs": 0.2093,
+      "usable": false
+    }
+  ]
+}

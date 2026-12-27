@@ -30,7 +30,7 @@ const allowed=[
  'dance-play.css','dance-calls.js','dance-score.js','dance-observer.js','dance-play.js',
  'studio.js','studio.html','studio.css','fitness.css','flow.js','mix.js','session.js','cast.js',
  'stage.js','THREE-LICENSE.txt','rhythm-drill.js','foundation.js','jam.css','jam.js','jam-camera.js','jam-tracker.js','jam-game.js',
- 'jam-feedback.js','jam-study.js','motion-catalog.js','library.js','library.css',
+ 'jam-feedback.js','jam-study.js','motion-catalog.js',...(files.has('capture.js')?['capture.js']:[]),'library.js','library.css',
  ...['adam','bella','g','kyra'].map(id=>'dancers/'+id+'.webp'),
  ...['vision','pose','loader','wasm'].map(id=>'model/'+id+'.bin'),
  ...Array.from({length:8},(_,i)=>'fonts/'+(i+1)+'.ttf'),

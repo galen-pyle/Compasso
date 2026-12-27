@@ -1,39 +1,12 @@
 // Offline, local files only. The browser decodes frames and runs the same
 // bundled CPU pose model as Coach. Audio is never played or extracted.
-import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createRequire} from 'node:module';
 import {assets as root} from './multiview-paths.mjs';
 
-const hip=p=>[(p[6][0]+p[7][0])/2,(p[6][1]+p[7][1])/2];
-const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-export function identify(rows,labels){
-  // No assignment based solely on screen order, clothing or apparent sex.
-  // The user marks hip midpoints in each view at keyframes bracketing
-  // overlaps. Where labels cannot disambiguate roles we emit no points.
-  assert(Array.isArray(labels)&&labels.length>=2&&labels.every(([t,a,b],i)=>
-    Number.isFinite(t)&&(!i||t>labels[i-1][0])&&[a,b].every(p=>Array.isArray(p)&&p.length===2&&
-      p.every(v=>Number.isFinite(v)&&v>=0&&v<=1))),'Check hip labels [videoSeconds, leadXY, followXY]');
-  return rows.map(({t,pts})=>{
-    const gap={t,lead:null,follow:null};
-    const index=labels.findIndex(x=>x[0]>=t);
-    if(index<0||t<labels[0][0])return gap;
-    const a=labels[Math.max(0,index-1)],b=labels[index];
-    const u=a===b?0:(t-a[0])/(b[0]-a[0]);
-    const [left,right]=[1,2].map(i=>a[i].map((v,j)=>v+u*(b[i][j]-v)));
-    if(dist(left,right)<.045)return gap;
-    const choices={lead:[],follow:[]};
-    for(const points of pts){
-      if(points[6][2]<.63||points[7][2]<.63)continue;
-      const pos=hip(points),l=dist(pos,left),r=dist(pos,right);
-      if(Math.min(l,r)>.12||Math.abs(l-r)<.035)continue;
-      choices[l<r?'lead':'follow'].push(points);
-    }
-    for(const name of ['lead','follow'])if(choices[name].length===1)gap[name]=choices[name][0];
-    return gap;
-  });
-}
+import {identify} from './multiview-core.mjs';
+export {identify};
 export async function extract(path,view,phase,fps){
   const {chromium}=createRequire(import.meta.url)('playwright');
   const assets={};

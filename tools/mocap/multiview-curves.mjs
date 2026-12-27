@@ -1,7 +1,7 @@
 // Same per-channel units as compile.mjs. Wrist trajectories are expressive
 // inputs to the arm solver, never a grip command. Ground contacts and turn
 // permissions continue to come from the selected practice variation.
-import assert from 'node:assert/strict';
+function assert(ok,message){if(!ok)throw Error(message)}
 const roles=['lead','follow'];
 const diff=(a,b)=>a.slice(0,3).map((v,k)=>v-b[k]);
 const mean=(a,b)=>a.slice(0,3).map((v,k)=>(v+b[k])/2);
@@ -21,7 +21,9 @@ function measure(p){
     result.sway=dot(off,right)/.15;
     result.drive=dot(off,forward)/.19;
     result.settle=(Math.min(p[10][1],p[11][1])-hip[1])/.065;
-    result.feet=diff(p[11],p[10]);
+    // Keep both measured ankles for the support check. Only normalised
+    // shape and a support index are published, never floor coordinates.
+    result.feet=[...p[10].slice(0,3),...p[11].slice(0,3)];
   }
   if(!p[0]||!p[1])return result;
   const shoulders=diff(p[1],p[0]);
@@ -40,19 +42,36 @@ function measure(p){
   }
   return result;
 }
-function shoes(rows){
+function shoes(ankles){
+  const rows=ankles.map(p=>diff(p.slice(3),p));
   const start=rows[0],end=rows.at(-1),[x,,z]=diff(end,start);
   const d=x*x+z*z;
   if(d<.135**2||d>1.08**2)return {};
-  const path=[],lift=[];
+  const path=[],lift=[],curve=[];
   for(let i=1;i<8;i++){
     const p=rows[i],u=i/8;
     const progress=((p[0]-start[0])*x+(p[2]-start[2])*z)/d;
     if(progress<(path.at(-1)??0)*.01-.12||progress>1.15)return {};
     path.push(Math.max(path.at(-1)??0,percent(progress)));
+    // World +Z is towards the front camera, just like the floor plan.
+    // Both vectors negate on a left swing, preserving this determinant.
+    // Dividing by stride squared removes scale and arbitrary room yaw.
+    curve.push((x*(p[2]-start[2])-z*(p[0]-start[0]))/d);
     lift.push(percent((Math.abs(p[1])-(1-u)*Math.abs(start[1])-u*Math.abs(end[1]))/.09));
   }
-  return {path,lift};
+  // Don't infer a bend when both ankles travel substantially, or when
+  // a switch of identity could look like a sweeping step. Allow a small
+  // ankle excursion as the heel rolls over the planted ball.
+  const out={path,lift};
+  const excursion=[0,3].map(k=>Math.max(...ankles.map(p=>
+    Math.hypot(p[k]-ankles[0][k],p[k+2]-ankles[0][k+2]))));
+  const support=excursion[0]<excursion[1]?0:1;
+  if(excursion[support]<=Math.min(.075,.25*Math.sqrt(d))&&
+     path[0]<33&&path[6]>67&&curve.every(n=>Math.abs(n)<=.34)){
+    out.curve=curve.map(percent);
+    out.support=support;
+  }
+  return out;
 }
 export function compilePair(frames,phase){
   const pair={};
@@ -79,7 +98,7 @@ export function compilePair(frames,phase){
             }
             return sum/w;
           };
-          sample[k]=k==='feet'?[0,1,2].map(a=>avg(r=>r.feet[a])):avg(r=>r[k]);
+          sample[k]=k==='feet'?nearby[0].feet.map((_,a)=>avg(r=>r.feet[a])):avg(r=>r[k]);
         }
         return sample;
       });
@@ -112,6 +131,15 @@ function overlay(interval,mirror){
     assert(valid(interval.path,7)&&valid(interval.lift,7)&&interval.path.every((x,i,a)=>x>=(a[i-1]??0)),'Invalid foot curve');
     result.path=interval.path.slice();
     result.lift=interval.lift.slice();
+  }
+  if(interval.curve!==undefined){
+    assert(result.path&&valid(interval.curve,7)&&interval.curve.every(n=>Math.abs(n)<=34)&&
+      (interval.support===0||interval.support===1),'Invalid ankle bend');
+    // This trace belongs to the measured role. Playback compares its
+    // support with the actual lesson stance, independently of the torso
+    // mirroring convention inherited from the underlying solo study.
+    result.curve=interval.curve.slice();
+    result.support=interval.support;
   }
   return result;
 }

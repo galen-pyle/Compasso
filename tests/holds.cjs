@@ -20,7 +20,7 @@ const {join}=require('node:path');
     await p.waitForSelector('#dance3d[data-ready=true]');
     for(const id of ['lessonPick','songlesson']){
       const list=await p.locator('#'+id+' option').evaluateAll(o=>o.map(a=>+a.value));
-      assert.deepEqual(list,[1,2,3,12,6,5,11,13,14,4,7,8,9,16,10,15,17,18])
+      assert.deepEqual(list,[19,1,12,2,3,20,6,5,13,11,14,4,7,8,9,16,10,15,17,18])
     }
     const mask=async()=>Number(await p.getAttribute('#dance3d','data-connection'));
     const select=async n=>p.selectOption('#songlesson',String(n));
@@ -73,7 +73,7 @@ const {join}=require('node:path');
     await select(3);
     await p.click('[data-section="studio"]');
     await p.selectOption('#lessonPick','3');
-    await p.click('#nextUnit');assert.equal(await p.inputValue('#lessonPick'),'12');
+    await p.click('#nextUnit');assert.equal(await p.inputValue('#lessonPick'),'20');
     await p.click('#prevUnit');assert.equal(await p.inputValue('#lessonPick'),'3');
     console.log('Holds, hand transfers, mirrored release, scrub, learning order and next/back passed');
     await p.click('[data-section="music"]');

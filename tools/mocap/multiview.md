@@ -2,6 +2,14 @@
 
 This offline tool measures the same performance from two to eight calibrated cameras. It never downloads videos or sends frames to a service. A second performance of the same figure, a mirrored copy, a moving camera or a change of angle within one edit does not supply a second synchronized view.
 
+## Try a take in the studio
+
+Open the [movement library](https://zoukdance.vercel.app/?library=spotbasic), select the exact lesson variation and expand **Calibrated recordings**. **Get lesson template** downloads a blank session for that figure. Replace the null fields with measured values using the guide below. Retain both boundary markers for each marked interval. Adjacent intervals share one boundary.
+
+Choose **Open recordings** and select the completed JSON together with every named file. For browser use, enter file names without folder paths. You can select one session per figure in the same import. Give files unique names. A malformed session leaves the previous set active. Video processing uses the local pose model and presentation timestamps. If your browser cannot decode a file, export a supported clip with its original timing or use timestamped landmarks.
+
+The player shows the number of frames with both partners and the largest per-camera 95th percentile reprojection error in pixels. A small error measures agreement with the supplied camera geometry. It cannot certify a professional dancer or confirm a particular grip. Keep synthetic examples marked as synthetic. Try the three views and use **Restore lesson motion** or reload to clear all previews. Clips, joint data and local previews stay in this tab. A shared link opens the built-in lesson.
+
 ## Try it with numerical data
 
 Run from the repository root with Node 22.18 or later. In the shared source checkout, use `scripts/dance/mocap` for `TOOLS`. The standalone release uses `tools/mocap`. Outputs must be new files. Keep them outside the published folder.
@@ -26,7 +34,7 @@ node "$TOOLS/multiview-apply.mjs" "$WORK/take.json" --preview "$WORK/trial.js"
 ## Fields in the session file
 
 - `id` is a short public take identifier with letters, digits, hyphens or underscores. `teacher` is the approved public credit. Set `synthetic` to true for a test.
-- `figure` is the lesson key. In order, the keys are `basic`, `vir`, `lat` or `open`, `alt`, `wave`, `orbit`, `travel`, `yo`, `bonus`, `choice` or `move`, `elastic`, `balanco`, `viralat`, `leaderturn`, `pairturn`, `bonusleft`, `piao`, `transition`.
+- `figure` is the lesson key. In teaching order, use `spotbasic`, `basic`, `balanco`, `vir`, `lat` or `open`, `simple`, `orbit`, `wave`, `viralat`, `elastic`, `leaderturn`, `alt`, `travel`, `yo`, `bonus`, `bonusleft`, `choice` or `move`, `pairturn`, `piao`, `transition`.
 - `phase` contains increasing session seconds, including start and end. Use 13 boundaries for `choice`, `move`, `pairturn` and `transition`. Use seven for the others. `fps` is the sampling rate, 12–60 Hz. Frame interpolation adds no new evidence.
 - Each item in `views` has its own `id`, `size` as [width, height] in pixels, and `sync` as [[sessionSeconds, fileSeconds], …] bracketing the phrase. Both clocks advance in seconds. Drift above 1.5% is rejected.
 - `calibration` and `check` each use rows [X, Y, Z, u, v]. World coordinates are metres. Pixel coordinates start at the top left. You may supply a 3×4 pinhole `projection` matrix instead of fitting calibration points. It maps [X,Y,Z,1] into homogeneous image coordinates with positive visible depth. Independent checks are required in both cases.

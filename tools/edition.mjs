@@ -33,7 +33,7 @@ export function page(html) {
   one('stay in this browser, separate from Code Fitness workout sync.', 'stay in this browser.');
   section('<section id="ytArea"', '<div id="flowCue"', '</div>\n  ');
   one('<button id="online">YouTube</button>','');
-  section('<p>Coach uses the seven included tracks', '<p>The app estimates motion',
+  section('<p>Coach uses the seven included tracks', html.includes('<p>Coach estimates motion')?'<p>Coach estimates motion':'<p>The app estimates motion',
     '<p>Coach uses the three practice instrumentals for recording. If you selected your own audio, Coach switches to Maré Mansa.</p>\n  ');
   section('<p>Local music softens', '<p id="mapDetail"',
     '<p>Practice at a steady tempo with one of the three studio tracks, or choose My audio to estimate the beat of a song on your device. Check the timing if a song has a long intro or changes tempo.</p>\n ');

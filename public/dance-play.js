@@ -12,6 +12,8 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
    bonus:'Bônus à direita'};
  const label=key=>labels[key]??method[DanceRecognition.number(key)-1]?.pt??'Unclassified';
  const ideas={
+   spotbasic:'Mark six changes in place. Free one shoe fully before the next transfer.',
+   simple:'Leave room for a turn on the spot. Let the follow finish before lowering the hand.',
    basic:'Return to a forward and back basic for one phrase.',
    vir:'From a basic, open a small lane to the lead’s right. Let the follow turn and return on their own axis.',
    lat:'Try a lateral after a basic. Open the lane before the first quick.',
@@ -50,7 +52,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
  function options(){
    const both=role()==='both',n=chosen().length,valid=free||n>=2;
    if(free)set('matchHow',both?'Dance your own mix to music only. Land together for +10 team points. See timing and likely moves for each dancer after the song.':
-     'Dance your own mix to music only. Land six in a row for +50. Review your timing and likely matches across 18 lessons.');
+     'Dance your own mix to music only. Land six in a row for +50. Review your timing and likely matches across 20 lessons.');
    set('matchTotal',n+' moves · '+(valid?'Choose your mix':'Choose at least two'));
    set('matchAll',n===boxes.length?'Clear all':'Select all');
    set('matchPrivacy',(both?'Both dancers must agree. Check your role labels in the mirror. ' : '')+
@@ -211,7 +213,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
      r.buffer=buffer;
      const common={pace,role:r.role,at,beat,voice};
      if(!free){
-       r.plan=DanceCalls.plan({...common,partner:true,moves:chosen(),limit,basic:pool[0],startBasic:$('matchBasic').checked});
+       r.plan=DanceCalls.plan({...common,partner:true,moves:chosen(),limit,basic:pool.find(m=>m.n===1),startBasic:$('matchBasic').checked});
        if(r.plan.pauses.length>=2)r.events=await DanceCalls.prepare(r.plan,decodeDrill);
        if(token!==id)return
      }
@@ -221,7 +223,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
      }
      r.end=free?at(to):r.plan.end;
      const repertoire=DanceRecognition.keys.filter((_,i)=>i<3||book.checks[i]);
-     r.game=DanceScore.create({...common,mode:free?'freestyle':'mix',tap,rounds:r.plan?.rounds,from:8,to,moves:[...repertoire,'spot']});
+     r.game=DanceScore.create({...common,mode:free?'freestyle':'mix',tap,rounds:r.plan?.rounds,from:8,to,moves:[...new Set([...repertoire,'spotbasic'])]});
      if(free)r.recognition=DanceRecognition.create({at,pace,role:r.role});
      if(!tap)tracker=observe(beat);
      root.dataset.pad=String(tap);screen('play');
@@ -378,7 +380,7 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
  }
  function draw(){
    if(state==='setup'||state==='results'){
-     const basic={...pool[0],home:{closed:true,beats:0}};
+     const basic={...pool.find(m=>m.n===1),home:{closed:true,beats:0}};
      const moving=state==='setup'&&!stillSteps();
      const {idx,f,stride}=DanceFlow.previewPose(basic,moving?(clock()-previewAt)*1.13:1,true);
      drawPair(basic.scene,basic.block,idx,f,moving,{stride,gameRole:role()});
@@ -472,8 +474,8 @@ function createDancePlay({cast,focus,inFocus,setup,restore,moves,drawPair,decode
        const title=label(m.key)+' × '+m.count;
        if(!m.lesson){list.append(el('span',title));continue}
        const item=el('button',title);
-       item.title='Practice lesson '+m.lesson;
-       item.setAttribute('aria-label',title+' · Practice lesson '+m.lesson);
+       item.title='Practice lesson '+lessonNumber(m.lesson);
+       item.setAttribute('aria-label',title+' · Practice lesson '+lessonNumber(m.lesson));
        item.onclick=()=>practice(m.key);list.append(item)
      }
      section.append(list)

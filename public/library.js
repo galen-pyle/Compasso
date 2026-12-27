@@ -47,9 +47,14 @@
  // actual figure change, keeping the same lesson through recovery steps.
  let current,figure;
  const selector=node('sourceLesson');
- for(const [key,lesson] of Object.entries(catalog.lessons)){
-   selector.add(new Option(lesson.number+' · '+lesson.name,key))
- }
+ window.orderMotionLibrary=order=>{
+   selector.replaceChildren();
+   order.forEach((id,i)=>{
+     for(const [key,lesson] of Object.entries(catalog.lessons)){
+       if(lesson.number===id)selector.add(new Option((i+1)+' · '+lesson.name,key))
+     }
+   });
+ };
  function urlFor(key){
    const url=new URL(location.pathname,location.origin);
    url.searchParams.set('library',key);return url.href
@@ -63,7 +68,7 @@
  };
  // Zero-based transfer and percent through the interval. Start close to
  // a visible lead, then keep the same instant when switching cameras.
- const moments={basic:[1,73],vir:[2,60],lat:[0,80],open:[3,66],alt:[1,60],
+ const moments={spotbasic:[0,82],simple:[3,47],basic:[1,73],vir:[2,60],lat:[0,80],open:[3,66],alt:[1,60],
    wave:[2,35],orbit:[1,60],travel:[1,46],yo:[2,85],bonus:[1,38],choice:[3,80],
    move:[4,62],elastic:[2,83],balanco:[0,68],viralat:[2,68],leaderturn:[2,45],
    pairturn:[4,68],bonusleft:[1,38],piao:[3,55],transition:[6,63]};
@@ -93,6 +98,10 @@
    const lesson=catalog.lessons[key];
    if(!lesson||current===lesson)return;
    current=lesson;figure=key;
+   const status=node('captureStatus');
+   status.hidden=!lesson.multiview;
+   status.textContent=lesson.multiview?.report.status||'';
+
    library.hidden=false;
    node('motionName').textContent=lesson.name;
    if(library.open)render()
@@ -117,7 +126,9 @@
    ['Follow one dancer first. Notice who is marking time while the other turns.'],
    ['Watch how the first step opens a lane in the other direction. Compare the timing with the right Bônus.'],
    ['Compare how far each partner travels around the shared center.'],
-   ['Watch the direction of the last pivot, then trace the first diagonal step.']
+   ['Watch the direction of the last pivot, then trace the first diagonal step.'],
+   ['See the weight arrive over the standing shoe. Then follow the same change through the opposite hip.', 'Arthur & Layssa · Weight in place','80WfM_puzJg',118],
+   ['Follow the single joined hand. Look for room above the follow and a quiet hand as the turn finishes.', 'Helen Avelar · Simple turn','TQiK0sWkErk',0]
  ];
  function render(){
    node('partnerStudy').hidden=current.number!==2;
@@ -132,13 +143,16 @@
    selector.value=figure;
    node('shareStudy').href=urlFor(figure);
    node('motionCoverage').textContent=current.multiview?.report?.status||coverage[current.type];
-   node('motionNote').textContent=current.note;
+   const preview=current.multiview;
+   node('motionNote').textContent=preview?
+     preview.teacher+' · '+preview.report.cameras.length+' views · '+preview.report.paired+' of '+preview.report.total+' frames with both partners.':current.note;
    const records=current.takes.map(id=>byId.get(id)).filter(Boolean);
    const paired=current.steps.filter(([id])=>byId.get(id)?.roles.includes('follow')).length;
    const adapted=current.type==='shared'?'Some steps use a related move. ':'';
    const count=paired?paired+' of '+current.steps.length+' intervals use separate lead and follow tracks. ':'One dancer’s timing guides both roles. ';
    const grip=['wave','alt','leaderturn','pairturn'].includes(figure)?'This drill keeps the hands free.':'The 3D hold illustrates one way to connect.';
-   node('motionBasis').textContent=adapted+count+grip;
+   node('motionBasis').textContent=preview?
+     'Local preview. The lesson keeps its foot contacts and fills any missing joint paths. '+grip:adapted+count+grip;
    node('motionSources').replaceChildren(...records.map(recording))
  }
  library.addEventListener('toggle',()=>{

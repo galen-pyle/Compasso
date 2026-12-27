@@ -10,8 +10,8 @@ test('The two professional views reproduce the published timing controls',()=>{
   const db=readCatalog(),view=compileViews();
   assert.deepEqual(view,db.views);
   assert.equal(view.pairs,9);
-  assert.equal(new Set(Object.values(db.lessons).map(l=>l.number)).size,18);
-  assert.equal(Object.keys(db.lessons).length,20);
+  assert.equal(new Set(Object.values(db.lessons).map(l=>l.number)).size,20);
+  assert.equal(Object.keys(db.lessons).length,22);
   for(const l of Object.values(db.lessons)){
     assert(!l.multiview,'Uncalibrated observations cannot confer a review');
     for(const [id,index] of l.steps){

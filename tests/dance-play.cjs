@@ -89,7 +89,10 @@ async function run(p,origin,mode){
    await click('playJam');await click('openCalled');
    await click('openSteps');await click('quitJam');
    await click('mixMoves');await click('selectAllMoves');await click('scoreMix');
-   assert.equal(await p.locator('#playMoves :checked').count(),10);
+   assert.equal(await p.locator('#playMoves :checked').count(),12);
+   const repertoire=await p.locator('#playMoves label').allTextContents();
+   assert.equal(repertoire[0],'Básico no lugar');
+   assert.ok(repertoire.includes('Giro simples'));
    await p.check('#matchBasic');
    await p.evaluate(()=>document.querySelector('#matchRepertoire').open=false)
  }
@@ -212,7 +215,8 @@ async function run(p,origin,mode){
  if(mode==='pair'){
    await p.click('#matchPractice');
    await p.waitForSelector('#songlesson');
-   assert.equal(await p.inputValue('#songlesson'),'1')
+   assert.equal(await p.inputValue('#songlesson'),'19');
+   assert.match(await p.locator('#songlesson option:checked').textContent(),/Básico no lugar/i)
  }else await click('matchExit');
  await p.waitForSelector('#matchResults',{state:'hidden'});
  assert.ok(await p.evaluate(()=>testDance.tracks.every(t=>t.readyState==='ended')));

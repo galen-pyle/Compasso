@@ -5,9 +5,10 @@ const DanceScore=(()=>{
  const offset=i=>2*Math.floor(i/3)+[0,1,1.5][i%3];
  const directions=['left','right','forward','back','place','turn'];
  const lessons=[null,'basic','vir','lat','alt','wave','orbit','travel','yo','bonus',
-   'choice','elastic','balanco','viralat','leaderturn','pairturn','bonusleft','piao','transition'];
+   'choice','elastic','balanco','viralat','leaderturn','pairturn','bonusleft','piao','transition',
+   'spotbasic','simple'];
  const lesson=key=>key==='open'?3:key==='move'?10:Math.max(0,lessons.indexOf(key))||null;
- const normalize=key=>key==='mark'?'spot':key;
+ const normalize=key=>key==='mark'||key==='spot'?'spotbasic':key;
  const composites=['choice','move','viralat','transition'];
  const advanced=['travel','yo','bonus','choice','move','pairturn','bonusleft','piao','transition'];
  const percent=(n,total)=>total?Math.round(100*n/total):null;
@@ -94,12 +95,12 @@ const DanceScore=(()=>{
    a.key.localeCompare(b.key);
  function recognize(p,move){
    const {start,end,confidence}=move,key=normalize(move.key),number=lesson(key);
-   if(!number&&key!=='spot'&&key!=='turn')return false;
+   if(!number&&key!=='turn')return false;
    if(move.lesson!=null&&move.lesson!==(number??0))return false;
    const components=Array.isArray(move.components)?
      move.components.filter(k=>typeof k==='string').map(normalize):[];
    const rank=!number?0:composites.includes(key)||components.length>1?3:
-     key==='basic'||key==='lat'?1:2;
+     key==='basic'||key==='lat'||key==='spotbasic'?1:2;
    const token=start+'/'+end;
    const prior=p.patterns.get(token);
    const marker={key,lesson:number,start,end,confidence,rank,components};
@@ -146,12 +147,12 @@ const DanceScore=(()=>{
    const depth=Math.min(...players.map(p=>p.signed.length));
    const varied=depth>=24&&named.size>=2;
    const experienced=depth>=36&&named.size>=3&&observed.some(m=>advanced.includes(m.key));
-   for(const key of ['basic','lat','vir','spot',...chosen]){
+   for(const key of ['spotbasic','basic','lat','vir',...chosen]){
      const n=lesson(key);
-     if(!chosen.includes(key)||seen.has(n??key)||!n&&key!=='spot')continue;
+     if(!chosen.includes(key)||!n||seen.has(n))continue;
      if((key==='lat'||key==='open')&&players[0].role==='follow')continue;
      if((key==='vir'||key==='viralat')&&players.length<2)continue;
-     if(n>3&&!varied||advanced.includes(key)&&!experienced)continue;
+     if(n>3&&key!=='spotbasic'&&!varied||advanced.includes(key)&&!experienced)continue;
      suggestions.push(key);seen.add(n??key)
    }
    return suggestions

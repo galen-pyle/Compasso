@@ -37,7 +37,7 @@ const shots=process.env.COMPASSO_SHOTS;
    const p=await open();
    const go=async(page,key)=>page.click('[data-section="'+key+'"]');
    const log=async page=>{await go(page,'plan');await page.click('[data-nav="log"]')};
-   for(const [id,n] of [['songlesson',18],['coMusic',3],['joinSong',3]]){
+   for(const [id,n] of [['songlesson',20],['coMusic',3],['joinSong',3]]){
      assert.equal(await p.locator('#'+id+' option').count(),n,id);
    }
    await p.selectOption('#songlesson','11');
@@ -45,7 +45,7 @@ const shots=process.env.COMPASSO_SHOTS;
    await p.waitForFunction(()=>window.lastDanceFrame?.pair?.[0]?.swing?.capture?.id==='elastic');
    if(shots)await p.screenshot({path:join(shots,'Compasso.png')});
    await p.click('#continuous');
-   console.log('Standalone root, 3D motion and 18 lessons OK');
+   console.log('Standalone root, 3D motion and 20 lessons OK');
    await p.click('#openLibrary');
    assert.equal(await p.locator('#albumrow .songtile').count(),3);
    await p.click('#myfiles');
@@ -61,9 +61,9 @@ const shots=process.env.COMPASSO_SHOTS;
    assert.equal(await p.getAttribute('#mxPlay','aria-label'),'Resume');
    await p.click('#mixMoves');
    await p.click('#selectAllMoves');
-   assert.match(await p.innerText('#mixCount'),/18/);
+   assert.match(await p.innerText('#mixCount'),/20/);
    await p.click('#partnerMix');
-   assert.match(await p.innerText('#mixCount'),/10/);
+   assert.match(await p.innerText('#mixCount'),/12/);
    await p.click('#closeMix');
    await p.click('#playJam');
    await p.waitForSelector('#jamSetup');
@@ -85,7 +85,7 @@ const shots=process.env.COMPASSO_SHOTS;
    await log(guest);
    assert.equal(await guest.inputValue('#note1'),'Keep this note.');
    assert.equal(await guest.inputValue('#note11'),'Breathe on the way back.');
-   assert(await guest.locator('#ledger .logRow').nth(10).locator('input').isChecked());
+   assert(await guest.locator('#ledger .logRow:has(#note11) input').isChecked());
    await guest.setInputFiles('#inputNotes',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from('bad')});
    await guest.waitForFunction(()=>document.querySelector('#saveText').textContent.includes('unchanged'));
    assert.equal(await guest.inputValue('#note11'),'Breathe on the way back.');

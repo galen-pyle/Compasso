@@ -61,7 +61,7 @@ async function check(p,width,full){
    await p.selectOption('#viewAngle','pair');
    assert(!(await p.isVisible('#geometryStudy')));
    await p.selectOption('#viewAngle','geometry');
-   for(let lesson=1;lesson<=18;lesson++){
+   for(let lesson=1;lesson<=20;lesson++){
     await p.selectOption('#songlesson',String(lesson));
     await p.locator('#mpulse button').nth(1).click();
     await metrics()

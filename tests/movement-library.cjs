@@ -29,7 +29,7 @@ const {join}=require('node:path');
    };
    await enter('viralat');
    const list=await p.locator('#sourceLesson option').evaluateAll(options=>options.map(el=>el.value));
-   assert.equal(list.length,20);
+   assert.equal(list.length,22);
    const refs=await p.locator('#angleLinks a').evaluateAll(a=>a.map(el=>el.href));
    assert.equal(refs.length,4);
    assert.equal(new Set(refs.map(link=>new URL(link).searchParams.get('v'))).size,2);
@@ -56,7 +56,7 @@ const {join}=require('node:path');
        await shot('blade')
      }
    }
-   assert.equal(lessons.size,18);
+   assert.equal(lessons.size,20);
    await enter('move');
    await choose('viralat');
    for(const width of [1366,390,320,1920]){
@@ -69,6 +69,6 @@ const {join}=require('node:path');
      assert.deepEqual(over,[],'overflow on '+width+' '+over.join(','))
    }
    assert.deepEqual(errors,[]);
-   console.log(origin+' · 18 lessons, 20 routes × 3 angles, hand transfer, links, both themes, 4 sizes OK')
+   console.log(origin+' · 20 lessons, 22 routes × 3 angles, hand transfer, links, both themes, 4 sizes OK')
  }finally{await browser.close();server?.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

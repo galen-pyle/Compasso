@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>Compasso · Brazilian Zouk · 18 lessons</title>
+<title>Compasso · Brazilian Zouk · 20 lessons</title>
 <meta name="description" content="Practice Brazilian Zouk with interactive 3D dancers, a footwork map and a rhythm game.">
 <meta name="application-name" content="Compasso">
 <meta name="theme-color" content="#0b1220">
@@ -522,7 +522,7 @@
   <div class="plCall between" id="plQueue"><span id="plNext"></span><button id="plPrepare">Set up next take</button></div>
   <details>
    <summary>How to collect 12 takes</summary>
-   <p>Choose a fixed front view and use the same camera and speakers throughout. For each of the first three figures, make two distinct recordings at Basic ½× and two at Dance 1×. Start each pair with both shoes fully visible. Keep still facing the lens for the first second.</p>
+   <p>Choose a fixed front view and use the same camera and speakers throughout. For Passo básico, Viradinha and Lateral, make two distinct recordings at Basic ½× and two at Dance 1×. Start each pair with both shoes fully visible. Keep still facing the lens for the first second.</p>
    <p>Test difficult footage too. Across the second takes, include a cropped frame, dim light, a hidden shoe and a second person. Use existing consented footage for these checks. Keep live dance practice solo, well lit and clear of obstacles. Never film someone without permission.</p>
    <p>Mark the visible stops in the video before reading the model’s numbers. If you can’t see a stop, record that uncertainty. A teacher can mark the same clip independently. Select Show coaching, then Save video if you want to mark the take again with your teacher. Keep the original filename and file intact. Import clip can restore that recording’s lesson, pace and beat grid. Delete video files yourself by the agreed date.</p>
   </details>
@@ -612,7 +612,7 @@
  </div>
  <details><summary>What the camera can measure</summary>
   <p>Coach uses the three practice instrumentals for recording. If you selected your own audio, Coach switches to Maré Mansa.</p>
-  <p>The app estimates motion from a single view using <a href="https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener">MediaPipe Pose Landmarker</a>. Visible foot stops approximate landings. The shoulder line estimates the chest angle relative to your opening position. Angles and timing are approximate, especially with turns, loose clothing, occlusion and Bluetooth audio delay.</p>
+  <p>Coach estimates motion from a single view using <a href="https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker" target="_blank" rel="noopener">MediaPipe Pose Landmarker</a>. Visible foot stops approximate landings. The shoulder line estimates the chest angle relative to your opening position. Angles and timing are approximate, especially with turns, loose clothing, occlusion and Bluetooth audio delay.</p>
   <p>Weight transfer, grip, pressure, partner comfort and readiness for advanced partnered work need a teacher or partner. A blank measurement means the camera lacked enough evidence. Use a front view and ordinary speakers for the clearest result.</p>
   <p>Compasso requests video only. The saved take includes the app’s own backing and count-in where supported. Discard each take to release its video and landmarks. If you keep take A, it stays in this tab until you discard A or close the tab. Saved reviews, notes and calibration labels stay in this browser. Exported copies remain on your device.</p>
  </details>
@@ -826,6 +826,7 @@
     </div>
    </section>
   </div>
+  <p id="captureStatus" class="small" hidden></p>
   <section id="holdBar" aria-label="Partner connection">
    <label>Hold <select id="holdChoice" aria-label="Partner hold"></select></label>
    <span id="holdCue"></span>
@@ -1239,8 +1240,23 @@
     <p id="angleCredit"></p>
     <p class="small" id="angleDescription"></p>
    </div>
-   <div id="angleLinks"></div>
+   <div>
+    <div id="angleLinks"></div>
+    <a id="fourViews" href="https://www.embracezoukonline.com/courses/glossary-fundamentals" target="_blank" rel="noopener noreferrer">Embrace Zouk · Four views of 13 fundamentals ↗</a>
+   </div>
   </section>
+  <details id="captureStudy">
+   <summary>Calibrated recordings <span class="small" id="captureCount">On this device</span></summary>
+   <p>Preview the same performance from two or more fixed cameras. Choose the session JSON and its videos or landmark files together. Everything stays in this tab.</p>
+   <div class="captureTools">
+    <input id="captureFiles" hidden type="file" accept=".json,video/*" multiple>
+    <button type="button" id="chooseCapture">Open recordings</button>
+    <button type="button" id="captureTemplate">Get lesson template</button>
+    <button type="button" id="clearCapture" hidden>Restore lesson motion</button>
+    <a href="https://github.com/galen-pyle/Compasso/blob/main/tools/mocap/multiview.md" target="_blank" rel="noopener noreferrer">Camera setup ↗</a>
+   </div>
+   <p id="captureMessage" class="small" role="status" aria-live="polite">Each camera needs measured reference points, a shared timing signal and labels for both dancers.</p>
+  </details>
   <details id="theoryShelf">
    <summary>Books and technique guides</summary>
    <ul>
@@ -1288,7 +1304,7 @@
  <p>Tap a count and move the slider to see how the chest, feet and pivot relate. The 3D models illustrate a possible frame. They cannot show pressure or how the connection feels. Ask your teacher to check the hand position for your version.</p>
  <p>Tap the song title to change tracks. Press play to start. Sound opens voice and volume controls. In Foundation, the coach gives you four counts to prepare. Start on the next strong beat. Follow the mint feet. The filled foot carries weight, the arrow points along the chest and the dotted trail shows travel. L and R indicate the supporting foot. The compass uses the top of the screen as 0°.</p>
  <p>Slow spreads the steps over twice as many beats. Full uses the original rhythm. Both keep the recorded music at normal speed. The wide boxes are slow steps. Each pair of narrow boxes takes the same time as one wide box. Reset your position during the marking beats between rounds.</p>
- <p>In lesson 10, watch the right foot pass the left going back, then the left pass the right coming forward.</p>
+ <p>In Improvisação, watch the right foot pass the left going back, then the left pass the right coming forward.</p>
  <p>In Variation you’ll hear fewer prompts. Advanced gives you time to dance on your own. Follow Ashé’s guidance on partner work and practice unfamiliar turns solo. Press the space bar to play or pause when no control has focus.</p>
  <p>Practice at a steady tempo with one of the three studio tracks, or choose My audio to estimate the beat of a song on your device. Check the timing if a song has a long intro or changes tempo.</p>
  <p id="mapDetail"></p>
@@ -1569,7 +1585,7 @@
  <p>After class, save a copy of the log. Bring it to our next conversation with a short solo clip or a description of your trouble spot. Include other people in a clip only with their permission to record and share it.</p>
  <p>Progress is your own record. Instructor feedback determines when to try partnered versions and more advanced material.</p></details>
 </section>
-<section id="practice" hidden><div class="between leadline"><span class="small">Lesson 1 · Foundations</span><div class="row mxlinks"><button id="fromBasic" class="coGo"><svg aria-hidden="true"
+<section id="practice" hidden><div class="between leadline"><span class="small">Lesson 2 · Beginner</span><div class="row mxlinks"><button id="fromBasic" class="coGo"><svg aria-hidden="true"
   class="lucide lucide-video"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1584,7 +1600,7 @@
   <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
   <rect x="2" y="6" width="14" height="12" rx="2" />
 </svg>
- Record</button><button id="mxBasic">Practice to music</button><button id="advanceFromOne">Lesson 2 · Viradinha ›</button></div></div>
+ Record</button><button id="mxBasic">Practice to music</button><button id="backToSpot">‹ In place</button><button id="advanceFromOne">Lesson 3 · Balanço ›</button></div></div>
 <div class="between leadline"><h1>The basic step</h1><label class="inRepertoire"><input type="checkbox" id="basicInMix"> In my repertoire</label><div class="segment"><button id="guided" aria-pressed="true">Guided lesson</button><button id="repeat" aria-pressed="false">Practice loop</button></div></div>
 <p class="small">This counting drill collects the feet. In Practice, watch the second foot pass the first in the traveling basic.</p>
 <div class="stage">
@@ -1653,7 +1669,7 @@
 <p><b>1 min</b> · Save one observation in Log. Check this when it feels repeatable.</p>
 <p id="focusCheck" class="them"></p><div class="row"><button id="returnLesson" class="primary">Practice this lesson</button><button id="nextFocus" hidden>Try the next lesson ›</button></div></div></div>
 <div class="between leadline"><h2>Four warm-up sessions</h2><span class="muted" id="complete"></span></div>
-<p>For lesson 1. Each session takes ten minutes. Repeat any session until its check feels easy. The checkboxes are your own observations.</p>
+<p>For Passo básico. Each session takes ten minutes. Repeat any session until its check feels easy. The checkboxes are your own observations.</p>
 <div id="playlist"></div>
 <h2 class="head">From the basic to a social dance</h2>
 <div class="planrow"><h3>In your next class</h3><div class="stack"><p>Ask Ashé to watch one change from stationary to traveling basic. “Could you see the direction in my body before my arms moved?” Then check which foot and count she uses to start.</p><p>With a willing partner, agree to alternate staying in place and traveling. Give a small cue through your own movement, then wait for the response. Ask which change felt clearest. If you lose each other, return to tiny shifts together.</p></div></div>
@@ -1672,7 +1688,7 @@
 <footer>
 <details><summary>About the music and teaching sources</summary>
 <p>The practice track uses a five-note F minor motif. The training version runs at 60 BPM. The low drum marks the slow, paired clicks mark the quicks, and the sustained melody lets you practice keeping time when the drums drop out. The English and Brazilian Portuguese voices are synthesized locally using <a href="https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md" target="_blank" rel="noopener">Kokoro’s Bella and Dora</a>. The three practice instrumentals were made for this course.</p>
-<p>This is an independent practice companion. Sierra Zouk publishes its training levels. Compasso adds independent lesson studies. The timing, starting side, sketches, drills and checkpoints here are teaching choices. Lessons 2–18 use illustrative foot placements and rounded headings. The references describe movement families. These diagrams are my own rehearsal models and omit hand changes. Work on unfamiliar turns in class with Ashé before taking them onto a social floor. Defer to your teacher on variations and technique.</p>
+<p>This is an independent practice companion. Sierra Zouk publishes its training levels. Compasso adds independent lesson studies. The timing, starting side, sketches, drills and checkpoints here are teaching choices. All 20 lessons use illustrative foot placements and rounded headings. The references describe movement families. These diagrams are my own rehearsal models and omit hand changes. Work on unfamiliar turns in class with Ashé before taking them onto a social floor. Defer to your teacher on variations and technique.</p>
 <p><a href="https://www.sierra-zouk.com/about?tab=curriculum" target="_blank" rel="noopener">Sierra Zouk curriculum</a> <a href="https://www.embracezoukonline.com/courses/glossary-fundamentals" target="_blank" rel="noopener">Embrace Zouk glossary</a> <a href="https://bathzouk.co.uk/library/fundamentals/" target="_blank" rel="noopener">Bath Zouk fundamentals</a> <a href="https://amozouk.com/zouk-move-dictionary" target="_blank" rel="noopener">AmoZouk dictionary</a> <a href="https://jettence.com/blog/names-of-brazilian-zouk-moves-in-portuguese-with-gifs-part-2/" target="_blank" rel="noopener">Jettence vocabulary</a> <a href="https://brazilianzoukfreiburg.com/en/blog/kopfbewegungen-im-brazilian-zouk" target="_blank" rel="noopener">Head movement and the body</a></p>
 </details><details><summary>Fonts and icons</summary><div class="notices">Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 
@@ -2103,6 +2119,6 @@ For files under tasks/cc/text/language_detector/custom_ops/utils/utf/
  */
 </div></details>
 </footer>
-<script src="flow.js"></script><script src="rhythm-drill.js"></script><script src="foundation.js"></script><script src="cast.js"></script><script src="mix.js"></script><script src="session.js"></script><script src="jam-game.js"></script><script src="jam-camera.js"></script><script src="jam-tracker.js"></script><script src="jam-feedback.js"></script><script src="jam-study.js"></script><script src="jam.js"></script><script src="motion-catalog.js"></script><script src="library.js"></script><script src="dance-phrases.js"></script><script src="dance-recognition.js"></script><script src="freestyle-references.js"></script><script src="dance-observer.js"></script><script src="dance-score.js"></script><script src="dance-calls.js"></script><script src="dance-play.js"></script><script src="studio.js"></script><script defer src="stage.js"></script>
+<script src="flow.js"></script><script src="rhythm-drill.js"></script><script src="foundation.js"></script><script src="cast.js"></script><script src="mix.js"></script><script src="session.js"></script><script src="jam-game.js"></script><script src="jam-camera.js"></script><script src="jam-tracker.js"></script><script src="jam-feedback.js"></script><script src="jam-study.js"></script><script src="jam.js"></script><script src="motion-catalog.js"></script><script src="library.js"></script><script src="dance-phrases.js"></script><script src="dance-recognition.js"></script><script src="freestyle-references.js"></script><script src="dance-observer.js"></script><script src="dance-score.js"></script><script src="dance-calls.js"></script><script src="dance-play.js"></script><script src="studio.js"></script><script defer src="stage.js"></script><script defer src="capture.js"></script>
 </body>
 </html>
