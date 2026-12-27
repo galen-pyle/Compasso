@@ -61,8 +61,10 @@ const {join}=require('node:path');
      }
      await p.selectOption('#viewAngle','trio');
      await p.waitForSelector('#trioLabels span:visible');
+     assert.equal(await p.inputValue('#captureAngles'),'3');
      assert.equal(await p.isVisible('#quadLabels'),false);
      await p.selectOption('#viewAngle','quad');await check();
+     assert.equal(await p.inputValue('#captureAngles'),'4');
      assert.deepEqual(errors,[]);
      await p.close();
      console.log(origin,width,'Four views, flow, timed study and references OK');

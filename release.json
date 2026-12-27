@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "9b00270fcf9326ff9eb12513fd54feb6f6f24f70",
+  "sourceCommit": "4a3d8257c0139e84a58a6317b634551eca55d082",
   "files": {
     "holds.html": "f24ec03999f997d87a122bee56040d53c3210049cc05434ce59a04906ad1924a",
     "holds.js": "857da0d8d21e21d4a43fb2da0c2818d92648f2277cfdec54cd24b0dde1eb8584",
@@ -31,7 +31,7 @@
     "jam-feedback.js": "89917c7581f69c9e40485f54addfad0c7b1ca30dd98293b729bffdc54b696832",
     "jam-study.js": "5586608c14e85c688fa8b2d7e40d791aae93e62b6e987e1a82705e9df1ca427b",
     "motion-catalog.js": "6d59777c106130c0491bce1985d8c9cea5dcb754de97040fa94d00c15c22054f",
-    "capture.js": "364547cac1beac7ac2906b0c8bd34c44b717e325941264594e0b01a21298a901",
+    "capture.js": "101c44da69727637ccc9b2ed567099658024503cac595bd40e32e231695fe8db",
     "library.js": "b8ce4323046ff50028e8ff835b3601a75c94b30b85affd0dadfc43f28e88ca29",
     "library.css": "385c0f7500198acce451aeb88b801d984ee92d2afd3800e8e4c4a814471d2513",
     "dancers/adam.webp": "fd4d5be9f704f7a48a988f75ffcd5fe002457dc651af15ad51f41769a787086f",
