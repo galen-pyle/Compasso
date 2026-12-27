@@ -30,6 +30,16 @@ module.exports=async function hands(p,shot){
   await lib.locator(':scope > summary').click();
   await p.waitForFunction(()=>document.querySelector('#motionReference').textContent.includes('Kadu'));
   assert.match(await p.innerText('#motionReference'),/Kadu & Larissa/);
+  const paired=lib.locator('#partnerStudy');
+  assert.equal(await paired.isVisible(),false);
+  await p.selectOption('#songlesson','2');
+  await paired.waitFor({state:'visible'});
+  assert.deepEqual(await paired.locator('a').evaluateAll(links=>links.map(l=>l.href)),[
+    'https://www.youtube.com/watch?v=75p-VtkLgyg&t=92s',
+    'https://www.youtube.com/watch?v=rATfcVprcQs&t=89s'
+  ]);
+  await p.selectOption('#songlesson','9');
+  await paired.waitFor({state:'hidden'});
   await p.click('#theoryShelf summary');
   assert.equal(await p.locator('#theoryShelf a').count(),8);
   // UFPA serves the PDF from a repository endpoint ending in /content.

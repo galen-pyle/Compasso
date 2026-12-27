@@ -40,3 +40,39 @@ During the return in Helen’s demonstration, from 15.72 to 17.09 seconds, the l
 The 23 usable intervals across both roles influence the body independently of the foot clock. Where a track is missing or unreliable, the base motion takes over. The diagonal camera keeps the two torsos separated while the free foot passes the planted shoe. The solver still estimates the path across the floor and models the contact between partners.
 
 To compare with the instructor, [play the loop slowly](https://zoukdance.vercel.app/?flow=123), wait for Viradinha and select **Study transition**. Scrub over the two quicks and the next slow. Look for the lead to make space as the follow enters the lane.
+
+## Two angles of the same dance
+
+Watch William Teixeira and Paloma Alves at Warsaw Zouk Festival 2022. Start [Lihi Dinai’s view at 1:32](https://www.youtube.com/watch?v=75p-VtkLgyg&t=92s), then [moffy.digital’s view at 1:29](https://www.youtube.com/watch?v=rATfcVprcQs&t=89s). In the next three seconds, watch how their weight settles at different moments while they travel together. On a second pass, compare the direction of each dancer’s chest with their hips.
+
+In Compasso, open [Viradinha in the Movement library](https://zoukdance.vercel.app/?library=vir) and scroll to **Hip and shoulder timing** to find both recordings. Try the [slow foundation flow](https://zoukdance.vercel.app/?flow=123) with both partners. During Viradinha, look at the opening and the return. Switch to the hip view to see the shifts above the feet.
+
+### How the measurements reach the dancers
+
+The first view supplied 76 frames and the second supplied 79. Compasso estimated a shared offset of 2.89 seconds using the arms, shoulders, hips, knees and ankles of both dancers. The algorithm retained 49 matching frame pairs after checking time, visibility, dancer order and agreement across views. It projected each estimate onto the dancer’s own hip axes before combining views. This keeps the two dancers on a common clock while preserving their individual timing.
+
+The result supplies hip tilt, chest rotation relative to the pelvis, side and forward movement of the ribs, and weight shift relative to the ankles. Confidence controls how much each measurement contributes. The rig eases into these changes, carries them across all six supports and eases out at the end. The short Vira-lateral variation uses its own handoff.
+
+The Warsaw demo is a freestyle movement study. The demonstration cameras move and have no common calibration or timecode. Depth and the exact synchronization remain estimates. The lesson supplies shoe placement, pace, floor paths and hand connections. Only the derived curves travel with the player.
+
+## What the two dancers do together
+
+Watch [Helen Avelar's Viradinha at 15 seconds](https://www.youtube.com/watch?v=UnFbzEYUylc&t=15s). Follow the space between the dancers as they leave the turn. Watch a second time for the difference in their levels. These changes can happen even when they land on the same beat.
+
+The paired study compares the dancers’ hips and shoulders on the **same video frames**. The lead’s and follow’s individual timing cues describe how far each dancer travels. This additional study captures how their projected spacing and relative height change together within a step.
+
+| Paired study | Usable intervals | Evidence |
+| --- | --- | --- |
+| [Helen Avelar · Viradinha](https://www.youtube.com/watch?v=UnFbzEYUylc&t=15s) | 3 of 6 | 15.72–18.80 seconds, with 26, 16 and 16 paired observations in the three windows. Adjacent windows can share a boundary frame. The first three windows have missing observations. |
+| [Brazilian Zouk Dance Council · Giro simples](https://www.youtube.com/watch?v=iz_gF8h0WsE&t=10s) | 2 of 3 | Spacing and level change |
+| [Brazilian Zouk Dance Council · Elástico](https://www.youtube.com/watch?v=WsOm8szGPEU&t=10s) | 4 of 6 | Relative level only. The earlier motion study already supplies separation. |
+| [Arthur and Layssa · Básico no lugar](https://www.youtube.com/watch?v=80WfM_puzJg&t=118s) | 4 of 4 | Reference for relative motion while marking in place |
+| [Mayara Gazzi and Denis Marques · Pião](https://www.youtube.com/watch?v=vBYVQSYL0ZM&t=13s) | 6 of 6 | Two simultaneous tracks in a turning exercise |
+
+The table describes the available data. A solo exercise or a different figure does not establish paired movement for a traveling basic or lateral.
+
+Each source has a single camera. Lens perspective and travel toward the camera can change projected spacing. The motion curves describe the timing and direction of the visible change. Compasso chooses a conservative size for the effect on the rig. No absolute partner distance, contact force or second view is inferred.
+
+### Reproduction
+
+Run `node scripts/dance/mocap/pair-compile.mjs --check` against the release's source database. The compiler joins lead and follow at identical millisecond timestamps, requires all eight upper-body landmarks, checks visibility, continuity and lane order, and rejects windows with lost frames. It subtracts the straight-line change between contacts. The remaining curves taper to zero in position, velocity and acceleration at each landing.
